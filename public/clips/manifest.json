@@ -183,6 +183,78 @@
     "thinking-quiet": {
       "version": "0.9.66",
       "recorded": "2026-11-30"
+    },
+    "colors-16": {
+      "version": "0.9.66",
+      "recorded": "2026-11-30"
+    },
+    "colors-mono": {
+      "version": "0.9.66",
+      "recorded": "2026-11-30"
+    },
+    "density-compact": {
+      "version": "0.9.66",
+      "recorded": "2026-11-30"
+    },
+    "density-tall": {
+      "version": "0.9.66",
+      "recorded": "2026-11-30"
+    },
+    "prose-width": {
+      "version": "0.9.66",
+      "recorded": "2026-11-30"
+    },
+    "compact-turns": {
+      "version": "0.9.66",
+      "recorded": "2026-11-30"
+    },
+    "thread-preview-off": {
+      "version": "0.9.66",
+      "recorded": "2026-11-30"
+    },
+    "smooth-streaming": {
+      "version": "0.9.66",
+      "recorded": "2026-11-30"
+    },
+    "motion-off": {
+      "version": "0.9.66",
+      "recorded": "2026-11-30"
+    },
+    "syntax-off": {
+      "version": "0.9.66",
+      "recorded": "2026-11-30"
+    },
+    "syntax-on": {
+      "version": "0.9.66",
+      "recorded": "2026-11-30"
+    },
+    "tool-output-collapsed": {
+      "version": "0.9.66",
+      "recorded": "2026-11-30"
+    },
+    "tool-output-preview": {
+      "version": "0.9.66",
+      "recorded": "2026-11-30"
+    },
+    "tool-output-full": {
+      "version": "0.9.66",
+      "recorded": "2026-11-30"
+    },
+    "timestamps-relative": {
+      "version": "0.9.66",
+      "recorded": "2026-11-30"
+    },
+    "timestamps-absolute": {
+      "version": "0.9.66",
+      "recorded": "2026-11-30"
+    },
+    "status-bar": {
+      "version": "0.9.66",
+      "recorded": "2026-11-30"
+    },
+    "tool-widgets": {
+      "version": "0.9.66",
+      "recorded": "2026-11-30"
     }
   },
   "agentty": "0.9.66"
