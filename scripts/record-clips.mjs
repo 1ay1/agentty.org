@@ -22,6 +22,7 @@ import { fileURLToPath } from "node:url";
 import { CLIPS } from "./demo-clips.mjs";
 import { agenttyBin, versionOf } from "./agentty-bin.mjs";
 import { lengthMs, sameLook, screenAt } from "./recording-look.mjs";
+import { cropThinking } from "./crop-clip.mjs";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PUB = path.join(ROOT, "public/clips");
@@ -72,6 +73,11 @@ for (const id of ids) {
         stdio: ["ignore", "ignore", "pipe"], env: { ...process.env, AGENTTY_BIN: BIN, DEMO_CLIP: id, DEMO_THEME: theme },
       });
       fails.push(...check(clip, scr).map((f) => `${theme}: ${f}`));
+      // checked on the full screen; published as just the row that matters
+      if (clip.crop === "thinking") {
+        try { fs.writeFileSync(scr, JSON.stringify(cropThinking(JSON.parse(fs.readFileSync(scr, "utf8"))))); }
+        catch (e) { fails.push(`${theme}: crop: ${e.message}`); }
+      }
     } catch (e) {
       fails.push(`${theme}: recording failed: ${String(e.stderr || e.message).trim().split("\n").slice(-3).join(" ")}`);
     }

@@ -239,11 +239,12 @@ Object.assign(CLIPS, {
 
 // Every thinking animation (maya's kThinkings), one clip each: the model takes
 // its time before the first token, so the row above the composer plays it.
+// `crop: "thinking"`: published as just that row (scripts/crop-clip.mjs).
 export const THINKING = ["tape", "shimmer", "spinner", "dots", "aurora", "wave", "trace", "bars", "ember",
   "scanner", "flow", "pulse", "comet", "pong", "ripple", "stars", "matrix", "decrypt", "typewriter", "quiet"];
 for (const style of THINKING) {
   CLIPS[`thinking-${style}`] = {
-    title: `Thinking: ${style}`, on: [], ...SIZE, ui: { activity: style }, needs: "Thinking animation",
+    title: `Thinking: ${style}`, on: [], ...SIZE, ui: { activity: style }, needs: "Thinking animation", crop: "thinking",
     steps: [{ ttft: 5200, final: "`resolve()` calls `fetch_remote` on every lookup; nothing is cached." }],
     keys: [{ wait: 300 }, { type: "why is resolve slow?", cps: 40 }, { key: KEY.enter }, { wait: 3800, mark: "thinking" }, { done: true }, { wait: 900 }],
     expect: [{ at: "end", has: "nothing is cached" }],
