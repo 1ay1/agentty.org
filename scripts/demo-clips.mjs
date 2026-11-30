@@ -251,6 +251,108 @@ for (const style of THINKING) {
   };
 }
 
+// ── Appearance: every setting, shown by its effect ───────────────────────────
+// Each clip writes one `ui` setting into the recording's settings.json (the
+// same value the Appearance panel stores; enums are stored by index) and plays
+// a turn that makes the difference visible. The docs link them from the
+// Appearance table (docs/website/interface.md in the agentty repo).
+const CODE_ANSWER = [{ final: "Make `resolve` cache-first:\n\n```python\nfrom auth.token_cache import TokenCache\n\n_cache = TokenCache()\n\n\ndef resolve(user_id):\n    token = _cache.lookup(user_id)\n    if token is None:\n        token = fetch_remote(user_id)\n        _cache.store(user_id, token)\n    return token\n```" }];
+const LONG_ANSWER = "`resolve()` asks the remote token service for every lookup, so three lookups of the same user cost three network round-trips. `TokenCache` already exists in `auth/token_cache.py` and keeps tokens in memory, but nothing calls it. Checking the cache first and only calling `fetch_remote` on a miss makes repeat lookups free, and a regression test can pin that down by counting `remote.CALLS`.";
+const TOOL_TURN = [
+  { say: "Looking at every function.", tools: [["grep", { pattern: "def ", display_description: "Every function" }], ["read", { path: "tests/test_handler.py" }]] },
+  { final: "Five functions; the tests call `resolve` and expect one network call for three lookups." },
+];
+const THINK_TURN = [{
+  think: "Three lookups should cost one network call, so resolve() can't be caching. TokenCache exists in auth/token_cache.py with lookup and store. The smallest fix is to check the cache first and fall back to fetch_remote on a miss, then store the result. Nothing else calls fetch_remote, so a cache in resolve() covers every path.",
+  final: "`resolve()` never touches `TokenCache`; checking it first makes repeat lookups free." }];
+const ASK = (q, cps = 40) => [{ wait: 300 }, ...say(q, cps)];
+const set = (title, ui, steps, keys, expect, extra = {}) => ({ title, on: [], ...SIZE, ui, steps, keys, expect, ...extra });
+
+Object.assign(CLIPS, {
+  // the panel itself, and the scheme browser inside it
+  appearance: {
+    title: "Appearance", on: [], ...SIZE,
+    keys: [{ wait: 500 }, { key: C("k") }, { wait: 900 }, { type: "appear", cps: 8 }, { wait: 700 }, { key: KEY.enter }, { wait: 1500, mark: "open" },
+      ...Array.from({ length: 6 }, () => [{ key: KEY.down }, { wait: 450 }]).flat(), { wait: 900, mark: "rows" }, { key: KEY.esc }, { wait: 500 }],
+    expect: [{ at: "open", has: /Appearance/ }, { at: "rows", has: /Density|Shape/ }],
+  },
+
+  "lang-ja": set("Language: 日本語", { lang: "ja" }, CODE_ANSWER.map((s) => ({ ...s })),
+    [...ASK("make resolve cache-first"), { key: C("k") }, { wait: 1500, mark: "palette" }, { key: KEY.esc }, { wait: 600 }],
+    [{ at: "palette", has: /[\u3040-\u30ff\u4e00-\u9fff]/ }]),
+  "lang-de": set("Language: Deutsch", { lang: "de" }, CODE_ANSWER.map((s) => ({ ...s })),
+    [...ASK("make resolve cache-first"), { key: C("k") }, { wait: 1500, mark: "palette" }, { key: KEY.esc }, { wait: 600 }],
+    [{ at: "palette", has: /[äöüß]|Befehl|Thread|Einstellung/ }]),
+
+  // Colors: the same turn drawn with fewer colours (tier: 3 = 16, 4 = mono)
+  "colors-16": set("Colors: 16", { tier: 3 }, TOOL_TURN, ASK("what functions are there?"), [{ at: "end", has: "Five functions" }]),
+  "colors-mono": set("Colors: mono", { tier: 4 }, TOOL_TURN, ASK("what functions are there?"), [{ at: "end", has: "Five functions" }]),
+
+  // Density: how tall panels get (0 compact … 3 tall), seen on the command palette
+  "density-compact": set("Density: compact", { density: 0 }, undefined,
+    [{ wait: 500 }, { key: C("k") }, { wait: 1600, mark: "open" }, { key: KEY.down }, { wait: 500 }, { key: KEY.down }, { wait: 900 }, { key: KEY.esc }, { wait: 400 }],
+    [{ at: "open", has: "Command Palette" }]),
+  "density-tall": set("Density: tall", { density: 3 }, undefined,
+    [{ wait: 500 }, { key: C("k") }, { wait: 1600, mark: "open" }, { key: KEY.down }, { wait: 500 }, { key: KEY.down }, { wait: 900 }, { key: KEY.esc }, { wait: 400 }],
+    [{ at: "open", has: "Command Palette" }], { rows: 34 }),
+
+  "prose-width": set("Prose width: 48", { prose_width: 48 }, [{ final: LONG_ANSWER }],
+    ASK("why is resolve slow?"), [{ at: "end", has: "round-trips" }]),
+  "compact-turns": set("Compact turns", { compact_turns: true }, ANSWER("Done."),
+    [...ASK("run the tests", 50), ...say("show the diff", 50), ...say("commit it", 50)], [{ at: "end", has: "commit it" }]),
+  "thread-preview-off": {
+    ...CLIPS["thread-list"], title: "Thread preview: off", on: [], ui: { thread_preview: false },
+  },
+
+  // Motion: off draws each reply as it lands, no reveal (2 = off)
+  "smooth-streaming": set("Smooth streaming", {}, [{ final: LONG_ANSWER }],
+    [{ wait: 300 }, { type: "why is resolve slow?", cps: 40 }, { key: KEY.enter }, { wait: 2200, mark: "mid" }, { done: true }, { wait: 900 }], [{ at: "end", has: "round-trips" }]),
+  "motion-off": set("Motion: off", { motion: 2 }, [{ final: LONG_ANSWER }],
+    ASK("why is resolve slow?"), [{ at: "end", has: "round-trips" }]),
+
+  "syntax-off": set("Syntax highlighting: off", { syntax: false }, CODE_ANSWER,
+    ASK("make resolve cache-first"), [{ at: "end", has: "_cache.lookup" }]),
+  "syntax-on": set("Syntax highlighting: on", {}, CODE_ANSWER,
+    ASK("make resolve cache-first"), [{ at: "end", has: "_cache.lookup" }]),
+
+  // Tool output: 0 collapsed / 1 preview (default) / 2 full
+  "tool-output-collapsed": set("Tool output: collapsed", { tool_output: 0 }, TOOL_TURN,
+    ASK("what functions are there?"), [{ at: "end", has: "Five functions" }]),
+  "tool-output-preview": set("Tool output: preview", { tool_output: 1 }, TOOL_TURN,
+    ASK("what functions are there?"), [{ at: "end", has: "Five functions" }]),
+  "tool-output-full": set("Tool output: full", { tool_output: 2 }, TOOL_TURN,
+    ASK("what functions are there?"), [{ at: "end", has: "Five functions" }], { rows: 40 }),
+
+  // Thinking (the model's reasoning): 0 shown / 1 collapsed (default) / 2 hidden
+  "reasoning-shown": set("Thinking: shown", { thinking: 0 }, THINK_TURN,
+    ASK("why is resolve slow?"), [{ at: "end", has: "repeat lookups free" }, { at: "end", has: /fall back/ }]),
+  "reasoning-collapsed": set("Thinking: collapsed", { thinking: 1 }, THINK_TURN,
+    ASK("why is resolve slow?"), [{ at: "end", has: "repeat lookups free" }]),
+  "reasoning-hidden": set("Thinking: hidden", { thinking: 2 }, THINK_TURN,
+    ASK("why is resolve slow?"), [{ at: "end", has: "repeat lookups free" }]),
+
+  // Timestamps: 1 relative / 2 absolute
+  "timestamps-relative": set("Timestamps: relative", { timestamps: 1 }, ANSWER("`resolve()` calls `fetch_remote` every time."),
+    [...ASK("what does resolve do?"), ...say("and the cache?"), { wait: 1500 }], [{ at: "end", has: "and the cache?" }]),
+  "timestamps-absolute": set("Timestamps: absolute", { timestamps: 2 }, ANSWER("`resolve()` calls `fetch_remote` every time."),
+    [...ASK("what does resolve do?"), ...say("and the cache?"), { wait: 1500 }], [{ at: "end", has: "and the cache?" }]),
+
+  // ── the screen's parts ──
+  "status-bar": set("The status bar", {}, [
+    { say: "Running the tests.", tools: [["shell", { command: "sleep 3; python3 -m unittest -q", display_description: "Run the tests" }]] },
+    { final: "One failing test: repeat lookups hit the network each time." }],
+    [{ wait: 300 }, { type: "run the tests", cps: 40 }, { key: KEY.enter }, { wait: 2400, mark: "working" }, { done: true }, { wait: 1200 }],
+    [{ at: "working", has: /CTX|ctx|t\/s/ }]),
+  "tool-widgets": set("Tool widgets", {}, [
+    { say: "Mapping the code.", tools: [["todo", { display_description: "Plan", todos: [{ content: "Find the cache", status: "in_progress" }, { content: "Make resolve cache-first", status: "pending" }] }],
+      ["repo_map", { focus: "resolve token cache", display_description: "Map the repo" }], ["grep", { pattern: "class TokenCache" }]] },
+    { tools: [["edit", { path: "auth/handler.py", display_description: "Resolve through TokenCache", edits: [
+      { old_text: "    return fetch_remote(user_id)\n", new_text: "    token = _cache.lookup(user_id)\n    return token or fetch_remote(user_id)\n" }] }],
+      ["shell", { command: "python3 -m unittest -q", display_description: "Run the tests" }]] },
+    { final: "Cache-first now." }],
+    ASK("make resolve cache-first"), [{ at: "end", has: "Cache-first now" }], { rows: 32 }),
+});
+
 // Documented keys a scripted recording can't show truthfully, and why. The
 // coverage report lists them apart from real gaps.
 export const NOT_CLIPPED = {
