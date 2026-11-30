@@ -593,7 +593,11 @@ td .bench-range { display: block; }
 }
 @media (max-width: 1000px) {
   .docs-shell { grid-template-columns: minmax(0, 1fr); gap: 0; padding-top: 24px; }
-  .docs-side { display: none; position: static; max-height: none; }
+  /* inline in the page here: NOT a scroll container. The desktop rule's
+     overflow-y:auto + overscroll-behavior:contain made it one with nothing to
+     scroll, and `contain` then swallowed every swipe that started on it, so
+     the open menu couldn't be scrolled on a phone */
+  .docs-side { display: none; position: static; max-height: none; overflow: visible; overscroll-behavior: auto; }
   .docs-side.open { display: block; padding: 4px 0 8px; margin-bottom: 20px; border-bottom: 1px solid var(--border-soft); }
   .docs-side a { padding-top: 8px; padding-bottom: 8px; }
   .docs-side-toggle {
