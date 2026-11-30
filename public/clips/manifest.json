@@ -255,6 +255,22 @@
     "tool-widgets": {
       "version": "0.9.66",
       "recorded": "2026-11-30"
+    },
+    "settings": {
+      "version": "0.9.66",
+      "recorded": "2026-11-30"
+    },
+    "reasoning-shown": {
+      "version": "0.9.66",
+      "recorded": "2026-11-30"
+    },
+    "reasoning-collapsed": {
+      "version": "0.9.66",
+      "recorded": "2026-11-30"
+    },
+    "reasoning-hidden": {
+      "version": "0.9.66",
+      "recorded": "2026-11-30"
     }
   },
   "agentty": "0.9.66"
