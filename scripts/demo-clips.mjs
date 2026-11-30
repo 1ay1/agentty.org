@@ -266,8 +266,10 @@ const THINK_TURN = [{
   think: "Three lookups should cost one network call, so resolve() can't be caching. TokenCache exists in auth/token_cache.py with lookup and store. The smallest fix is to check the cache first and fall back to fetch_remote on a miss, then store the result. Nothing else calls fetch_remote, so a cache in resolve() covers every path.",
   final: "`resolve()` never touches `TokenCache`; checking it first makes repeat lookups free." }];
 const ASK = (q, cps = 40) => [{ wait: 300 }, ...say(q, cps)];
+// Ctrl+K → Settings → Appearance: the 11th row of Settings (arrows, not the
+// filter box: it isn't focused the instant the list opens)
 const OPEN_APPEARANCE = [{ key: C("k") }, { wait: 900 }, { type: "settings", cps: 9 }, { wait: 600 }, { key: KEY.enter }, { wait: 1200 },
-  { type: "appear", cps: 9 }, { wait: 700 }, { key: KEY.enter }];
+  ...Array.from({ length: 10 }, () => [{ key: KEY.down }, { wait: 120 }]).flat(), { wait: 500 }, { key: KEY.enter }];
 const set = (title, ui, steps, keys, expect, extra = {}) => ({ title, on: [], ...SIZE, ui, steps, keys, expect, ...extra });
 
 Object.assign(CLIPS, {
@@ -281,7 +283,7 @@ Object.assign(CLIPS, {
   settings: {
     title: "Settings", on: [], ...SIZE,
     keys: [{ wait: 500 }, { key: C("k") }, { wait: 900 }, { type: "settings", cps: 9 }, { wait: 600 }, { key: KEY.enter }, { wait: 1400, mark: "open" },
-      { type: "sand", cps: 7 }, { wait: 1200, mark: "filtered" }, { key: KEY.esc }, { wait: 400 }, { key: KEY.esc }, { wait: 400 }],
+      { wait: 600 }, { type: "sand", cps: 7 }, { wait: 1200, mark: "filtered" }, { key: KEY.esc }, { wait: 400 }, { key: KEY.esc }, { wait: 400 }],
     expect: [{ at: "open", has: "Settings" }, { at: "open", has: "Smart Mode" }, { at: "filtered", has: "Sandbox" }],
   },
 
