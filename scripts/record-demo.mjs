@@ -131,7 +131,8 @@ const THEME = process.env.DEMO_THEME || "Flexoki Dark";
 // (OSC 10/11) and the replay paints its background/foreground with them
 const TERM_COLORS = /light/i.test(THEME) ? { fg: "#100f0f", bg: "#fffcf0" } : { fg: "#cecdc3", bg: "#100f0f" };
 fs.mkdirSync(path.join(HOME, ".agentty"), { recursive: true });
-fs.writeFileSync(path.join(HOME, ".agentty/settings.json"), JSON.stringify({ ui: { theme: THEME } }, null, 2));
+// a clip may set more of the Appearance (shape, thinking animation…) via `ui`
+fs.writeFileSync(path.join(HOME, ".agentty/settings.json"), JSON.stringify({ ui: { theme: THEME, ...(CLIP?.ui ?? {}) } }, null, 2));
 
 // ── the scripted model ──────────────────────────────────────────────────────────────────────
 // One step per model turn (counted by assistant messages since the prompt):
@@ -242,7 +243,8 @@ async function respond(res, messages) {
   const script = sub ? SUB_STEPS : CLIP ? CLIP.steps ?? [{ final: "Done." }] : STEPS;
   const step = script[Math.min(turn, script.length - 1)];
   const toolResults = messages.filter((m) => m.role === "tool").length;
-  await sleep(MODEL_TTFT_MS);
+  // a step's own `ttft` holds the thinking row on screen (the thinking clips)
+  await sleep(step.ttft ?? MODEL_TTFT_MS);
   send(res, chunk({ role: "assistant", content: "" }));
   // the model's reasoning, streamed the way reasoning models send it on the
   // OpenAI wire (DeepSeek / vLLM / Ollama: reasoning_content beside content)

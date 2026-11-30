@@ -216,6 +216,40 @@ Object.assign(CLIPS, {
   },
 });
 
+// ── Appearance: Shape and Thinking animation ───────────────────────────────────
+// `needs`: a string only an agentty with the feature contains. A binary
+// without it would silently fall back (an unknown shape/style does), so
+// record-clips skips the clip rather than publish the wrong look.
+//
+// Same turn in both shapes: a real shell call that runs for a few seconds, so
+// fill's live timer on the running card shows (`● Shell  2.4s  …`).
+const SHAPE_STEPS = [
+  { say: "Running the tests.", tools: [["shell", { command: "sleep 3; python3 -m unittest -q", display_description: "Run the tests" }]] },
+  { final: "One failing test: **repeat lookups hit the network each time**. `resolve()` never checks `TokenCache`." },
+];
+const shapeClip = (shape, title) => ({
+  title, on: [], ...SIZE, ui: { shape }, needs: "filled panels", steps: SHAPE_STEPS,
+  keys: [{ wait: 400 }, { type: "run the tests", cps: 40 }, { key: KEY.enter }, { wait: 2600, mark: "running" }, { done: true }, { wait: 1400 }],
+  expect: [{ at: "running", has: "Shell" }, { at: "end", has: "failing test" }],
+});
+Object.assign(CLIPS, {
+  "shape-stroke": shapeClip("stroke", "Shape: stroke"),
+  "shape-fill": shapeClip("fill", "Shape: fill"),
+});
+
+// Every thinking animation (maya's kThinkings), one clip each: the model takes
+// its time before the first token, so the row above the composer plays it.
+export const THINKING = ["tape", "shimmer", "spinner", "dots", "aurora", "wave", "trace", "bars", "ember",
+  "scanner", "flow", "pulse", "comet", "pong", "ripple", "stars", "matrix", "decrypt", "typewriter", "quiet"];
+for (const style of THINKING) {
+  CLIPS[`thinking-${style}`] = {
+    title: `Thinking: ${style}`, on: [], ...SIZE, ui: { activity: style }, needs: "Thinking animation",
+    steps: [{ ttft: 5200, final: "`resolve()` calls `fetch_remote` on every lookup; nothing is cached." }],
+    keys: [{ wait: 300 }, { type: "why is resolve slow?", cps: 40 }, { key: KEY.enter }, { wait: 3800, mark: "thinking" }, { done: true }, { wait: 900 }],
+    expect: [{ at: "end", has: "nothing is cached" }],
+  };
+}
+
 // Documented keys a scripted recording can't show truthfully, and why. The
 // coverage report lists them apart from real gaps.
 export const NOT_CLIPPED = {

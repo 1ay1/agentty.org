@@ -56,8 +56,13 @@ function check(clip, screenFile) {
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "agentty-clips-"));
 fs.mkdirSync(PUB, { recursive: true });
 const report = [];
+const binBytes = fs.readFileSync(BIN);
 for (const id of ids) {
   const clip = CLIPS[id];
+  if (clip.needs && !binBytes.includes(clip.needs)) {
+    console.log(`  · ${id} skipped: agentty ${VERSION} doesn't have it yet`);
+    continue;
+  }
   const files = [];
   let fails = [];
   for (const [theme, sfx] of [["Flexoki Dark", ""], ["Flexoki Light", "-light"]]) {
