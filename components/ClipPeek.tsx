@@ -90,7 +90,8 @@ export function ClipPeek() {
       const loop = (now: number) => {
         if (my !== token) return;
         const el = now - t0;
-        if (el > end + 1800) { rows = []; i = 0; t0 = now; }     // hold the last frame, then loop
+        // hold the last frame, then loop; a one-row clip (a thinking animation) loops straight on
+        if (el > end + (s.rows === 1 ? 0 : 1800)) { rows = []; i = 0; t0 = now; }
         const tick = (Math.min(el, end) * s.fps) / 1000;
         let changed = false;
         while (i < s.frames.length && due[i] <= tick) { apply(i++); changed = true; }
