@@ -279,6 +279,10 @@
     "lang-ja": {
       "version": "0.9.66",
       "recorded": "2026-11-30"
+    },
+    "schemes": {
+      "version": "0.9.66",
+      "recorded": "2026-11-30"
     }
   },
   "agentty": "0.9.66"
