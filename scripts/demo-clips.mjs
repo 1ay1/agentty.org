@@ -266,23 +266,32 @@ const THINK_TURN = [{
   think: "Three lookups should cost one network call, so resolve() can't be caching. TokenCache exists in auth/token_cache.py with lookup and store. The smallest fix is to check the cache first and fall back to fetch_remote on a miss, then store the result. Nothing else calls fetch_remote, so a cache in resolve() covers every path.",
   final: "`resolve()` never touches `TokenCache`; checking it first makes repeat lookups free." }];
 const ASK = (q, cps = 40) => [{ wait: 300 }, ...say(q, cps)];
+const OPEN_APPEARANCE = [{ key: C("k") }, { wait: 900 }, { type: "settings", cps: 9 }, { wait: 600 }, { key: KEY.enter }, { wait: 1200 },
+  { type: "appear", cps: 9 }, { wait: 700 }, { key: KEY.enter }];
 const set = (title, ui, steps, keys, expect, extra = {}) => ({ title, on: [], ...SIZE, ui, steps, keys, expect, ...extra });
 
 Object.assign(CLIPS, {
-  // the panel itself, and the scheme browser inside it
+  // the panel itself: Ctrl+K → Settings → Appearance
   appearance: {
     title: "Appearance", on: [], ...SIZE,
-    keys: [{ wait: 500 }, { key: C("k") }, { wait: 900 }, { type: "appear", cps: 8 }, { wait: 700 }, { key: KEY.enter }, { wait: 1500, mark: "open" },
-      ...Array.from({ length: 6 }, () => [{ key: KEY.down }, { wait: 450 }]).flat(), { wait: 900, mark: "rows" }, { key: KEY.esc }, { wait: 500 }],
-    expect: [{ at: "open", has: /Appearance/ }, { at: "rows", has: /Density|Shape/ }],
+    keys: [{ wait: 500 }, ...OPEN_APPEARANCE, { wait: 900, mark: "open" },
+      ...Array.from({ length: 6 }, () => [{ key: KEY.down }, { wait: 450 }]).flat(), { wait: 900, mark: "rows" }, { key: KEY.esc }, { wait: 400 }, { key: KEY.esc }, { wait: 400 }],
+    expect: [{ at: "open", has: /Appearance|Scheme|Theme/ }, { at: "rows", has: /Density|Shape|Motion/ }],
+  },
+  settings: {
+    title: "Settings", on: [], ...SIZE,
+    keys: [{ wait: 500 }, { key: C("k") }, { wait: 900 }, { type: "settings", cps: 9 }, { wait: 600 }, { key: KEY.enter }, { wait: 1400, mark: "open" },
+      { type: "sand", cps: 7 }, { wait: 1200, mark: "filtered" }, { key: KEY.esc }, { wait: 400 }, { key: KEY.esc }, { wait: 400 }],
+    expect: [{ at: "open", has: "Settings" }, { at: "open", has: "Smart Mode" }, { at: "filtered", has: "Sandbox" }],
   },
 
-  "lang-ja": set("Language: 日本語", { lang: "ja" }, CODE_ANSWER.map((s) => ({ ...s })),
-    [...ASK("make resolve cache-first"), { key: C("k") }, { wait: 1500, mark: "palette" }, { key: KEY.esc }, { wait: 600 }],
-    [{ at: "palette", has: /[\u3040-\u30ff\u4e00-\u9fff]/ }]),
-  "lang-de": set("Language: Deutsch", { lang: "de" }, CODE_ANSWER.map((s) => ({ ...s })),
-    [...ASK("make resolve cache-first"), { key: C("k") }, { wait: 1500, mark: "palette" }, { key: KEY.esc }, { wait: 600 }],
-    [{ at: "palette", has: /[äöüß]|Befehl|Thread|Einstellung/ }]),
+  // the interface language: the Appearance and Sandbox panels are translated
+  "lang-ja": set("Language: 日本語", { lang: "ja" }, undefined,
+    [{ wait: 500 }, ...OPEN_APPEARANCE, { wait: 1600, mark: "panel" }, { key: KEY.esc }, { wait: 400 }, { key: KEY.esc }, { wait: 400 }],
+    [{ at: "panel", has: /配色|テーマ|本文の幅/ }]),
+  "lang-de": set("Language: Deutsch", { lang: "de" }, undefined,
+    [{ wait: 500 }, ...OPEN_APPEARANCE, { wait: 1600, mark: "panel" }, { key: KEY.esc }, { wait: 400 }, { key: KEY.esc }, { wait: 400 }],
+    [{ at: "panel", has: /[äöüß]|Farb|Breite|Bewegung/ }]),
 
   // Colors: the same turn drawn with fewer colours (tier: 3 = 16, 4 = mono)
   "colors-16": set("Colors: 16", { tier: 3 }, TOOL_TURN, ASK("what functions are there?"), [{ at: "end", has: "Five functions" }]),
@@ -325,11 +334,11 @@ Object.assign(CLIPS, {
 
   // Thinking (the model's reasoning): 0 shown / 1 collapsed (default) / 2 hidden
   "reasoning-shown": set("Thinking: shown", { thinking: 0 }, THINK_TURN,
-    ASK("why is resolve slow?"), [{ at: "end", has: "repeat lookups free" }, { at: "end", has: /fall back/ }]),
+    ASK("why is resolve slow?"), [{ at: "end", has: "never touches TokenCache" }, { at: "end", has: /fall back/ }]),
   "reasoning-collapsed": set("Thinking: collapsed", { thinking: 1 }, THINK_TURN,
-    ASK("why is resolve slow?"), [{ at: "end", has: "repeat lookups free" }]),
+    ASK("why is resolve slow?"), [{ at: "end", has: "never touches TokenCache" }]),
   "reasoning-hidden": set("Thinking: hidden", { thinking: 2 }, THINK_TURN,
-    ASK("why is resolve slow?"), [{ at: "end", has: "repeat lookups free" }]),
+    ASK("why is resolve slow?"), [{ at: "end", has: "never touches TokenCache" }]),
 
   // Timestamps: 1 relative / 2 absolute
   "timestamps-relative": set("Timestamps: relative", { timestamps: 1 }, ANSWER("`resolve()` calls `fetch_remote` every time."),
