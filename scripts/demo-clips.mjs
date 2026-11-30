@@ -288,6 +288,14 @@ Object.assign(CLIPS, {
     expect: [{ at: "open", has: "Settings" }, { at: "open", has: "Smart Mode" }, { at: "filtered", has: "Sandbox" }],
   },
 
+  // Scheme: the fuzzy browser over the built-in schemes (2nd row of Appearance)
+  schemes: {
+    title: "Scheme browser", on: [], ...SIZE,
+    keys: [{ wait: 500 }, ...OPEN_APPEARANCE, { wait: 1200 }, { key: KEY.down }, { wait: 500 }, { key: KEY.enter }, { wait: 1400, mark: "open" },
+      { type: "drac", cps: 6 }, { wait: 1400, mark: "filtered" }, { key: KEY.down }, { wait: 900 }, { key: KEY.esc }, { wait: 400 }, { key: KEY.esc }, { wait: 400 }, { key: KEY.esc }, { wait: 300 }],
+    expect: [{ at: "filtered", has: /Dracula/ }],
+  },
+
   // the interface language: the Appearance and Sandbox panels are translated
   "lang-ja": set("Language: 日本語", { lang: "ja" }, undefined,
     [{ wait: 500 }, ...OPEN_APPEARANCE, { wait: 1600, mark: "panel" }, { key: KEY.esc }, { wait: 400 }, { key: KEY.esc }, { wait: 400 }],
