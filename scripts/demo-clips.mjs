@@ -290,7 +290,7 @@ Object.assign(CLIPS, {
   // the interface language: the Appearance and Sandbox panels are translated
   "lang-ja": set("Language: 日本語", { lang: "ja" }, undefined,
     [{ wait: 500 }, ...OPEN_APPEARANCE, { wait: 1600, mark: "panel" }, { key: KEY.esc }, { wait: 400 }, { key: KEY.esc }, { wait: 400 }],
-    [{ at: "panel", has: /配色|テーマ|本文の幅/ }]),
+    [{ at: "panel", has: /配 ?色|言 ?語/ }]),
   "lang-de": set("Language: Deutsch", { lang: "de" }, undefined,
     [{ wait: 500 }, ...OPEN_APPEARANCE, { wait: 1600, mark: "panel" }, { key: KEY.esc }, { wait: 400 }, { key: KEY.esc }, { wait: 400 }],
     [{ at: "panel", has: /[äöüß]|Farb|Breite|Bewegung/ }]),
