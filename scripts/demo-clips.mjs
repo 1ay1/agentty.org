@@ -262,8 +262,9 @@ const TOOL_TURN = [
   { say: "Looking at every function.", tools: [["grep", { pattern: "def ", display_description: "Every function" }], ["read", { path: "tests/test_handler.py" }]] },
   { final: "Five functions; the tests call `resolve` and expect one network call for three lookups." },
 ];
+// longer than collapsed's 8-row cap, so shown and collapsed look different
 const THINK_TURN = [{
-  think: "Three lookups should cost one network call, so resolve() can't be caching. TokenCache exists in auth/token_cache.py with lookup and store. The smallest fix is to check the cache first and fall back to fetch_remote on a miss, then store the result. Nothing else calls fetch_remote, so a cache in resolve() covers every path.",
+  think: "Three lookups should cost one network call, so resolve() can't be caching. TokenCache exists in auth/token_cache.py with lookup and store, and nothing calls it. The test counts remote.CALLS, so the fix has to stop the second and third fetch_remote calls, not just make them cheaper. Options: memoise resolve() with functools.lru_cache, or route it through TokenCache. lru_cache would cache per process and ignore the existing class, and the README says TokenCache is where tokens live, so use that. The smallest fix is to check the cache first and fall back to fetch_remote on a miss, then store the result. Nothing else calls fetch_remote, so a cache in resolve() covers every path. Entries never expire, which matches the docstring, so no TTL handling is needed here. A regression test should resolve one user three times and assert remote.CALLS moved by exactly one.",
   final: "`resolve()` never touches `TokenCache`; checking it first makes repeat lookups free." }];
 const ASK = (q, cps = 40) => [{ wait: 300 }, ...say(q, cps)];
 // Ctrl+K → Settings → Appearance: the 11th row of Settings (arrows, not the
@@ -295,9 +296,9 @@ Object.assign(CLIPS, {
     [{ wait: 500 }, ...OPEN_APPEARANCE, { wait: 1600, mark: "panel" }, { key: KEY.esc }, { wait: 400 }, { key: KEY.esc }, { wait: 400 }],
     [{ at: "panel", has: /[äöüß]|Farb|Breite|Bewegung/ }]),
 
-  // Colors: the same turn drawn with fewer colours (tier: 3 = 16, 4 = mono)
+  // Colors: the same turn drawn with 16 colours (tier 3). Mono (tier 4) is
+  // left out: agentty renders it exactly like 16 today.
   "colors-16": set("Colors: 16", { tier: 3 }, TOOL_TURN, ASK("what functions are there?"), [{ at: "end", has: "Five functions" }]),
-  "colors-mono": set("Colors: mono", { tier: 4 }, TOOL_TURN, ASK("what functions are there?"), [{ at: "end", has: "Five functions" }]),
 
   // Density: how tall panels get (0 compact … 3 tall), seen on the command palette
   "density-compact": set("Density: compact", { density: 0 }, undefined,
@@ -336,11 +337,11 @@ Object.assign(CLIPS, {
 
   // Thinking (the model's reasoning): 0 shown / 1 collapsed (default) / 2 hidden
   "reasoning-shown": set("Thinking: shown", { thinking: 0 }, THINK_TURN,
-    ASK("why is resolve slow?"), [{ at: "end", has: "never touches TokenCache" }, { at: "end", has: /fall back/ }]),
+    ASK("why is resolve slow?"), [{ at: "end", has: "never touches TokenCache" }, { at: "end", has: /fall back/ }], { rows: 30 }),
   "reasoning-collapsed": set("Thinking: collapsed", { thinking: 1 }, THINK_TURN,
-    ASK("why is resolve slow?"), [{ at: "end", has: "never touches TokenCache" }]),
+    ASK("why is resolve slow?"), [{ at: "end", has: "never touches TokenCache" }], { rows: 30 }),
   "reasoning-hidden": set("Thinking: hidden", { thinking: 2 }, THINK_TURN,
-    ASK("why is resolve slow?"), [{ at: "end", has: "never touches TokenCache" }]),
+    ASK("why is resolve slow?"), [{ at: "end", has: "never touches TokenCache" }], { rows: 30 }),
 
   // Timestamps: 1 relative / 2 absolute
   "timestamps-relative": set("Timestamps: relative", { timestamps: 1 }, ANSWER("`resolve()` calls `fetch_remote` every time."),
