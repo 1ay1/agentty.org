@@ -95,6 +95,94 @@
     "thread-cycle": {
       "version": "0.9.66",
       "recorded": "2026-11-26"
+    },
+    "shape-stroke": {
+      "version": "0.9.66",
+      "recorded": "2026-11-30"
+    },
+    "shape-fill": {
+      "version": "0.9.66",
+      "recorded": "2026-11-30"
+    },
+    "thinking-tape": {
+      "version": "0.9.66",
+      "recorded": "2026-11-30"
+    },
+    "thinking-shimmer": {
+      "version": "0.9.66",
+      "recorded": "2026-11-30"
+    },
+    "thinking-spinner": {
+      "version": "0.9.66",
+      "recorded": "2026-11-30"
+    },
+    "thinking-dots": {
+      "version": "0.9.66",
+      "recorded": "2026-11-30"
+    },
+    "thinking-aurora": {
+      "version": "0.9.66",
+      "recorded": "2026-11-30"
+    },
+    "thinking-wave": {
+      "version": "0.9.66",
+      "recorded": "2026-11-30"
+    },
+    "thinking-trace": {
+      "version": "0.9.66",
+      "recorded": "2026-11-30"
+    },
+    "thinking-bars": {
+      "version": "0.9.66",
+      "recorded": "2026-11-30"
+    },
+    "thinking-ember": {
+      "version": "0.9.66",
+      "recorded": "2026-11-30"
+    },
+    "thinking-scanner": {
+      "version": "0.9.66",
+      "recorded": "2026-11-30"
+    },
+    "thinking-flow": {
+      "version": "0.9.66",
+      "recorded": "2026-11-30"
+    },
+    "thinking-pulse": {
+      "version": "0.9.66",
+      "recorded": "2026-11-30"
+    },
+    "thinking-comet": {
+      "version": "0.9.66",
+      "recorded": "2026-11-30"
+    },
+    "thinking-pong": {
+      "version": "0.9.66",
+      "recorded": "2026-11-30"
+    },
+    "thinking-ripple": {
+      "version": "0.9.66",
+      "recorded": "2026-11-30"
+    },
+    "thinking-stars": {
+      "version": "0.9.66",
+      "recorded": "2026-11-30"
+    },
+    "thinking-matrix": {
+      "version": "0.9.66",
+      "recorded": "2026-11-30"
+    },
+    "thinking-decrypt": {
+      "version": "0.9.66",
+      "recorded": "2026-11-30"
+    },
+    "thinking-typewriter": {
+      "version": "0.9.66",
+      "recorded": "2026-11-30"
+    },
+    "thinking-quiet": {
+      "version": "0.9.66",
+      "recorded": "2026-11-30"
     }
   },
   "agentty": "0.9.66"
