@@ -24,7 +24,7 @@ const REF = process.env.AGENTTY_DOCS_REF || "master";
 const REPO = "agentty-org/agentty";
 // What the agentty repo publishes. A new file there needs a line here, so a
 // stray file can never land on the site by accident.
-const FILES = ["paste.html", "thinking.html"];
+const FILES = ["paste.html"];
 
 function out_path(name) {
   if (extname(name) === ".html") return join(PUBLIC, basename(name, ".html"), "index.html");
