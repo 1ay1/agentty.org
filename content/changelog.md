@@ -4,6 +4,712 @@ All notable changes to agentty. Versions follow [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **Shapes (Appearance → Shape).** Two looks for every frame, rail and
+  prompt: **stroke** (square-cornered lines, the default) and **fill**, which draws
+  no lines at all: tool cards, the composer and the status bar become
+  filled panels with soft half-block edges, the turn rail a solid bar. It
+  switches live, and both lay out in the same rows, so the screen never
+  jumps. A saved `gui` loads as fill; the older line styles load as stroke.
+- **Thinking animations (Appearance → Thinking animation).** Twenty styles
+  for the row above the composer while the model works: the hex tape
+  (default), shimmer, spinner, dots, aurora, wave, trace, bars, ember,
+  scanner, flow, pulse, comet, pong, ripple, stars, matrix, decrypt,
+  typewriter and quiet. They take the model's accent and your theme's
+  colours, shed their art before their word on a narrow terminal, and
+  sleep between frames. Hover each one in the docs (Interface → Thinking animation) to watch it.
+- **A running tool shows how long it has been running** next to its name
+  in the fill shape (`● Shell  4.2s  cd …`), ticking with the spinner.
+
+### Fixed
+- Fill cards no longer have a 1px notch at each corner in kitty (the
+  corners were quadrant glyphs, cut at a different pixel than the edges).
+- The bottom-right cell of the screen no longer goes blank after a full
+  redraw under tmux.
+- `jaal: slow update` / `jaal: fault` lines no longer print into a
+  full-screen maya app's frame; they are held and printed on exit.
+- Durations past a minute read `1m05s`, never `1m5s` or `1m60s`.
+
+## [0.9.66] - 2026-11-28
+
+### Fixed
+- **A settings file agentty can't read is never overwritten.** A typo in a
+  hand-edited settings.json made it load defaults, and the next save (any
+  model switch) wrote them over every setting. Now nothing is saved until
+  the file parses again, and a copy is kept as `settings.json.unreadable-*`.
+- **Settings from a newer agentty survive an older one's save.** Keys this
+  build doesn't know used to be dropped on every save.
+- **Two agentty windows on one thread keep both sides' messages.** A save
+  only knew what its own process wrote, so it could cut off messages the
+  other window had just added. A log someone else changed is now added to,
+  never cut or rewritten from a stale copy; the same holds when the file
+  lock can't be had in time.
+- **Editing an earlier message can't lose the rest of a thread on a crash.**
+  It used to cut the log at the edit and re-append; it is now one atomic
+  rewrite. New messages are still a cheap append.
+- **Provider keys added in two agentty windows are both kept,** and a key
+  removed in one isn't restored by the other.
+- **With the OS keystore on, a stale keystore copy can no longer shadow a
+  newer login** (credentials and provider keys read the file first).
+- **Session ids from an editor (ACP) and `--resume` can't name files outside
+  the threads folder.** `session/delete` with `../x` deleted files there.
+- A corrupt `acp_sessions.json` is no longer replaced by a one-session file,
+  the Claude login requires the code's `#state` part, and a thread index left
+  short by a full disk is rebuilt on open.
+- **Undo removes files the agent created.** ^X (undo all) and undoing every
+  change of a new file in the review pane wrote its "original" back -- which
+  for a new file is nothing -- so it stayed behind as an empty file. It is
+  now deleted, so undo really puts the tree back the way it was.
+- **Thread loading uses every core outside the TUI too.** The thread-log
+  parser borrowed the renderer's parallel hook, which only exists inside
+  the TUI, so ACP, `agentty run` and tests parsed on one core, and the
+  save path did a blocking fork-join under the thread-log lock unchecked.
+  It now uses jaal's `parallel_for`, which is ranked like any other wait.
+
+### Changed
+- **All UI is drawn by maya.** agentty fills widget Configs and draws
+  nothing itself, now with no exceptions: the Ctrl+G runner's frames and
+  pinned status row, the coloured lines inside retrieval, fork and Smart
+  Mode cards, search hits in the output viewer, and every `config`,
+  `skills`, `plugin`, `hooks`, `sessions` and `mcp` listing come from maya
+  widgets. Output looks the same; tables now align by display width
+  everywhere, so non-ASCII cells no longer go ragged. A lint
+  (`no_ui_in_agentty`) fails the build on any raw escape, hand-built
+  styled text or `printf` column layout in agentty.
+- **The whole look is one folder.** agentty no longer picks a colour,
+  weight or glyph anywhere: it names roles from `maya::look` (`ink`,
+  `tone`, `mark`) and passes facts (a tool's category, a model's family),
+  and the folder decides what they look like. Restyling agentty, down to
+  the check mark, is an edit to `third_party/maya/.../widget/agentty/`
+  alone. See `docs/LOOK.md`.
+- **Pane rows are named, not drawn.** Every header, footer and body row in
+  agentty's panes (positions, empty states, warnings, text fields, numbered
+  output, an agent's child calls) is a `maya::rows` kind that agentty fills
+  with data; the row's layout lives in the folder. Rendering is unchanged.
+
+## [0.9.65] - 2026-11-27
+
+### Changed
+- **The changes strip is one row, shown or hidden.** Ctrl+K → Changes strip
+  now toggles show / hide; the bordered file list and its scrolling are
+  gone, since the review pane (Ctrl+R) is where you read the files. It is a
+  one-row box above the composer: what changed on the left, the keys flush
+  right in the review pane's words — `✎ 12 files changed · +65 −73` …
+  `^R review   ^A keep all   ^X undo all`. On a narrow terminal the keys
+  drop off from the right and the row never wraps.
+- **The review pane never outgrows the screen.** Its code follows Settings →
+  Appearance → Panel height, and the list of changes in a file is a window
+  too (a third of that setting), so a file with 40 separate edits no longer
+  makes a 40-row list. On a short terminal the list shrinks first, then the
+  code; the keys stay on screen.
+
+### Fixed
+- **^R / ^A / ^X from the changes strip always land.** They were decided late,
+  after any open prompt, so a permission request or question above the strip
+  swallowed them, and ^R was handled in a different place again. All three
+  are now decided first, by one decoder that understands every way a
+  terminal sends them (raw control bytes, kitty, xterm modifyOtherKeys, Esc
+  just before). ^A keeps the changes at any time; ^X mid-turn says it will
+  work once the turn ends instead of reverting files the agent is still
+  writing, and a ^X armed before a turn never fires after it.
+- **^A under a permission prompt no longer grants "always allow".** On
+  kitty-protocol terminals Ctrl+A arrives as `a` + Ctrl, and the prompt only
+  looked at the letter. Prompts now answer to plain letters only.
+- **"Waiting for the first token" no longer shows while a model reasons.**
+  Only answer text ended the wait, so thinking models (shown or hidden
+  reasoning, on Anthropic, OpenAI-compatible, Responses, Ollama and ACP)
+  sat on "Streaming · waiting for the first token" through their whole
+  reasoning pass. Any reasoning now ends it, and the chip says Thinking
+  until the answer starts.
+- **The welcome screen fits narrow terminals.** Below about 50 columns the
+  pixel logo was clipped to "agen" and the key hints lost their labels
+  (`^K  ·  ^J  ·  ^T`), which told a new user nothing. The logo now falls
+  back to a one-line `» A G E N T T Y` when it doesn't fit the width, and
+  hints always keep their labels; if they would wrap past four lines, the
+  least important ones at the end are left out instead.
+- **Ctrl+Tab works in the model picker.** Its footer offered `^Tab prev`,
+  but the open picker swallowed the key. It now swaps to the previous model
+  and closes the picker, like Enter.
+
+## [0.9.64] - 2026-11-26
+
+### Changed
+- **The changes strip has a compact form.** A long editing session made the
+  "pending changes" box one row per file, so 26 files pushed the whole
+  transcript off the screen. The setting (Ctrl+K → Changes strip) now cycles
+  hidden → compact → full. Compact is a single line:
+  `✎ 26 files  +1048 −966   ^R review  ^A accept  ^X reject`. Full shows
+  a window of at most 8 files with a scrollbar, and Alt+↑↓, Alt+PgUp/PgDn
+  and Alt+Home/End scroll through all of them. A footer shows where you are
+  ("↑↓ 9–16 of 26"). Paths are relative to the workspace and shortened in
+  the middle so the file name stays visible, and the +/− counts line up in
+  one column. The header always shows the totals for every file.
+
+## [0.9.63] - 2026-11-25
+
+### Fixed
+- **Subagent reads no longer fail as `not found` on paths like
+  `main.go}},{`.** OpenAI-family models asked to batch reads sometimes
+  wrote their internal multi-call wrapper
+  (`{"recipient_name":"functions.read","parameters":{…}}`) inside one
+  call's arguments, and a host that holds output to the tool schema turned
+  it into `path: "main.go}},{"`, `symbol: "recipient_name"`. agentty ran
+  that and the model only heard "not found". Now a single wrapped call to
+  the right tool is unwrapped and runs. Anything else (several packed
+  calls, a call to another tool, wrapper debris in a path or symbol) is
+  refused as invalid arguments that tell the model to send each call
+  separately. The check is in the one place every tool body runs, so it
+  covers the main agent, subagents, ACP and `mcp-serve` alike. Subagent
+  arguments that don't parse at all now fail as bad arguments (with the
+  same hint when they are a wrapper) instead of running with `{}`.
+- **A leaked `multi_tool_use.parallel` call runs as the calls it holds.**
+  When that pseudo tool (or a `tool_uses` list under a real tool's name)
+  reaches agentty, it is split at the stream into one real call per entry,
+  for the main agent and subagents alike, instead of failing as "unknown
+  tool". Ordinary calls are held only until their first argument key
+  arrives. `tool_args.wrapper_leak` / `tool_calls.parallel_fanout` lines in
+  agentty.log say when and with which arguments it happened.
+- **Project agents created mid-session are always seen.** The agent
+  discovery cache keyed on file mtimes only, so an agent file caught while
+  still empty could be skipped for the whole process. It now keys on name,
+  size and mtime.
+
+### Changed
+- **Built on the latest jaal, with the platform decided in one place.**
+  jaal now decides which OS, compiler and CPU agentty is being built for
+  (`jaal/meta/target.hpp`), and agentty sees that only through maya
+  (`maya/core/target.hpp`, the `MAYA_OS_*` and `MAYA_CC_*` macros). About
+  550 checks of raw compiler macros (`_WIN32`, `__APPLE__`, `_MSC_VER`,
+  `__x86_64__`, …) in agentty and maya were rewritten to those names. A
+  script compiled every changed file for 15 targets (Linux, Android, macOS,
+  the BSDs and Windows, on x86-64, arm64 and i386, with MSVC, clang-cl, GCC
+  and clang) and confirmed the same code is chosen on each one. The build
+  scripts ask the same headers too: `cmake/AgenttyTarget.cmake` instead of
+  `if(WIN32)` / `if(APPLE)`. New `one_os` and `one_os_cmake` tests keep it
+  that way.
+- **Slow updates are logged with their message name.** jaal's kernel times
+  each update and reports the specific message type that ran over budget,
+  e.g. `loop.slow update msg::OpenPalette 23.1 ms`. Before, agentty timed
+  updates itself and logged a domain plus an index (`ComposerMsg#7`).
+  Errors that jaal catches inside an update (an exception thrown while
+  handling a message) are now written to agentty.log as `loop.fault` too.
+  Before, they went only to stderr.log.
+- **Crash handlers use `std::atomic_flag` as the re-entry guard** instead of
+  `volatile sig_atomic_t`. It is just as signal-safe, it is also correct if
+  two threads crash at once, and it passes jaal's concurrency checks.
+- **The activity bar explains what the stream is going through.** Retries,
+  stalls and slow starts are shown inline next to the phase indicator
+  instead of in a banner that covered the bar:
+  `⠋ retry 7s   HTTP 503: service unavailable · 2/6  ━━━━━━━───`.
+  It shows the provider's reason and which attempt this is, and the bar runs
+  down until the next try. After that it reads "… · trying again" and goes
+  away at the first token. A stalled stream shows "no data for 47s ·
+  reconnecting". A slow first token shows "waiting for the first token", or
+  "the model is reading the prompt" on a local model. A working stream shows
+  nothing extra; the token chart says enough. On a narrow terminal the token
+  counts drop before the reason does.
+- **A message in the status bar no longer hides the gauges.** Toasts used to
+  take over the whole row, so the context and cache gauges disappeared for
+  every "copied to clipboard" and for as long as any message stood. The
+  message now sits on the left and the gauges stay on the right. On a
+  terminal too narrow for both, the message wins.
+- **Retry countdowns update live.** "retrying in 21s" counts down to the
+  next attempt, then shows "retrying now" while it connects, instead of
+  holding the first number for the whole wait. The phase chip counts down
+  too ("retry 12s"), so the wait is visible even after the message fades.
+- **Banner colours match what happened.** Rate-limit retries are amber,
+  not the calm blue they had been painted (the line read "rate_limit —",
+  and the colour check missed it; it now reads "rate limited —").
+  "giving up after …", "could not …" and "… failed" are red.
+
+### Fixed
+- **Switching to a large thread is fast, and tmux no longer redraws the
+  whole conversation.** Opening a thread used to print its entire history
+  into the terminal again, about 14 MB for a 2,200-message thread. That
+  took 3 to 5 seconds and showed every row scrolling past in tmux. Now only
+  the newest four screens are drawn, about 45 KB, and the thread is on
+  screen about 30 ms after Enter. The ^J preview starts loading the moment
+  the picker opens and settles 40 ms after you stop on a row (it was 90),
+  and a thread file is parsed on all cores, about 85 ms for 16 MB instead
+  of 280. The thread was also being read from disk twice: once for the ^J
+  preview and again on open. It is now read once, reused if the file hasn't
+  changed since the preview read it, and pressing Enter while the preview
+  is still loading waits for it instead of starting a second read. Appearance ›
+  Scrollback decides how much history is reprinted on open: on Auto (the
+  default) none is, which makes switching instant; a fixed level (1k, 5k, 20k
+  rows or the whole thread) reprints that much, which is slower on a big
+  thread. Older
+  messages are still in the conversation (^O) and in the file.
+- **The plan counter in the composer footer no longer jumps around while it
+  updates.** Each todo update rewrites the whole list, and the partly-sent
+  list used to replace the plan every 120 ms. A plan at 3/5 showed 0/1,
+  1/2, 2/3 and so on while the update arrived, and a finished step whose
+  status hadn't arrived yet showed as undone. Now the items received so far
+  are combined with the rest of the current plan, so the total stays put
+  and a step's status changes as soon as it arrives. The exact new list
+  takes over when the update finishes, before the tool has even run. An
+  update that sends an empty list now clears the plan; before, it was
+  ignored.
+- **A retry message can't outlive its turn.** When the turn ends, any
+  "retrying …" line goes with it. That includes "reasoning used the whole
+  budget · retrying with less…", which nothing had ever cleared.
+- **"in progress" lines leave when the work does.** "refreshing OAuth
+  token…", "compacting context…", "rewinding to checkpoint…", "retrieving
+  context…" and the self-update download line are now tied to the work they
+  describe. Before, they cleared only on the success path, so a refresh that
+  turned out not to be due left "refreshing OAuth token…" up all session.
+- **OpenCode Go and Zen show the cache in the status bar.** OpenCode
+  reports its cache only in its own `usage.opencode.tokens` (cache_read,
+  cache_write_5m/1h), not in OpenAI's `prompt_tokens_details`, so agentty
+  saw no cache at all and hid the CACHE gauge. It is read now.
+- **"retrying (upstream cut off)…" no longer sticks.** On OpenAI-style
+  providers (OpenCode Go, OpenRouter, custom hosts) one retried request left
+  the banner up for the rest of the session, however well things went after.
+  It now clears as soon as the retried stream produces anything, and lapses
+  on its own after a few seconds regardless.
+
+## [0.9.62] - 2026-11-22
+
+### Added
+- **The agent can ask you to choose.** When a request is ambiguous or a
+  decision is yours (which design, whether to delete something), the model
+  can stop and ask up to four multiple-choice questions in a card under the
+  turn. It starts on the model's suggestion (★); pick with the arrows and
+  Enter or a digit, tick several with Space where it allows, or type your
+  own answer in the usual message box and press Enter. Several questions get
+  tabs and a review page before anything is sent. Esc stops the turn, as it
+  does mid-reply. The finished card keeps question →
+  answer in the transcript.
+  Like OpenCode's `question` and Claude Code's AskUserQuestion. Don't want
+  it? `Ctrl+K → Settings → Ask clarifying questions` turns it off entirely:
+  the tool is no longer offered to the model. It never appears in
+  `agentty run`, ACP sessions or subagents, where nobody could answer.
+
+### Security
+- **MCP servers, ACP agents and retrieval helpers run in the sandbox.** They
+  used to start with your full authority — an `npx some-mcp-server` could
+  read `~/.ssh`, `~/.aws` and every repo, and reach your LAN. Now each gets
+  walls for what it is: MCP servers get the workspace and the proxied
+  network; ACP agents also get their own sign-in directory (and only their
+  own); retrieval helpers get a read-only workspace and no network. With the
+  sandbox on, a server that cannot be sandboxed is refused with the reason,
+  never started without one. Linux; macOS and Windows next.
+- **Nothing agentty runs can change agentty's own config.** `~/.agentty`
+  holds the sandbox policy, the MCP servers, hooks and agents that start
+  without asking, and the approval store. The agent's file tools now refuse
+  to write, delete or move anything there under every Trust handoff setting,
+  `allow` included, and through symlinks; sandboxed commands see it
+  read-only even with the workspace at `$HOME`. Writing another agent's
+  server list (`.mcp.json`, `~/.claude.json`, `.codex/`, `.gemini/`,
+  `.junie/`) is now a trust handoff too.
+- **The sandbox says what it stopped and what this host can't do.** Files a
+  command was refused now appear in the Sandbox pane's blocked list by path
+  (only ones you could have written yourself). On a host without user
+  namespaces the banner names what is missing in words — "other processes:
+  visible", "protected files: tool gate only" — and the model is told what
+  that means for its commands. On Linux 6.15+ the kernel's audit log records
+  each denial too.
+- **The sandbox works, and holds, on hosts without user namespaces.** Ubuntu
+  24.04's AppArmor default denies them, and on such a host every sandboxed
+  command failed to start; underneath that, a masked `.env` could be read in
+  full and "network: Full" meant the open host network. Now, with Landlock
+  alone: secrets stay masked, read-only paths like `.vscode/tasks.json` and
+  `.git/hooks` stay read-only, and commands reach the network only through
+  agentty's proxy (private ranges and cloud metadata refused) — or not at
+  all under **None**. Where the kernel is too old to keep a promise, the
+  command is refused with the reason. The startup banner now names any wall
+  this host could not build, and `--sandbox on` refuses to start if the
+  configured posture cannot be built. A new CI job runs the sandbox's attack
+  tests on every push with user namespaces disabled.
+
+### Fixed
+- **The cache gauge works on every provider, not just Anthropic.** It was
+  only armed by an event that OpenAI-compatible hosts (OpenRouter, DeepSeek,
+  Groq, …) and Ollama never send, so on those it stayed blank.
+- **A provider that reports `cached_tokens: 0` every turn now shows `miss`,
+  not `n/a`.** Zero counts were mistaken for "doesn't report a cache".
+- **Ollama's cache is counted.** Ollama 0.40+ reports
+  `prompt_eval_cached_count`; it was ignored, so every local cache hit read
+  as fresh input. DeepSeek's `prompt_cache_hit_tokens` and a top-level
+  `cached_tokens` are read too.
+- **Stats → Tokens "In" counts the whole prompt.** It showed only the
+  uncached part, so on a warm session "In" and "Total" read several times
+  too low.
+- **Turns from a host with no cache no longer drag down the hit rate.** A
+  thread that switched providers counted those prompts as cache misses.
+
+## [0.9.61] - 2026-11-21
+
+### Fixed
+- **An oversized SKILL.md no longer costs a real skill its place.** Files too
+  large to load are kept so `agentty skills` can name them, but they used to
+  count against `AGENTTY_MAX_SKILLS` — three of them at the cap silently
+  pushed three working skills out of the catalog. Only loadable skills count
+  now.
+- **A buffering gateway no longer hides the status bar.** When a proxy holds
+  the model's output back, the whole status row used to turn into "network
+  gateway is buffering output — waiting…", re-armed every 15 s, so the
+  context gauge and everything else vanished for the length of the stream.
+  The phase chip now just reads `buffered…` until the burst lands.
+- **The Skills panel stays inside the terminal.** Its header and its detail
+  footer are rows the list does not get, and the shared viewport estimate only
+  knew the two-row hint chrome — so on a short terminal the panel grew taller
+  than the screen and painted the list straight over its own footer, which is
+  where the description, the findings and the caveat live. The list budget is
+  now derived from what the panel actually spends, blank spacer rows yield
+  first when it is still too tight, and a footer line that wraps keeps its
+  indent instead of snapping back to column 0.
+
+### Added
+- **The prompt cache sits next to the context gauge.** `CACHE 94%` on the
+  status bar: how much of the prefix the last request left warm was served
+  from cache. A healthy hit is just the number, in green. Anything else says
+  why in one word, so a `0%` never leaves you guessing: `0% new` for an
+  expected cold start (new thread, compaction, a model switch), `3% idle`
+  when a long pause simply outlived the cache, and `2% miss` in amber when a
+  prefix that should have been warm was re-priced from scratch — the one
+  that costs you 10-20x on time-to-first-token. Hosts that never report
+  cache use read `n/a`. Judged against what the previous request left warm,
+  so a big new tool output does not look like a miss. On narrow terminals
+  the word goes first, then the number, before the phase or the context
+  gauge. The context bar itself now shows the same split: the part of the
+  window served from cache draws as `▓`, the part paid in full this
+  request as `█` — same width, readable without colour.
+- **The plan is always in view.** The composer footer's empty middle now
+  carries the agent's plan: a task meter, `3/7` and the item in flight
+  (`●`), or the next one up (`○`) between steps — no `^T` needed. It is
+  responsive at every width: the label shortens with `…`, then drops to the
+  meter and the count, and steps aside entirely before it would ever push
+  the model badge or the mode chip off the row. An unfinished plan stays
+  when the agent stops ("stopped at 3/7"); a finished one shows its `✓`
+  for the rest of the turn and then goes quiet. Switching threads swaps in
+  that thread's plan instead of leaving the last one up.
+- **The skill catalog says what it is leaving out.** `agentty skills` and the
+  Skills panel (Ctrl+K) now report `N of M cataloged · cap C · K not
+  cataloged` instead of listing a truncated catalog as if it were the whole
+  library — the failure mode where a skill you installed is simply absent.
+  The installed count rides along with the cached discovery, so it costs no
+  extra walk, and the panel stays silent when everything fits. Every other
+  reason a skill is missing gets its own line and its own fix — too large to
+  load, unreadable or nameless, hidden by a same-named skill — and the cap
+  knob is only suggested when the cap is the reason (#134, thanks
+  @davidwed).
+- **The Plugins pane shows the tool cap and what it refused.** The header now
+  names the per-request maximum (the provider's limit, your
+  `AGENTTY_MCP_TOOL_BUDGET`, or "no cap" on providers that defer schemas),
+  how many tools are deferred and addressable by name, and how many were left
+  out — split into "by the cap" (pin it with `p`) and "by an invalid schema"
+  (only the server can fix it). Previously a tool the cap refused looked
+  exactly like one the model searches for.
+
+## [0.9.60] - 2026-11-19
+
+### Added
+- **ACP agents are first-class.** Devin, Claude Code, Codex, Gemini and
+  OpenCode over ACP now sign in with the agent's own method (or say "run
+  `devin auth login`"), fill the model picker with the agent's models (kept
+  across ^Tab and reopened threads), and ask permission with the same y/a/n
+  card agentty's own tools use. ACP CLIs found on PATH show in the provider
+  picker as "installed - Enter to set up", so no hand-written
+  `acp-agents.json` is needed. The agent's stderr stays off the TUI
+  (`AGENTTY_ACP_STDERR=1` shows it).
+- **A subagent's answer types out live** under its calls in the Agent card.
+- **Open a subagent's call in ^O**: Tab / Shift+Tab pick a nested call, Enter
+  opens its output.
+- **Panel height has four steps**: compact 10, normal 14 (default), roomy 20,
+  tall 28 rows. The ^O / ^U reader and the accounts list follow it too.
+
+### Fixed
+- **ACP: an agent's prose and reasoning after a tool card** no longer render
+  one fragment per line above the card; they continue below it.
+- **ACP: agents' shell commands run.** A whole shell line sent to
+  `terminal/create` (`ls -la | head -3`) was quoted as one program name.
+- **ACP: the model picker works before the first turn**, and sending never
+  blocks on "no model selected" for an agent with its own default.
+- **Esc on a running subagent settles its nested calls**, and a cancelled
+  call shows ⊘ instead of a red ✗.
+- **Subagent card polish**: "starting…" instead of a guessed role, a
+  "⋯ N more lines · ^O to read" hint on long reports, a clock-first
+  progress row, and fixed-width rows in narrow terminals.
+- **^U / ^O no longer lag on long reasoning.** A streaming thinking block is
+  extended instead of rebuilt each frame (about 25x faster).
+- **^O / ^U: a long entry opened after a short one** no longer keeps the
+  short one's height.
+
+## [0.9.59] - 2026-11-19
+
+### Added
+- **OpenCode Go provider** (`OPENCODE_API_KEY`). It sends the
+  `x-opencode-session` header OpenCode Go now requires, from the first request.
+- **Every gateway gets its session id the way it wants it.** agentty sends a
+  stable per-conversation id so routing gateways keep a conversation on one
+  backend. The header name now fits the host: your pin, else one learned from
+  the host, else the provider's, else `x-session-id`. A host that refuses a
+  request for a "missing x-...-session" header has that name learned and the
+  same request resent, so the turn just works, and agentty remembers it. Hosted
+  vendors get an opaque id that differs per vendor; your own hosts get the
+  thread id. Pin one under `"session_headers"` in `settings.json`.
+- **A subagent's own tool calls show inside its Agent card**, one row each
+  (icon, tool, detail), newest five with older ones folded into "N earlier".
+- **^O on a subagent** lists every call it made, then its report as formatted
+  prose (headings, bold, code, bullets) instead of numbered raw markdown.
+
+### Fixed
+- **Settings search finds the General toggles** such as "Keep retrying on
+  errors", and picking one lands on that row (#133).
+- **The composer no longer bounces while a subagent runs.** The Agent card now
+  only grows a row at a time.
+- **Session-header errors no longer say "check the API key".**
+- **Subagents read in parallel.** Independent read-only calls in one turn
+  (several greps or reads) run side by side instead of one after another.
+- **The tool panel footer shows the real elapsed time** while tools run (it
+  read `0ms` for a whole agent run), plus the agent's turn when one is
+  running: `0/1 action · turn 7/80   1m12s`.
+- **Windows and macOS build again** after today's speed work (an MSVC-only
+  builtin and a Linux-only sync call).
+- **Subagents no longer die after doing the work.** A reply too long to
+  stream (a big `write`) used to end the whole run at the 8k output limit;
+  write-capable agents now get the model's output ceiling (up to 32k), and a
+  cut-off turn is retried smaller instead of failing the run.
+- **A subagent always ends with a report.** When it runs out of turns or time
+  mid-work, it gets one last turn with no tools to write up what it changed
+  or found, instead of returning an activity log.
+- **Coder subagents start editing.** They were spending 40-77 turns reading
+  and returning "no edits made"; the coder role now reads narrowly and edits
+  early, and every subagent is told its turn and time budget.
+- **The Agent card got a redesign.** While it runs: a budget bar and
+  `turn 7/80 · 9 tools · 1m 12s` pinned above the feed, one line per tool
+  call that turns from `○` to `✓ 14.2s` or `✗ — why` in place, and the
+  agent's current sentence last. When it settles: the report with markdown
+  cleaned up (no stray `**`, `##` or table pipes), a partial result (out of
+  turns or time) in amber with its findings instead of a red "failed", and
+  a provider failure explained in a sentence with what to do. A failed run's
+  report carries the last dozen steps, not the whole log.
+- **Live `shell` output streams again** (to the card and to ACP clients); it
+  showed only the newest chunk since the background-on-timeout change.
+- **`edit` never silently overwrites someone else's change.** If the file
+  is written by another process between edit's read and its write (a
+  formatter on save, your editor), the edit is refused and nothing is lost.
+- **`edit` and `write` keep read-only files read-only and hard links
+  linked.** The atomic rename replaced a `0444` file straight through its
+  permission bit, and split a hard-linked file from its other names.
+- **A long `shell` or `test` call is no longer killed at 330 s.** The
+  no-progress watchdog now waits for the timeout the call asked for (plus
+  slack), so `timeout: 600` or `timeout_seconds: 1800` runs to its own
+  deadline instead of losing its output.
+- **`cd` carries over between `shell` calls inside the sandbox.** It was
+  saved to a file the sandbox's private `/tmp` couldn't reach, so every call
+  printed "No such file or directory" and the directory never stuck.
+- **A glob can reach into `third_party/`, `vendor/`, `build-*/` and the
+  like.** `replace`, `grep`, `glob`, `extract`, `aggregate` and the
+  structural tools skipped those directories even when the glob named them,
+  and `replace` just said "No files to scan". An empty scan now says why.
+- **Globs mean the same thing in every tool:** `*.{ts,tsx}` alternation and
+  `src/**/*.go` paths work in `search_structural` and `rewrite_structural`
+  too, which only matched file names.
+
+### Performance
+- **`edit` on large files is ~9x faster** (38 ms to 4 ms for a one-line
+  edit in a 1 MB, 30,000-line file; 0.4 ms on a typical 2,000-line file).
+  Edits splice in place, only the changed region is diffed, and the file is
+  diffed once instead of three times.
+- **`edit` is ~13x faster** (8 ms to 0.6 ms for a one-line edit in a
+  2,000-line file): Myers diff instead of a full LCS table, no zero-filled
+  multi-megabyte read buffer, and no redundant `fdatasync`/directory `fsync`
+  when replacing an existing file on btrfs or ext4, which already order the
+  data before the rename.
+- **Sandboxed `shell` is ~45% faster** (22 ms to 12 ms for `true`). It no
+  longer forks a fresh host probe per command, re-walks the workspace for
+  the secret mask (an inotify watch answers "nothing changed"), binds
+  missing optional paths, watches git's `.sample` hooks, or re-sorts the
+  seccomp table on every insert.
+- **`grep` is ~40% faster** (32 ms to 19 ms on this repo), from the same
+  spawn savings.
+
+## [0.9.58] - 2026-11-18
+
+### Added
+- **Environment variables setting** (Settings → Sandbox): `toolchain`
+  (default), `essential` or `host`, plus a **Custom variables** list. A token
+  you export in your shell no longer reaches the agent's commands unless you
+  pick `host` or list it. `toolchain` still passes what builds need: compiler
+  and linker variables (`CC`, `CFLAGS`, `LD_LIBRARY_PATH`), an activated
+  `VIRTUAL_ENV` or conda env, `CMAKE_*`, `PKG_CONFIG*`, `npm_config_*`,
+  `PYTHON*` and CA bundles. Inside those families a secret-looking name
+  (`npm_config__authToken`, matched regardless of case) or a URL with a
+  password in its value (`PIP_INDEX_URL=https://user:pw@…`) is still dropped.
+- **What `.git/config` makes git run is protected too:** the `core.hooksPath`
+  folder (`.husky`, `.githooks`) and the scripts named by `core.fsmonitor`,
+  filters, `textconv`, `sshCommand` and `credential.helper`, for the shell and
+  for the file tools alike. Moving or replacing a `.git` is blocked where the
+  sandbox can, and reported where it can't.
+- **A global-only git identity works under `hardened` and `airgapped`.** Only
+  `user.name` and `user.email` are handed over; a repo's own identity still
+  wins. A change to your global identity applies to the next command, without
+  a restart.
+- **A git `include.path` that does not exist yet is protected too.** git
+  skips a missing include, so creating one later was a way to add a
+  `hooksPath` without touching the protected config.
+- **`json_query` runs real jq.** A new engine implements the jq language
+  agents actually write: `select`, `map`, `..`, `//`, `?`, `reduce`/`foreach`,
+  `if`, `try`, `as $x`, string interpolation, `@csv`/`@tsv`/`@sh`/`@base64`,
+  assignment (`|=`, `+=`, `//=`), regex with named captures, and about 110
+  builtins. A conformance test diffs 300 queries against jq 1.8 byte for byte.
+  Step, depth, size and regex guards stop runaway queries.
+- **Multi-file `apply_patch`.** One call can add, update, move and delete
+  files, as a Codex-style `*** Begin Patch` envelope or a multi-file unified
+  diff. It is all-or-nothing, with rollback if a write fails.
+- **`shell` keeps going instead of being killed.** A command still running
+  at its timeout becomes a background session you can poll (`on_timeout:
+  "kill"` opts out). The maximum timeout is now 600 s. A `cd` carries over
+  to the next call, inside the workspace.
+- **Full logs for background processes.** Every `process_start` session
+  (and every `shell` command that outlives its timeout) has its complete
+  output in a private log file (0600, capped at 64 MiB, under
+  `$TMPDIR/agentty-proc-<uid>/`), so a build error that scrolls out of the
+  on-screen tail is still there. The host's pump writes it, so no byte is
+  missed between polls.
+- `web_search` takes `allowed_domains` / `blocked_domains`. `web_fetch` pages
+  long documents (`max_chars`, `start_char`) and serves repeat fetches in the
+  same session from a cache. `forget` takes a `scope`.
+
+### Changed
+- **Upgrading changes what commands inherit.** A saved setup that matches a
+  preset keeps that preset's environment scope (`permissive` keeps `host`). A
+  `custom` setup gets the new default, `toolchain`, so exported tokens stop
+  reaching commands; set Environment variables to `host` to keep the old
+  behaviour.
+- **Allowed ports and Allowed hosts show only where Access uses them**, and
+  your lists are kept while hidden.
+- **Edits say how they matched.** `edit` and `apply_patch` report exact,
+  indentation-relative, whitespace-normalised or fuzzy (with a score) for
+  every change, and flag the inexact ones. A miss shows the closest real
+  lines. Fuzzy matching is stricter: 85% similarity unless a nearby `line`
+  hint is given, never for `replace_all`, never overlapping another edit, and
+  never on a file that changed since it was last read.
+- **`grep` uses smart case**, like `rg -S`: lowercase patterns ignore case,
+  and an uppercase letter makes the search exact.
+- **Edits no longer erase what the model just read.** A `read` followed by an
+  `edit` of the same file used to replace the read with a pointer to a later
+  read that didn't exist, so the model re-read files after every edit. Now the
+  read stays, marked stale. A read and an edit in the same parallel batch also
+  no longer hide the read before the model has seen it.
+- **`web_fetch` never sends pages to a third party on its own.** Rendering a
+  JavaScript page through r.jina.ai is now opt-in (`render: "jina"`), and it
+  is refused for URLs carrying tokens or naming internal hosts.
+- `process_start`, `test` and `diagnostics` get the same non-interactive
+  environment as `shell` (no pager, colour or git credential prompt).
+- **Project-defined subagents are read-only by default.** A `.agentty/agents`
+  file inside a cloned repo gets read-only tools until you trust it, and then
+  only the tools it lists.
+- `forget` matches case-insensitively, and "Always X" and "Never X" are no
+  longer merged as duplicates.
+
+### Security
+- Redirects now drop `Authorization`, `Cookie` and API-key headers when they
+  change origin, and a 301/302/303 turns a POST into a GET, as browsers do.
+  The per-hop SSRF check is unchanged.
+- `web_fetch` decodes Latin-1 and Windows-1252 pages instead of passing their
+  bytes through as replacement characters.
+
+### Changed (build)
+- **Building from source no longer needs babysitting.** Configure fetches any
+  missing submodules (pinned commits; never moves one you've checked out), so
+  a plain `git clone` builds. Ninja parallelism is now sized from RAM as well
+  as cores: a full `-j12` build had filled a 31 GB machine and thrashed swap.
+  It now peaks around 20 GB. Override with `AGENTTY_COMPILE_JOBS` /
+  `AGENTTY_LINK_JOBS`. The new `scripts/build.sh` builds at `-j12` by default
+  (`AGENTTY_BUILD_JOBS` overrides) and locks the build tree, so two
+  builds of one tree take turns instead of tearing `.ninja_deps`. A torn file
+  made ninja rebuild the same objects on every run. The script also repairs
+  the logs after an interrupted build. `resync.sh` now builds through it at
+  `-j12` as well.
+
+### Fixed
+- **git works in the sandbox again.** Commit, add, switch, rebase, stash and
+  gc failed under every preset, because git's own state files (`HEAD`,
+  `index`, `packed-refs`) were bound read-only. Only `.git/config`,
+  `.git/hooks` and `.git/info/attributes` are protected now, and files that
+  merely share a name (`src/hooks/`, `deploy/config`) are ordinary.
+- **https works under `hardened`.** Port-restricted network no longer points
+  tools at a proxy that is not running.
+- **Saving the Sandbox pane keeps resource limits it could not show.** On a
+  host where claybin cannot start, the locked memory, process, CPU and `/tmp`
+  rows were saved as 0 (or 512 MB), not as configured.
+- **Secret files under `vendor/` are masked.** The secret scan skipped
+  `vendor/`, where Go and PHP projects keep checked-in code.
+- Removed an unused MCP tool-route helper that produced a `-Wunused-function`
+  warning in every build.
+
+## [0.9.57] - 2026-11-16
+
+### Added
+- **Hooks speak Claude Code's protocol, so RTK works as is** (#128). A
+  `hooks.json` can use Claude Code's shape (`PreToolUse`, `PostToolUse`,
+  `PostToolUseFailure`). Hooks get the event as JSON on stdin and can deny,
+  ask, allow, rewrite a call before it runs, or replace its output before the
+  model reads it. `PreToolUse` runs before the permission prompt, so the
+  prompt and the card show what will really run. Hooks now also run in
+  `agentty run` and in subagents. The old `pre_tool` / `post_tool` format
+  still works. See [Hooks](https://agentty.org/docs/hooks).
+- **Delete, Home and End work in the prompt, the login box and the settings
+  add field** (#129). Thanks @sail3r.
+- **32-bit programs run in the sandbox** on x86_64 Linux with multilib (#130).
+  Thanks @lukerb52. They get their own syscall filter, which allows exactly
+  what the 64-bit one does by name; claybin's new `x86_audit` test keeps the
+  two equal.
+
+### Changed
+- **The ^U thinking reader ends like the transcript's block**: `Reasoned ·
+  216 tokens · 4.3s · 50 tok/s`, and a long block gets a scrollbar.
+- **Overlay scrollbars are a block thumb in the panel's colour**, with no
+  track line beside the border, and move in half-cell steps.
+- **Stats columns are sized to their content.** Text and donuts take what
+  they need, charts take the rest, so the gap beside Latency is gone.
+
+### Fixed
+- **Common tools no longer fail inside the sandbox.** sqlite said "disk I/O
+  error", git with `core.fsync` died on fsync, and `flock`, file watchers
+  (`tsc --watch`, vite), Rust panic handlers and node timers all hit
+  "Operation not permitted". The sandbox now allows those calls (fsync,
+  flock, inotify, sigaltstack, umask and others); each one only acts on what
+  the program can already reach. `nice` works on the program itself.
+- The ^U reader no longer cuts lines with `…` or draws empty rows after the
+  text.
+- A sandboxed hook can read its input. It used to get a payload file in a
+  `/tmp` the sandbox couldn't see.
+
+## [0.9.56] - 2026-11-13
+
+### Fixed
+- **A command the sandbox blocks now says so.** The note telling the model
+  the sandbox was the likely cause never reached it, so it blamed your
+  machine instead (#125). Now it hears that, hears that approving doesn't
+  widen the sandbox, and offers a way out. The card shows you two short lines:
+  likely blocked by the sandbox, then run it yourself, allow it in
+  Settings › Sandbox, or use `--sandbox off`. On macOS, `open` and Finder
+  errors count too.
+- **The model picker no longer warns about an Ollama you don't use** (#126).
+  The error still shows in ^P, and once Ollama is active.
+
+### Changed
+- The permission prompt for a sandboxed command says approving doesn't widen
+  what it can reach, and Shift+Tab says the sandbox still applies.
+
+## [0.9.55] - 2026-11-13
+
+### Fixed
+- **The ChatGPT model list no longer comes back empty.** The server hid models
+  from the client version agentty reported, and one bad field in any row threw
+  away the whole list. Both are fixed, and `AGENTTY_CODEX_CLIENT_VERSION`
+  lets you report a newer version if it happens again. Thanks @cloudbouz53 (#124).
+- Pinning a tool that fails now shows a toast instead of doing nothing.
+
+### Changed
+- **The docs are rewritten to be easy to read**, and checked against the code.
+  Quick Start is a short path from install to first answer, with a section on
+  turning the sandbox off when you need full access.
+
 ## [0.9.54] - 2026-11-12
 
 ### Changed

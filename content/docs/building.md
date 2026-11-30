@@ -6,52 +6,47 @@ nav_order: 60
 slug: building
 ---
 
-agentty builds with CMake and a C++26 toolchain. Cutting a release is a single command that tags and pushes; GitHub Actions builds every binary and OS package.
-
-## Requirements
-
-- GCC 14+ / Clang 18+ / MSVC 14.40+ (`/std:c++latest`)
-- CMake 3.28+
-- OpenSSL and nghttp2 (FetchContent pulls maya automatically)
-
-:::warn
-AppleClang tops out at C++23 — building the tests (`AGENTTY_BUILD_TESTS`) requires `g++` or stock LLVM `clang++` on macOS, not Xcode's bundled toolchain.
-:::
-
-## Basic build
+To build agentty, clone it and run the build script:
 
 ```bash
-git clone --recursive git@github.com:agentty-org/agentty.git
-cd agentty
-cmake --preset release
-cmake --build build -j
+git clone https://github.com/agentty-org/agentty.git && cd agentty
+scripts/build.sh --preset release          # configure + build at -j12
+```
+
+Then run it:
+
+```bash
 ./build/agentty
 ```
 
+You need a C++26 compiler. See [Requirements](#requirements). Configure
+fetches any missing submodules itself, so `--recursive` is optional. See
+[Parallelism and the build lock](#parallelism-and-the-build-lock) for what
+`scripts/build.sh` adds over a bare `cmake --build build -j 12`.
+
 :::tip Use the presets, not a hand-rolled `-B build`
-`cmake -B build` **ignores `CMakePresets.json`** and gives you a Release +
-LTO + Makefiles configuration — and because every preset now uses that same
-`build/` directory, a hand-rolled configure *overwrites* your preset tree with
-a Makefile one (Ninja and Make cannot share a directory; CMake will refuse
-until you delete it). Always go through `--preset`. If you are about to change
-code, jump to [The development loop](#the-development-loop) instead.
+`cmake -B build` **ignores `CMakePresets.json`**. It gives you Release + LTO +
+Makefiles in the same `build/` directory the presets use. Ninja and Make cannot
+share a directory, so CMake refuses until you delete it. Always use `--preset`.
+If you plan to change code, use [The development loop](#the-development-loop).
 :::
 
 ## The development loop
 
-If you are editing agentty, this is the section that matters. The `debug`
-preset — the default — is Ninja + Debug + ccache + lld with no LTO, and it
-turns the edit→build→test cycle from ~36 seconds into under two:
+Use this if you are editing agentty. The `debug` preset is the default. It uses
+Ninja, Debug, ccache and lld, with no LTO. A rebuild after an edit drops from
+~36 seconds to under two:
 
 ```bash
-cmake --preset debug                           # once
-cmake --build build --target agentty -j 12     # after each edit
+scripts/build.sh -- --target agentty       # once (configures the debug preset), then after each edit
 ./build/agentty
 ```
 
+The plain-CMake equivalent is `cmake --preset debug` once, then
+`cmake --build build --target agentty -j 12`.
+
 Pass `--target agentty`. Without it the build also makes every example,
-benchmark and submodule tool — measured at 19.6 s versus 0.65 s for the one
-target you actually care about.
+benchmark and submodule tool: 19.6 s versus 0.65 s for agentty alone.
 
 **Measured on a 12-core Linux box**, changing one `.cpp` and rebuilding:
 
@@ -60,21 +55,18 @@ target you actually care about.
 | Release + LTO | **36.2 s** |
 | `cmake --preset debug` (Debug + Ninja + ccache + lld) | **1.7 s** |
 
-That is a **21×** difference, and it is almost entirely the link step: LTO must
-re-optimize the whole binary for a one-line change, while a Debug link is
-nearly free. The first `debug` build is a normal cold compile (~5 min); every
-one after it is sub-second.
+That is **21×** faster. Almost all of it is the link step: LTO re-optimizes the
+whole binary for a one-line change. The first `debug` build is a normal cold
+compile (~5 min). Later ones are fast.
 
-Four things make it fast, all already configured:
+Four settings make it fast. All are already configured:
 
-- **Ninja** — a much tighter dependency graph than Make, and it parallelises
-  the objlib fan-out properly.
-- **No LTO** — the single biggest cost in an incremental Release build.
-- **`-g1`** — line tables, no local-variable DWARF. Backtraces and breakpoints
-  work; `print localvar` does not. Use `--preset debug-full` on the days you
-  need it.
-- **ccache** — auto-detected by `cmake/AgenttyToolchain.cmake`. Switching
-  branches or rebasing mostly hits the cache instead of recompiling.
+| Setting | Why |
+|---|---|
+| Ninja | Tighter dependency graph than Make; parallelises the objlib fan-out well. |
+| No LTO | The biggest cost in an incremental Release build. |
+| `-g1` | Line tables only. Backtraces and breakpoints work; `print localvar` does not. Use `--preset debug-full` when you need it. |
+| ccache | Auto-detected by `cmake/AgenttyToolchain.cmake`. Switching branches mostly hits the cache. |
 
 ### Running tests fast
 
@@ -82,8 +74,8 @@ Tests live in one consolidated binary plus a handful of standalone ones. Build
 and run only what your change touches:
 
 ```bash
-cmake --build build --target agentty_tests -j 12   # ~1.3 s incremental
-./build/agentty_tests -tc="*framing*"              # ~0.16 s
+scripts/build.sh -- --target agentty_tests   # ~1.3 s incremental
+./build/agentty_tests -tc="*framing*"        # ~0.16 s
 ```
 
 `-tc` takes a doctest pattern and matches on test-case *names*, so
@@ -91,9 +83,13 @@ cmake --build build --target agentty_tests -j 12   # ~1.3 s incremental
 matches nothing reports `0 passed` and still exits 0 — check the case count.
 
 A few suites are separate executables (they need their own process to set
-environment before anything initialises). Run those through ctest by name:
+environment before anything initialises). They are folded into
+`agentty_standalone_tests` (plus a few raw targets like
+`mcp_connection_race_test`) and are not part of the default build, so ctest
+reports them as **Not Run** until you build them. Build, then run by name:
 
 ```bash
+scripts/build.sh -- --target agentty_standalone_tests
 cd build && ctest -R "logx"      # logx_test, logx_redaction_test, logx_format_test
 ```
 
@@ -111,44 +107,104 @@ ctest -j 8 -E "reveal_scrollback_test|scrollback_wire_fuzz|frozen_invariant_fuzz
 | Everything but the slow three | 432 | **26 s** |
 | Full suite | 435 | **110 s** |
 
-Those three account for nearly all of it — `reveal_scrollback_test` alone is
-120 s of CPU, `scrollback_wire_fuzz` 86 s, `frozen_invariant_fuzz` 50 s. They
-are deep property/fuzz runs worth having in CI and rarely worth waiting for
-locally. Everything else is sub-second.
+These three take nearly all the time: `reveal_scrollback_test` is 120 s of
+CPU, `scrollback_wire_fuzz` 86 s, `frozen_invariant_fuzz` 50 s. They are deep
+property/fuzz runs for CI. Everything else is sub-second.
 
 :::warn A green run proves nothing if nothing ran
-Check the assertion count, not just the status line. doctest happily reports
-`8 passed` for eight cases that asserted zero times — which is exactly what
-happened when a set of log tests guarded on an environment variable the suite
-did not set. `assertions: 0` is the tell.
+Check the assertion count, not just the status line. doctest reports
+`8 passed` for eight cases that asserted zero times. This happened once when
+log tests depended on an environment variable the suite did not set.
+`assertions: 0` is the tell.
 :::
 
 ### The other presets
 
-```bash
-cmake --preset debug-full  # Debug + full DWARF, for `print localvar` in gdb
-cmake --preset release     # -O3 + thin LTO — the optimized local binary
-cmake --preset ci          # mirrors the Linux CI gate
-cmake --preset sanitizer   # ASan + UBSan over agentty's own-logic set
-cmake --preset standalone  # portable binary, no third-party shared libs
-```
+| Preset | What it builds |
+|---|---|
+| `debug` | Default. Fastest edit-build-test loop. |
+| `dev` | Alias for `debug`. |
+| `debug-full` | Debug + full DWARF, for `print localvar` in gdb. |
+| `release` | `-O3` + thin LTO + strip. The optimized local binary. |
+| `pch` | Release + shared PCH. Opt-in experiment; slower on 8-core Apple clang. |
+| `ci` | Mirrors the Linux CI job (Release, no mimalloc, tests on). |
+| `sanitizer` | ASan + UBSan over agentty's own-logic set. |
+| `standalone` | Portable release binary, no third-party shared libs. |
 
 Every preset builds into the **same** `build/` tree. Switching preset
-reconfigures that tree in place rather than leaving a second multi-gigabyte
-copy on disk — `cmake --preset release` after `--preset debug` flips the build
-type, and flipping back is a no-op because ccache still holds the objects.
-If you genuinely need two configurations live at once, override the directory:
-`cmake --preset debug -B build-other`.
+reconfigures it in place, so you don't keep a second multi-gigabyte copy.
+Switching back is cheap because ccache still holds the objects. To keep two
+configurations at once, override the directory:
+`scripts/build.sh --preset debug -B build-other` (or
+`cmake --preset debug -B build-other`).
 
-## Standalone (static) build
+### Parallelism and the build lock
+
+Build with **`-j 12`**. `scripts/build.sh` passes it by default; set
+`AGENTTY_BUILD_JOBS=N` or pass your own `-- -jN` to change it.
+
+`-j` caps the total number of jobs. Configure also sizes two Ninja pools from
+your RAM as well as your cores, and those cap each kind of job:
+
+| Pool | Size | Override |
+|---|---|---|
+| `agentty_compile` | `min(cores, usable RAM / 3 GiB)` | `-DAGENTTY_COMPILE_JOBS=N` |
+| `agentty_link` | `min(compile, usable RAM / 3 GiB)`; 8 GiB per link for Release (LTO); 1 on MinGW | `-DAGENTTY_LINK_JOBS=N` |
+
+"Usable RAM" is total RAM minus max(4 GiB, RAM/8), left for the desktop and
+anything else running. Configure prints the result, e.g.
+`agentty: job pools — 12 compile / 9 link (12 threads, 27824 MiB RAM budgeted)`.
+A maya-heavy translation unit peaks around 2.2 GB in `cc1plus`, so an
+unbounded `-j` on a 32 GB machine fills RAM and thrashes swap. If the pools
+come out below 12 on a machine that can take it, pin them with
+`cmake --preset debug -DAGENTTY_COMPILE_JOBS=12`. `0` (the default) means
+auto, recomputed on every configure.
+
+`scripts/build.sh` also takes an exclusive lock on `build/.agentty-build.lock`.
+A second build of the same tree (another terminal, an IDE, another agent
+session) prints `another build holds … — waiting` and runs when the first
+finishes. Two ninjas in one tree tear `.ninja_log` / `.ninja_deps`. The
+symptom is `ninja: warning: premature end of file; recovering` followed by the
+same objects recompiling on every run. The script detects a torn log and runs
+`ninja -t recompact` before building. To fix it by hand:
 
 ```bash
-cmake -B build -DAGENTTY_STANDALONE=ON
+ninja -C build -t recompact
 ```
 
-Statically links OpenSSL + nghttp2 + libstdc++ + libgcc when their `.a` archives are installed, while libc stays dynamic. For a 100% static binary that runs on any Linux userland, pass `-DAGENTTY_FULLY_STATIC=ON`.
+A bare `cmake --build build -j 12` still gets the pools, but not the lock.
 
-The prebuilt Linux release binaries are **true standalone executables**: linked `-static -no-pie` into a classic `ET_EXEC` with no `NEEDED` entry and no `PT_INTERP`, so one file runs on glibc (Debian/Ubuntu/Fedora), musl (Alpine), and 64-bit Raspberry Pi OS alike. A build-time ELF-shape assertion (`cmake/assert_static_pie.cmake`) hard-fails the compile if the artifact ever regains a dynamic dependency. Termux/Android needs a PIE — build that with the opt-in `-DAGENTTY_STATIC_PIE=ON` on a musl toolchain.
+## Requirements
+
+- GCC 14+ / Clang 18+ / MSVC 14.40+ (`/std:c++latest`)
+- CMake 3.28+
+- OpenSSL and nghttp2 (FetchContent pulls maya automatically)
+
+## Platform notes
+
+:::warn macOS
+AppleClang tops out at C++23. To build the tests (`AGENTTY_BUILD_TESTS`) on
+macOS, use `g++` or stock LLVM `clang++`, not Xcode's bundled toolchain.
+:::
+
+### Standalone (static) build
+
+```bash
+scripts/build.sh --preset standalone   # sets AGENTTY_STANDALONE=ON, builds at -j12
+```
+
+This statically links OpenSSL, nghttp2, libstdc++ and libgcc when their `.a`
+archives are installed. libc stays dynamic. For a fully static binary that
+runs on any Linux userland, add `-DAGENTTY_FULLY_STATIC=ON`.
+
+The prebuilt Linux release binaries are fully static. They are linked
+`-static -no-pie` into a classic `ET_EXEC` with no `NEEDED` entry and no
+`PT_INTERP`. One file runs on glibc (Debian/Ubuntu/Fedora), musl (Alpine) and
+64-bit Raspberry Pi OS. A build-time check (`cmake/assert_static_pie.cmake`)
+fails the build if the binary gains a dynamic dependency.
+
+Termux/Android needs a PIE. Build it with `-DAGENTTY_STATIC_PIE=ON` on a musl
+toolchain.
 
 ## Optimized builds
 
@@ -163,11 +219,11 @@ cmake -B build -DCMAKE_BUILD_TYPE=Release -DAGENTTY_USE_MIMALLOC=ON
 # Profile-guided optimization (two phases). Phase 1 builds an instrumented
 # binary and runs a scripted PTY workload over the hot paths; phase 2
 # rebuilds using the collected counters.
-cmake -B build-pgogen -DCMAKE_BUILD_TYPE=Release -DAGENTTY_PGO=generate
-cmake --build build-pgogen -j$(nproc) --target agentty
+cmake -B build-pgogen -G Ninja -DCMAKE_BUILD_TYPE=Release -DAGENTTY_PGO=generate
+scripts/build.sh -B build-pgogen -- --target agentty
 scripts/pgo-train.sh build-pgogen/agentty
-cmake -B build-pgouse -DCMAKE_BUILD_TYPE=Release -DAGENTTY_PGO=use
-cmake --build build-pgouse -j$(nproc) --target agentty
+cmake -B build-pgouse -G Ninja -DCMAKE_BUILD_TYPE=Release -DAGENTTY_PGO=use
+scripts/build.sh -B build-pgouse -- --target agentty
 ```
 
 See [Performance](/docs/performance) for what each buys you.
