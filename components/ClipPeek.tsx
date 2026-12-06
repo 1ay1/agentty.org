@@ -40,6 +40,7 @@ function load(id: string, theme: "dark" | "light"): Promise<Clip> {
   return cache.get(key)!;
 }
 
+const STD_COLS = 84, STD_ROWS = 24;   // the docs clips' standard size (scripts/demo-clips.mjs SIZE)
 const siteTheme = () => (document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark");
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 
@@ -78,6 +79,19 @@ export function ClipPeek() {
       const s = clip.screen;
       grid.style.setProperty("--cols", String(s.cols));
       grid.style.setProperty("--rows", String(s.rows));
+      // One window height for every clip: the standard 84×24 recording's.
+      // A taller recording (34, 40 rows) gets smaller cells instead of a
+      // bigger window, so the popup never jumps size or runs off the screen.
+      grid.style.removeProperty("--cw");
+      grid.style.width = grid.style.marginInline = "";
+      if (s.rows > STD_ROWS) {
+        const inner = grid.clientWidth || grid.parentElement!.clientWidth;
+        const maxH = STD_ROWS * 2 * (inner / STD_COLS);
+        const cw = maxH / (2 * s.rows);
+        grid.style.setProperty("--cw", `${cw.toFixed(3)}px`);
+        grid.style.width = `${(cw * s.cols).toFixed(1)}px`;
+        grid.style.marginInline = "auto";
+      }
       grid.style.color = s.fg ?? "";
       grid.style.background = s.bg ?? "";
       const due = new Float64Array(s.frames.length);
@@ -107,9 +121,13 @@ export function ClipPeek() {
       pop.style.width = `${w}px`;
       const h = pop.offsetHeight || w * 0.62;
       const left = Math.max(8, Math.min(r.left, innerWidth - w - 8));
-      const below = r.bottom + 8 + h <= innerHeight || r.top - 8 - h < 0;
+      // below the word if it fits, else above; if neither, as close as it can
+      // get while staying fully on screen
+      const fitsBelow = r.bottom + 8 + h <= innerHeight, fitsAbove = r.top - 8 - h >= 0;
+      let top = fitsBelow || !fitsAbove ? r.bottom + 8 : r.top - 8 - h;
+      top = Math.max(8, Math.min(top, innerHeight - h - 8));
       pop.style.left = `${left}px`;
-      pop.style.top = `${below ? r.bottom + 8 : r.top - 8 - h}px`;
+      pop.style.top = `${top}px`;
     };
 
     const show = (el: HTMLElement) => {
