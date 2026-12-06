@@ -85,7 +85,8 @@ export function ClipPeek() {
       grid.style.removeProperty("--cw");
       grid.style.width = grid.style.marginInline = "";
       if (s.rows > STD_ROWS) {
-        const inner = grid.clientWidth || grid.parentElement!.clientWidth;
+        const box = grid.parentElement!, cs = getComputedStyle(box);
+        const inner = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
         const maxH = STD_ROWS * 2 * (inner / STD_COLS);
         const cw = maxH / (2 * s.rows);
         grid.style.setProperty("--cw", `${cw.toFixed(3)}px`);
