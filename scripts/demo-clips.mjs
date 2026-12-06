@@ -345,11 +345,11 @@ Object.assign(CLIPS, {
 
   // Thinking (the model's reasoning): 0 shown / 1 collapsed (default) / 2 hidden
   "reasoning-shown": set("Thinking: shown", { thinking: 0 }, THINK_TURN,
-    ASK("why is resolve slow?"), [{ at: "end", has: "never touches TokenCache" }, { at: "end", has: /fall back/ }], { rows: 30 }),
+    ASK("why is resolve slow?"), [{ at: "end", has: "never touches TokenCache" }, { at: "end", has: /fall back/ }], { rows: 34 }),
   "reasoning-collapsed": set("Thinking: collapsed", { thinking: 1 }, THINK_TURN,
-    ASK("why is resolve slow?"), [{ at: "end", has: "never touches TokenCache" }], { rows: 30 }),
+    ASK("why is resolve slow?"), [{ at: "end", has: "never touches TokenCache" }], { rows: 34 }),
   "reasoning-hidden": set("Thinking: hidden", { thinking: 2 }, THINK_TURN,
-    ASK("why is resolve slow?"), [{ at: "end", has: "never touches TokenCache" }], { rows: 30 }),
+    ASK("why is resolve slow?"), [{ at: "end", has: "never touches TokenCache" }], { rows: 34 }),
 
   // Timestamps: 1 relative / 2 absolute
   "timestamps-relative": set("Timestamps: relative", { timestamps: 1 }, ANSWER("`resolve()` calls `fetch_remote` every time."),
@@ -370,7 +370,7 @@ Object.assign(CLIPS, {
       { old_text: "    return fetch_remote(user_id)\n", new_text: "    token = _cache.lookup(user_id)\n    return token or fetch_remote(user_id)\n" }] }],
       ["shell", { command: "python3 -m unittest -q", display_description: "Run the tests" }]] },
     { final: "Cache-first now." }],
-    ASK("make resolve cache-first"), [{ at: "end", has: "Cache-first now" }], { rows: 32 }),
+    ASK("make resolve cache-first"), [{ at: "end", has: "Cache-first now" }], { rows: 34 }),
 });
 
 // Documented keys a scripted recording can't show truthfully, and why. The

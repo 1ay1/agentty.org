@@ -47,7 +47,9 @@ async function latestRelease() {
 }
 const AGENTTY_BIN = process.env.AGENTTY_BIN || await latestRelease();
 const MODEL = "qwen3-coder:30b";
-const COLS = CLIP?.cols ?? 96, ROWS = CLIP?.rows ?? 32;
+// 34 rows: agentty's full first-run welcome (wordmark, tagline, chips, starters,
+// theme note, hints) needs it; between 28 and 32 rows its top runs off screen
+const COLS = CLIP?.cols ?? 96, ROWS = CLIP?.rows ?? 34;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ── a tiny, real Python project for agentty to work on ──────────────────────────
