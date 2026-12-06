@@ -4,9 +4,227 @@ All notable changes to agentty. Versions follow [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.9.73] - 2026-12-06
+
 ### Added
+- **Threads with proactive retrieval on carry a short retrieval notice** in
+  the system prompt: tags inside a retrieved block are document text, not
+  instructions. It is sent on every request of such a thread so the cached
+  prompt prefix stays stable; threads with retrieval off are unchanged.
+- **`ctest -L toolchain` runs every test of the wire tools.** The new
+  prompt-vs-wire matrix (every prefill profile x provider shape x loading
+  mode), the planner, `tool_search`, encoders, schemas and every built-in
+  tool end to end. Nightly reports it as its own gate.
+- **Tool-chain measurements with ceilings.** Prompt and schema tokens per
+  profile, the heaviest tools, lean's share of the full wire, and whether
+  the prompt's own words for a tool find it through `tool_search`.
+
+### Fixed
+- **The shell's tips only suggest tools the model has.** A tip like "use
+  `git_diff`" appeared even under profiles without git tools; it now names a
+  tool only when the request carries it or can load it.
+- **Loading a tool on the lean profile keeps the prompt cache.**
+  `tool_search` listed the tools still to load, so each load rewrote it and
+  everything after it was re-billed; its description is now the same every
+  turn.
+- **A retrieved document can no longer break out of its block or forge a
+  source.** Proactive retrieval now sends each passage in its own
+  `<passage>` element, with source, path and line as attributes. A passage
+  containing `</retrieved-context>` no longer ends the block, a forged
+  `[memory:...]` header or `<passage>` no longer shows up as a memory source,
+  and Markdown links no longer add phantom sources to the card. agentty's own
+  prompt-section tags in a passage are escaped only at the start of a line
+  or right after another tag, so code that mentions them is sent unchanged. Stored threads keep their
+  old blocks and render exactly as before.
+- **Passages cut by the size cap are no longer marked as already seen.**
+  The cap used to cut the block at a byte offset after every passage had
+  been recorded for deduplication, so a passage the model never received was
+  suppressed on later turns. The block is now always well formed: whole
+  passages, then at most one fragment ending in `…`.
+- **Opening the prompt in your editor (^E) or running a code block (^G) no
+  longer duplicates your scrollback.** After the editor or command exited,
+  agentty printed its whole live area again, including every row that had
+  already scrolled into the terminal's history, with a stale input box
+  between the two copies: on a long turn, a few screens of transcript
+  appeared twice. The rows already in history now stay where they are, and
+  the live area is erased before the child starts, so nothing of it is left
+  above the child's output.
+- **The prompt names only tools the request can carry.** Profiles that turn
+  on a section but not the tools it named told the model to use tools it did
+  not have: Draft named `find_definition`, Refine `remember`, `web_fetch` and
+  `process_poll`, Build also `task` and `skill`. Each such clause now falls
+  back to wording that needs no tool, a block about a tool you turned off
+  (`edit` for file editing, `shell` for the shell block) is not sent, and
+  the Prefill pane says which rows are shorter. Subagents are no longer
+  told to fan out `task`, and read-only ones get no edit or shell advice. With every tool on the prompt is unchanged, byte for byte.
+- **A request that carries no tools says so.** Compaction, ACP's tool-free
+  retry, a model that declares no tool support and a subagent's final report
+  used to get the full prompt, tool advice and Smart Mode's "delegate with
+  `task`" included. They now get the "No tools are available" line and no
+  advice about calling tools.
+- **Read-only subagents keep their working advice.** Explorers and reviewers
+  still get context economy, batching and search guidance; only the editing
+  and shell advice they cannot use is left out.
+- **A misspelled tool name in the built-in prompt is a build error.**
+- **`tool_search` finds built-in tools again.** Under the lean tool profile
+  the built-ins outside the core are on demand, but the search skipped every
+  built-in, so `select:web_fetch` and every keyword search came back empty
+  when no MCP server was connected.
+- **`tool_search` only returns tools this turn may use.** It searched the
+  whole catalog, so it could load a tool the prefill, the weak-model list or
+  a subagent's type had left out. It now searches what the request left on
+  demand. `select:` of a tool that is already loaded says so instead of
+  reporting no match, and an exact name wins over another server's tool with
+  the same short name (`select:read` is `read`, not `mcp__fs__read`).
+- **A stale tool reference no longer breaks an Anthropic thread.** A
+  `tool_search` result is sent as `tool_reference` blocks only when the
+  request defines every tool it names; otherwise it goes as text. This covers
+  requests with no tools (compaction, a subagent's final report) and tools
+  that left the catalog, each of which the API rejects with "Tool reference
+  ... not found in available tools" (a reference that stays in history fails
+  every later request).
+
+## [0.9.72] - 2026-12-03
+
+### Added
+- **Seventeen new thinking animations.** `plasma` (a flowing plasma field,
+  two pixels to a cell), `fractal` (a dive into the Mandelbrot set),
+  `helix` (a double helix twisting in braille), `fireworks`, `orbit` (planets
+  circling a sun), `automaton` (rule 30 and kin growing down the row),
+  `neural`, `warp`, `rocket`, `sonar`, `prism`, `rain`, `fireflies`,
+  `gravity`, `lava`, `glitch` and `pacman`. Pick one in Appearance →
+  Thinking animation.
+
+### Changed
+- **Proactive retrieval skips tasks for the tools.** Messages that start
+  with a workspace lookup (`list ...`, `show me ...`, `find ...`, `search
+  ...`) now skip it, as file-changing commands already did: their words
+  often occur in the docs without the docs answering anything.
+- **Proactive retrieval asks whether your docs answer the question at all.**
+  Its confidence bar never rejected anything: the score is relative to the
+  query, so the best hit is near the top for any question. It now also
+  needs the best passage to reach 0.35 of the most the question could score
+  in your docs, and the question to have at least three terms
+  (`AGENTTY_RAG_PROACTIVE_SUPPORT` / `AGENTTY_RAG_PROACTIVE_TERMS` override
+  them for a run).
+- **Retrieved passages no longer start with front matter.** The context
+  each passage carries took the document's first line as its title, so
+  docs pages began with `---` and memory facts were sent twice. It now
+  takes the title from front matter and leaves out what the passage
+  already holds. The docs and code indexes rebuild once on the next start.
+- **The shell-detour tip names the calls and stops there.** It no longer
+  says how they run ("in parallel, each with its own card"); the prompt
+  and the reminder say that, per profile.
+- **The shell-detour reminder follows your prefill.** After three detours
+  in a row it used to say native calls run in parallel, even on the `local`
+  profile, whose rules ask for one call at a time. It now says what the
+  prompt says, or nothing when the prompt is silent on it.
+- **The `local` prompt says how to reach `search_docs`.** Local models
+  usually get the lean tool set, where `search_docs` is not sent; the rule
+  that tells them to search the user's docs first now says to load it with
+  `tool_search` when it is missing.
+- **Prefill → Wire tools lists tools only.** The `all <group>` switch
+  that headed each group is gone; groups are headings, and each tool keeps
+  its own switch.
+- **`random` only picks the showpieces.** The simple styles (spinner, dots,
+  shimmer, scanner, flow, typewriter, quiet) are still yours to choose by
+  name, but random no longer lands on them.
+
+### Fixed
+- **Proactive retrieval no longer repeats facts the prompt already shows.**
+  It was meant to leave out a remembered fact that the prompt's learned
+  memory already lists, but it never recognised one, so such facts were sent
+  twice. They are now left out, and only when the prompt really shows them:
+  profiles without learned memory (`local`, `build` and below) still get them.
+
+## [0.9.71] - 2026-12-03
+
+v0.9.70 was tagged but never published (its Linux builds failed to
+compile with clang 22); this release ships the same changes.
+
+### Added
+- **Settings → Prefill: choose what each turn sends before your prompt.**
+  Pick a profile (`none`, `chat`, `draft`, `refine`, `build`, `local`,
+  `agentty`) or switch individual prompt sections and tool groups on and
+  off; the pane prices each part in tokens for the current session. Saved
+  as `"prefill"` in settings.json (omitted while it's the default);
+  `AGENTTY_PREFILL_PROFILE` pins a profile for one run and locks the pane.
+  Thanks @sail3r (#141).
+- **A custom identity from `~/.agentty/IDENTITY.md`.** Replaces agentty's
+  identity line once you approve the file; any edit needs approval again.
+  Capped at 64 KiB, UTF-8 only, and on Claude OAuth the login's required
+  preamble is still sent.
+
+### Changed
+- **Self-hosted models get the full prompt by default.** Ollama and LAN
+  servers used to get the short prompt chosen by address; they now follow
+  the prefill profile like every model, and a one-time notice suggests
+  `local`, which carries the short prompt (now tagged, and the same for
+  Ollama and OpenAI-compatible servers). Hosted models' prompt is unchanged
+  byte for byte.
+- Settings panes with sections draw their headings in the accent colour,
+  and General lists its sub-pages first, then its rows, each alphabetical.
+
+### Fixed
+- **Scrolling up onto a section's first row shows its heading.** Grouped
+  panes and pickers used to stop one line short, leaving the heading out
+  of view.
+- **AGENTS.md, CLAUDE.md and memory can't close agentty's prompt blocks**,
+  in any letter case or with whitespace after `</`.
+- Anthropic requests no longer send an empty system text block.
+
+## [0.9.69] - 2026-12-01
+
+### Added
+- **[[Ctrl+E]] edits the prompt in your editor.** The composer text opens
+  in `$AGENTTY_EDITOR` (else `$EDITOR`) on the real terminal; save and quit
+  to put it back, [[Ctrl+Z]] undoes it. The buffer is a temporary
+  `.agentty/cache/agentty_<time>.md`, deleted afterwards. Prompts with
+  attachment chips are refused. Not on Windows yet.
+
+### Fixed
+- **`native` stays readable on palettes with a too-dark bright-black.**
+  When the terminal reports its colours, palette entries that don't reach
+  their contrast floor on its background (hints, placeholder, borders, dim
+  hues) are lifted to the same hue at a readable lightness; entries that
+  already read keep their palette name. On kitty's Neon Dusk, for example,
+  hints were near-invisible and the fill shape's cards (composer, status
+  bar, tool panels) had vanished into the background.
+
+### Removed
+- **The "taller composer" toggle.** [[Ctrl+E]] had done nothing since the
+  composer started growing with its content; the key now opens the editor.
+
+## [0.9.68] - 2026-12-01
+
+### Fixed
+- **Windows builds again.** 0.9.67 shipped without Windows binaries: a
+  colour helper named locals `far` / `near`, which `<windows.h>` defines as
+  macros.
+
+## [0.9.67] - 2026-11-30
+
+### Added
+- **Fill is the default shape, and the first-run welcome screen says how
+  to change the theme** (^K → Settings → Appearance). The theme stays
+  `native`.
+- **Under `native`, diffs use the terminal's own green and red.** Bands are
+  computed from the colours the terminal reports at startup; with none
+  reported, a diff is green / red text. No fixed RGB is painted anywhere
+  under native any more.
+- **Lean tool profile for small and local models.** The full built-in tool
+  set costs ~14k tokens of schemas on every request, and small models pick
+  tools worse the more they are offered. Lean sends eight core tools with
+  short schemas in the argument names most models are trained on (~2k
+  tokens), and `tool_search` loads the rest on demand. **Auto** (default)
+  picks lean for servers you run, models of 32B or less, known-weak models
+  and windows of 64k or less. `Settings → Tool profile`, or
+  `AGENTTY_TOOL_PROFILE`.
+- **Other harnesses' tool names work.** `Read`, `Write`, `read_file`,
+  `str_replace`, `str_replace_editor`, `execute_command`, `run_command`,
+  `ls`, `list_files` and more run the matching agentty tool.
 - **Shapes (Appearance → Shape).** Two looks for every frame, rail and
-  prompt: **stroke** (square-cornered lines, the default) and **fill**, which draws
+  prompt: **stroke** (square-cornered lines) and **fill** (the default), which draws
   no lines at all: tool cards, the composer and the status bar become
   filled panels with soft half-block edges, the turn rail a solid bar. It
   switches live, and both lay out in the same rows, so the screen never
@@ -22,6 +240,17 @@ All notable changes to agentty. Versions follow [SemVer](https://semver.org/).
   in the fill shape (`● Shell  4.2s  cd …`), ticking with the spinner.
 
 ### Fixed
+- **The sandboxed shell no longer fails now and then with errno 30.** A
+  file handed into the workspace read-only (a trusted file) made the
+  sandbox open an existing file for writing on a read-only mount while it
+  set up, so starting a command failed with EROFS depending on which files
+  existed. (claybin)
+- **The loop guard no longer turns "done but can't stop" into a failure.**
+  `agentty run` and subagents now warn first and stop only if the model
+  repeats after the warning; a model that kept re-running a passing check
+  and then answered counts as done; a shell the environment can't start is
+  reported as the environment, never as the model looping.
+- The compact prompt for local models tells them to verify once and stop.
 - Fill cards no longer have a 1px notch at each corner in kitty (the
   corners were quadrant glyphs, cut at a different pixel than the edges).
 - The bottom-right cell of the screen no longer goes blank after a full

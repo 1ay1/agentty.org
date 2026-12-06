@@ -20,8 +20,10 @@ Your settings live in `~/.agentty/settings.json` (under `$AGENTTY_HOME` if you s
 | Compaction depth | [[Ctrl+K]] → *Compaction depth* (see [Providers](/docs/providers#1m-context-models) for when to raise it on a 1M-context model) |
 | Appearance (theme, colours, density, shape, thinking animation…) | [[Ctrl+K]] → **Appearance** ([details](/docs/interface#appearance), [every animation](/docs/interface#thinking-animation)) |
 | Smart Mode toggles | [[Ctrl+S]] |
+| Tool profile (`"tool_profile"`: auto, lean, full) | [[Ctrl+K]] → Settings → Tool profile, or `AGENTTY_TOOL_PROFILE` for one run ([details](/docs/tools#tool-profiles-small-and-local-models)) |
 | Web search (`"web_search"`) | [[Ctrl+K]] → Settings → Web Search ([below](#web-search)) |
 | Paste (`"paste"`) | Settings → Paste, or `agentty paste config` ([below](#paste)) |
+| Prefill (`"prefill"`: none, chat, draft, refine, build, local, agentty, or a custom mix) | Settings → **Prefill**: what each TUI turn sends before your prompt, with its token cost. `AGENTTY_PREFILL_PROFILE` pins a profile for one run and locks the pane. The prompt never names a tool the turn cannot use: a row says "shorter" when a sentence about a tool you turned off is reworded, and "not sent" when the block needs it. A custom identity is `~/.agentty/IDENTITY.md`, used once approved in the pane. With a model on a server you run (Ollama, a LAN custom host) and any profile but `local`, agentty says once per model switch that `local` usually performs best; it never changes the setting. Ollama `-cloud` models are not counted as local |
 | Automatic thread names (`"auto_title"`) | Settings → **Chat names** |
 
 To use a different project folder without `cd`, see [Choosing a workspace](#choosing-a-workspace).

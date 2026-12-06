@@ -117,7 +117,7 @@ by meaning turns on by itself. `agentty diagnostics` shows what is in use.
 | `AGENTTY_EMBED_PREFIX` | `0` stops agentty adding the query/document prefixes some models were trained with (nomic, e5, mxbai, arctic). |
 | `AGENTTY_RAG_PERSIST` | Keep indexes on disk so restarts are warm and edits update in place. On by default; `=0` disables. |
 | `AGENTTY_RAG_LEARN` | Nudge ranking toward passages you go on to open. Off by default. |
-| `AGENTTY_RAG_PROACTIVE` · `AGENTTY_RAG_PROACTIVE_MIN` · `AGENTTY_RAG_PROACTIVE_BYTES` | Pre-turn auto-retrieval and its thresholds. Off by default; persist it in `/settings` → *Proactive retrieval (RAG)*. |
+| `AGENTTY_RAG_PROACTIVE` · `AGENTTY_RAG_PROACTIVE_MIN` · `AGENTTY_RAG_PROACTIVE_SUPPORT` · `AGENTTY_RAG_PROACTIVE_TERMS` · `AGENTTY_RAG_PROACTIVE_BYTES` | Pre-turn auto-retrieval and its thresholds. Off by default; persist it in `/settings` → *Proactive retrieval (RAG)*. |
 | `AGENTTY_RAG_EXPAND` · `AGENTTY_RAG_HYDE` · `AGENTTY_RAG_GEN_MODEL` | LLM-assisted recall (multi-query, HyDE) via a small local model. Opt-in. |
 | `AGENTTY_RAG_PRF` · `AGENTTY_RAG_GRAPH` · `AGENTTY_RAG_CORRECT` | Pseudo-relevance feedback, GraphRAG, corrective retry. Opt-in. |
 | `AGENTTY_RAG_BM25_WEIGHT` · `AGENTTY_RAG_DENSE_WEIGHT` · `AGENTTY_RAG_FUSION` · `AGENTTY_RAG_ADAPTIVE` | Hybrid weighting and fusion: `convex` (default, adapts per query) or `rrf` (uses the two weights). |
@@ -137,6 +137,8 @@ by meaning turns on by itself. `agentty diagnostics` shows what is in use.
 | `AGENTTY_MCP_ALLOW_PROJECT` | Allow a project-local `.agentty/mcp.json` to add servers. Off by default — a repo you clone should not silently gain tool servers. |
 | `AGENTTY_MCP_TIMEOUT_MS` · `AGENTTY_MCP_CONNECT_TIMEOUT_MS` | Per-call and initial-connect timeouts for MCP servers. |
 | `AGENTTY_MCP_TOOL_BUDGET` | Most tools (built-in plus plugin) one request loads. Past it, plugin tools load on demand through `tool_search`; none are hidden. Default is the provider's limit: 128 on OpenAI-style providers, none on Anthropic. `0` removes the cap; bad values keep the default. |
+| `AGENTTY_TOOL_PROFILE` | `lean`, `full` or `auto`: which built-in tools ride every request, for this run only. Overrides Settings → Tool profile. See [Tool profiles](/docs/tools#tool-profiles-small-and-local-models). |
+| `AGENTTY_PREFILL_PROFILE` | `none`, `chat`, `draft`, `refine`, `build`, `local` or `agentty`: what each TUI turn sends before your prompt, for this run only. Never saved; Settings → Prefill is locked while it is set. Any other value pins nothing: the saved profile applies, and the Prefill pane names the bad value. |
 | `AGENTTY_MCP_CLIENT_ID` | OAuth client id for MCP servers that require one. |
 | `AGENTTY_SUBAGENT_MAX_SECONDS` | Time limit in seconds for one `task` subagent run. Default 900 (15 min); values outside 1–86399 keep the default. It catches a backend that keeps a stream open without finishing. When time runs out, the subagent reports what it has, marked incomplete. For `agentty run`, `--timeout` overrides it. |
 | `AGENTTY_ACP_AGENTS` | Path to the ACP agent config (same precedence chain as MCP). |
@@ -259,6 +261,7 @@ defaults: **[Configuration → Paste](/docs/configuration#paste)**.
 | Variable | Effect |
 |----------|--------|
 | `AGENTTY_GRID` | Grid-protocol rendering for cooperating hosts. `=0` opts out. (`AGENTTY_EMACS_GRID` is the legacy name.) |
+| `AGENTTY_EDITOR` | The editor [[Ctrl+E]] opens the prompt in, as a shell command (`nvim`, `code --wait`). A GUI editor needs its wait flag (`code --wait`, `subl -w`, `zed --wait`, `mate -w`, `open -W -n -t`); without it the editor returns at once and the edit is lost. Wins over `EDITOR`; with neither set, [[Ctrl+E]] says so. |
 | `AGENTTY_HOST` | Declare the cooperating host explicitly rather than autodetecting. |
 | `AGENTTY_PAINTED_CARET` | `=1` draws the caret manually — for terminals with broken cursor-visibility handling. |
 | `AGENTTY_REVEAL` | Master switch for the streaming reveal effect. **On by default everywhere, tmux included**; `0`/`false`/`off`/`no` turns it off, anything else forces it on. Set it to `0` if your terminal/multiplexer combination ghosts the live tail. |

@@ -19,7 +19,7 @@ Inside a git repo, a message that saved a worktree snapshot has a small `· ↺ 
 The input box at the bottom. Type and press [[Enter]] to send.
 
 - [[Shift+Enter]] or [[Alt+Enter]] inserts a newline.
-- [[Ctrl+E]] makes the composer taller for long prompts.
+- [[Ctrl+E]] opens the prompt in your editor (`$AGENTTY_EDITOR`, else `$EDITOR`) for long prompts.
 - If you type while a turn is running, your message is **queued** and sent when the turn ends. A `❚ N queued` chip shows how many are waiting. On an empty composer, [[↑]] brings every queued message back into the box for editing.
 - [[@]] [mentions a file](clip:file-mention), [[#]] picks a symbol, and [[/]] at the start of a line opens [the slash commands](clip:slash-commands). That's the same fuzzy list as [the command palette](clip:command-palette) on [[Ctrl+K]], with entries like *Compact context*, *Switch provider* and *New thread*.
 - To attach a PNG, JPEG, GIF or WebP, drop the image file's path in or press [[Ctrl+V]]. [[Ctrl+V]] also pastes copied files (small text files as their text, others saved and their path typed in). Over ssh, run `agentty paste setup` once on your laptop. See [Clipboard & Images](/docs/clipboard).
@@ -118,7 +118,7 @@ Text is shown [at a steady pace](clip:smooth-streaming), so a reply that arrives
 | Background | auto / dark / light |
 | Density | [compact](clip:density-compact) (10 rows) / normal (14) / roomy (20) / [tall](clip:density-tall) (28): how tall panels get |
 | Shape | [stroke](clip:shape-stroke) / [fill](clip:shape-fill): lines or filled panels ([below](#shape)) |
-| Thinking animation | [twenty styles](clip:thinking-tape) for the row above the composer ([below](#thinking-animation)) |
+| Thinking animation | [thirty-seven styles](clip:thinking-tape) for the row above the composer ([below](#thinking-animation)) |
 | [Prose width](clip:prose-width) | 0–200 columns (0 = no cap) |
 | [Compact turns](clip:compact-turns) | on / off |
 | Thread preview | [on](clip:thread-list) / [off](clip:thread-preview-off): the card above the [[Ctrl+J]] list showing the highlighted thread |
@@ -142,8 +142,8 @@ Colour changes repaint everything. **Layout** changes (density, shape, prose wid
 
 | Shape | Looks like |
 |---|---|
-| **[stroke](clip:shape-stroke)** (default) | square-cornered lines: framed tool cards, a dashed rule in the composer, a heavy rail down each turn |
-| **[fill](clip:shape-fill)** | no lines at all: tool cards, the composer and the status bar are filled panels with soft half-block edges, tinted toward their colour; the turn rail is a solid bar |
+| **[stroke](clip:shape-stroke)** | square-cornered lines: framed tool cards, a dashed rule in the composer, a heavy rail down each turn |
+| **[fill](clip:shape-fill)** (default) | no lines at all: tool cards, the composer and the status bar are filled panels with soft half-block edges, tinted toward their colour; the turn rail is a solid bar |
 
 Both lay out in the same rows, so switching never moves the screen. In fill, a running tool's card shows how long it has been running next to its name (`● Shell  4.2s  cd …`), and the status bar is its own small card under the composer, tinted by what the model is doing. Fill needs real colours to tint with: under `native` with a terminal that doesn't report its background, cards fall back to square lines.
 
@@ -153,7 +153,8 @@ While the model works and nothing has arrived yet, one row above the composer sa
 
 | Style | What moves |
 |---|---|
-| **[tape](clip:thinking-tape)** (default) | a hex dump scrolling past, the word cracked out of the bytes |
+| **random** (default) | a different style each time the model starts working, kept until the answer starts. It only picks the showpieces, never the simple ones (spinner, dots, shimmer, scanner, flow, typewriter, quiet); choose those by name |
+| [tape](clip:thinking-tape) | a hex dump scrolling past, the word cracked out of the bytes |
 | [shimmer](clip:thinking-shimmer) | a band of light sweeping along the word |
 | [spinner](clip:thinking-spinner) | the braille spinner `⠋⠙⠹` |
 | [dots](clip:thinking-dots) | an ellipsis filling and emptying |
@@ -172,9 +173,26 @@ While the model works and nothing has arrived yet, one row above the composer sa
 | [matrix](clip:thinking-matrix) | digital rain in the theme's green |
 | [decrypt](clip:thinking-decrypt) | the word cracked out of noise, then scrambled away |
 | [typewriter](clip:thinking-typewriter) | the word typed, held, deleted, the next one typed |
+| plasma | a plasma field flowing in the theme's colours, two pixels to a cell |
+| helix | a double helix twisting in braille, the near strand passing over |
+| neural | signals running along a strand of neurons, nodes flaring as they land |
+| warp | stars bursting from a core and streaking outward at warp speed |
+| glitch | the word on a bad signal: bursts of torn letters and static |
+| lava | a lava lamp: blobs drifting, merging and parting, hot at the core |
+| fireworks | shells climbing, bursting into sparks that sag and fade |
+| orbit | planets circling a sun on their rings, slipping behind it |
+| rain | braille rain streaking down and splashing |
+| automaton | a cellular automaton (rule 30, 110, 90…) growing, a new seed every few seconds |
+| sonar | a ping sweeping out and lighting up the contacts it finds |
+| fireflies | fireflies drifting in the dark, each glowing on its own beat |
+| prism | white light running into a prism and leaving as a spectrum |
+| fractal | a dive into the Mandelbrot set, two pixels to a cell |
+| rocket | a rocket holding course through streaming stars, exhaust flickering |
+| pacman | Pac-Man chomping dots until the pellet turns the ghosts |
+| gravity | balls bouncing under gravity, trailing behind them |
 | [quiet](clip:thinking-quiet) | nothing moves: a muted *thinking…* |
 
-Every style uses the current model's accent and your theme's colours, so it changes with both. Each stays one row: on a narrow terminal it drops its art first, then the elapsed time, and keeps the word. Each redraws only when its next frame is due, so an idle agentty still sleeps. **Motion** *off* stops them all. The setting is stored as `"activity"` under `"ui"` in `settings.json`; an unknown name falls back to the tape.
+Every style uses the current model's accent and your theme's colours, so it changes with both. Each stays one row: on a narrow terminal it drops its art first, then the elapsed time, and keeps the word. Each redraws only when its next frame is due, so an idle agentty still sleeps. **Motion** *off* stops them all. The setting is stored as `"activity"` under `"ui"` in `settings.json`; an unknown name falls back to random.
 
 ### Scrollback
 
@@ -190,8 +208,12 @@ When you open a thread or resize the window, agentty redraws the conversation in
 
 *auto* reads your terminal's scrollback setting: tmux's `history-limit`, zellij, GNU screen, kitty, WezTerm, Alacritty, foot, Ghostty, Konsole, xfce4-terminal, GNOME Terminal, Windows Terminal, the Windows console, iTerm2, Terminal.app and VS Code. If the setting isn't in the config, it uses that terminal's default. An unknown terminal gets 5,000 rows. The config is read in the background, so startup isn't slowed. `AGENTTY_REPLAY_ROWS` overrides every level (`0` turns the redraw off).
 
-### Why `native` is the default
+### The default theme: `native`
+
+agentty starts in `native`, with the **fill** shape. The first time you run it, the welcome screen says how to change the theme: [[Ctrl+K]] → Settings → Appearance, where 615 schemes are one keypress away.
 
 `native` uses only your terminal's own foreground, background and the 16 ANSI colours **you** set up. It never uses a fixed RGB value. So it looks right on light, dark, 16-colour and monochrome terminals, and your own palette (Catppuccin, Gruvbox, your own) shows through.
 
-The catch: agentty can't read those 16 colours, so a few effects that need to know a colour's brightness are simpler. Filled elements use reverse video, and blends it can't compute are left out. If you'd rather agentty use a full palette, pick one of the 615 in the browser.
+Diffs follow it too: added lines in your terminal's green, removed in its red. If the terminal reports its colours at startup (most modern ones do), the diff bands are computed from them, the same way a scheme's are, and the text on them is lifted until it reads. If it reports nothing, a diff is your palette's green and red text with no band.
+
+The catch: without a reported palette agentty can't measure colours, so a few effects that need to know a colour's brightness are simpler. Filled elements use reverse video, and blends it can't compute are left out.
