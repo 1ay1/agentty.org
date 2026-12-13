@@ -1,271 +1,271 @@
 {
   "clips": {
     "command-palette": {
-      "version": "0.9.75",
-      "recorded": "2026-12-12"
+      "version": "0.9.76",
+      "recorded": "2026-12-13"
     },
     "model-picker": {
-      "version": "0.9.75",
-      "recorded": "2026-12-12"
+      "version": "0.9.76",
+      "recorded": "2026-12-13"
     },
     "provider-picker": {
-      "version": "0.9.75",
-      "recorded": "2026-12-12"
+      "version": "0.9.76",
+      "recorded": "2026-12-13"
     },
     "todo-plan": {
-      "version": "0.9.75",
-      "recorded": "2026-12-12"
+      "version": "0.9.76",
+      "recorded": "2026-12-13"
     },
     "inspect-outputs": {
-      "version": "0.9.75",
-      "recorded": "2026-12-12"
+      "version": "0.9.76",
+      "recorded": "2026-12-13"
     },
     "smart-mode": {
-      "version": "0.9.75",
-      "recorded": "2026-12-12"
+      "version": "0.9.76",
+      "recorded": "2026-12-13"
     },
     "thread-list": {
-      "version": "0.9.75",
+      "version": "0.9.76",
       "recorded": "2026-12-01"
     },
     "slash-commands": {
-      "version": "0.9.75",
+      "version": "0.9.76",
       "recorded": "2026-12-12"
     },
     "file-mention": {
-      "version": "0.9.75",
-      "recorded": "2026-12-12"
+      "version": "0.9.76",
+      "recorded": "2026-12-13"
     },
     "composer-expand": {
-      "version": "0.9.75",
-      "recorded": "2026-12-12"
+      "version": "0.9.76",
+      "recorded": "2026-12-13"
     },
     "multiline": {
-      "version": "0.9.75",
-      "recorded": "2026-12-12"
+      "version": "0.9.76",
+      "recorded": "2026-12-13"
     },
     "queue": {
-      "version": "0.9.75",
+      "version": "0.9.76",
       "recorded": "2026-12-01"
     },
     "diff-review": {
-      "version": "0.9.75",
+      "version": "0.9.76",
       "recorded": "2026-12-12"
     },
     "fork": {
-      "version": "0.9.75",
-      "recorded": "2026-12-12"
+      "version": "0.9.76",
+      "recorded": "2026-12-13"
     },
     "rewind": {
-      "version": "0.9.75",
+      "version": "0.9.76",
       "recorded": "2026-12-01"
     },
     "run-code": {
-      "version": "0.9.75",
+      "version": "0.9.76",
       "recorded": "2026-12-01"
     },
     "profiles": {
-      "version": "0.9.75",
-      "recorded": "2026-12-12"
+      "version": "0.9.76",
+      "recorded": "2026-12-13"
     },
     "permission-prompt": {
-      "version": "0.9.75",
+      "version": "0.9.76",
       "recorded": "2026-12-01"
     },
     "new-thread": {
-      "version": "0.9.75",
-      "recorded": "2026-12-12"
+      "version": "0.9.76",
+      "recorded": "2026-12-13"
     },
     "symbol-picker": {
-      "version": "0.9.75",
+      "version": "0.9.76",
       "recorded": "2026-12-07"
     },
     "editing": {
-      "version": "0.9.75",
-      "recorded": "2026-12-12"
+      "version": "0.9.76",
+      "recorded": "2026-12-13"
     },
     "history": {
-      "version": "0.9.75",
+      "version": "0.9.76",
       "recorded": "2026-12-01"
     },
     "model-swap": {
-      "version": "0.9.75",
-      "recorded": "2026-12-12"
+      "version": "0.9.76",
+      "recorded": "2026-12-13"
     },
     "thread-cycle": {
-      "version": "0.9.75",
+      "version": "0.9.76",
       "recorded": "2026-12-01"
     },
     "shape-stroke": {
-      "version": "0.9.75",
+      "version": "0.9.76",
       "recorded": "2026-11-30"
     },
     "shape-fill": {
-      "version": "0.9.75",
+      "version": "0.9.76",
       "recorded": "2026-11-30"
     },
     "thinking-tape": {
-      "version": "0.9.75",
-      "recorded": "2026-12-12"
+      "version": "0.9.76",
+      "recorded": "2026-12-13"
     },
     "thinking-shimmer": {
-      "version": "0.9.75",
+      "version": "0.9.76",
       "recorded": "2026-12-12"
     },
     "thinking-spinner": {
-      "version": "0.9.75",
-      "recorded": "2026-12-12"
+      "version": "0.9.76",
+      "recorded": "2026-12-13"
     },
     "thinking-dots": {
-      "version": "0.9.75",
-      "recorded": "2026-12-12"
+      "version": "0.9.76",
+      "recorded": "2026-12-13"
     },
     "thinking-aurora": {
-      "version": "0.9.75",
-      "recorded": "2026-12-12"
+      "version": "0.9.76",
+      "recorded": "2026-12-13"
     },
     "thinking-wave": {
-      "version": "0.9.75",
-      "recorded": "2026-12-12"
+      "version": "0.9.76",
+      "recorded": "2026-12-13"
     },
     "thinking-trace": {
-      "version": "0.9.75",
-      "recorded": "2026-12-12"
+      "version": "0.9.76",
+      "recorded": "2026-12-13"
     },
     "thinking-bars": {
-      "version": "0.9.75",
+      "version": "0.9.76",
       "recorded": "2026-12-12"
     },
     "thinking-ember": {
-      "version": "0.9.75",
-      "recorded": "2026-12-12"
+      "version": "0.9.76",
+      "recorded": "2026-12-13"
     },
     "thinking-scanner": {
-      "version": "0.9.75",
-      "recorded": "2026-12-12"
+      "version": "0.9.76",
+      "recorded": "2026-12-13"
     },
     "thinking-flow": {
-      "version": "0.9.75",
-      "recorded": "2026-12-12"
+      "version": "0.9.76",
+      "recorded": "2026-12-13"
     },
     "thinking-pulse": {
-      "version": "0.9.75",
+      "version": "0.9.76",
       "recorded": "2026-12-12"
     },
     "thinking-comet": {
-      "version": "0.9.75",
-      "recorded": "2026-12-12"
+      "version": "0.9.76",
+      "recorded": "2026-12-13"
     },
     "thinking-pong": {
-      "version": "0.9.75",
-      "recorded": "2026-12-12"
+      "version": "0.9.76",
+      "recorded": "2026-12-13"
     },
     "thinking-ripple": {
-      "version": "0.9.75",
-      "recorded": "2026-12-12"
+      "version": "0.9.76",
+      "recorded": "2026-12-13"
     },
     "thinking-stars": {
-      "version": "0.9.75",
-      "recorded": "2026-12-12"
+      "version": "0.9.76",
+      "recorded": "2026-12-13"
     },
     "thinking-matrix": {
-      "version": "0.9.75",
-      "recorded": "2026-12-12"
+      "version": "0.9.76",
+      "recorded": "2026-12-13"
     },
     "thinking-decrypt": {
-      "version": "0.9.75",
-      "recorded": "2026-12-12"
+      "version": "0.9.76",
+      "recorded": "2026-12-13"
     },
     "thinking-typewriter": {
-      "version": "0.9.75",
-      "recorded": "2026-12-12"
+      "version": "0.9.76",
+      "recorded": "2026-12-13"
     },
     "thinking-quiet": {
-      "version": "0.9.75",
-      "recorded": "2026-12-12"
+      "version": "0.9.76",
+      "recorded": "2026-12-13"
     },
     "colors-16": {
-      "version": "0.9.75",
-      "recorded": "2026-12-10"
+      "version": "0.9.76",
+      "recorded": "2026-12-13"
     },
     "density-compact": {
-      "version": "0.9.75",
-      "recorded": "2026-12-12"
+      "version": "0.9.76",
+      "recorded": "2026-12-13"
     },
     "density-tall": {
-      "version": "0.9.75",
-      "recorded": "2026-12-07"
+      "version": "0.9.76",
+      "recorded": "2026-12-13"
     },
     "prose-width": {
-      "version": "0.9.75",
+      "version": "0.9.76",
       "recorded": "2026-12-01"
     },
     "compact-turns": {
-      "version": "0.9.75",
+      "version": "0.9.76",
       "recorded": "2026-12-01"
     },
     "thread-preview-off": {
-      "version": "0.9.75",
+      "version": "0.9.76",
       "recorded": "2026-12-01"
     },
     "smooth-streaming": {
-      "version": "0.9.75",
-      "recorded": "2026-12-12"
+      "version": "0.9.76",
+      "recorded": "2026-12-13"
     },
     "motion-off": {
-      "version": "0.9.75",
+      "version": "0.9.76",
       "recorded": "2026-12-01"
     },
     "syntax-off": {
-      "version": "0.9.75",
+      "version": "0.9.76",
       "recorded": "2026-12-01"
     },
     "syntax-on": {
-      "version": "0.9.75",
+      "version": "0.9.76",
       "recorded": "2026-12-01"
     },
     "tool-output-collapsed": {
-      "version": "0.9.75",
-      "recorded": "2026-12-03"
+      "version": "0.9.76",
+      "recorded": "2026-12-13"
     },
     "tool-output-preview": {
-      "version": "0.9.75",
-      "recorded": "2026-12-12"
+      "version": "0.9.76",
+      "recorded": "2026-12-13"
     },
     "tool-output-full": {
-      "version": "0.9.75",
+      "version": "0.9.76",
       "recorded": "2026-12-12"
     },
     "timestamps-relative": {
-      "version": "0.9.75",
+      "version": "0.9.76",
       "recorded": "2026-12-01"
     },
     "timestamps-absolute": {
-      "version": "0.9.75",
-      "recorded": "2026-12-12"
+      "version": "0.9.76",
+      "recorded": "2026-12-13"
     },
     "status-bar": {
-      "version": "0.9.75",
-      "recorded": "2026-12-12"
+      "version": "0.9.76",
+      "recorded": "2026-12-13"
     },
     "tool-widgets": {
-      "version": "0.9.75",
+      "version": "0.9.76",
       "recorded": "2026-12-07"
     },
     "settings": {
-      "version": "0.9.75",
+      "version": "0.9.76",
       "recorded": "2026-12-03"
     },
     "reasoning-shown": {
-      "version": "0.9.75",
-      "recorded": "2026-12-12"
+      "version": "0.9.76",
+      "recorded": "2026-12-13"
     },
     "reasoning-collapsed": {
-      "version": "0.9.75",
-      "recorded": "2026-12-12"
+      "version": "0.9.76",
+      "recorded": "2026-12-13"
     },
     "reasoning-hidden": {
-      "version": "0.9.75",
+      "version": "0.9.76",
       "recorded": "2026-12-07"
     },
     "appearance": {
@@ -285,5 +285,5 @@
       "recorded": "2026-11-30"
     }
   },
-  "agentty": "0.9.75"
+  "agentty": "0.9.76"
 }
