@@ -24,8 +24,8 @@ const AUTODEPLOY =
 // in payloads. The old name stays for any hook still configured on it.
 // Every name the xibe repo has had: GitHub keeps the old ones as redirects,
 // but webhook payloads carry the CURRENT full_name.
-const XIBE_REPOS = new Set(["agentty-org/agentty", "1ay1/agentty", "agentty-org/xibe", "1ay1/xibe"]);
-const WATCHED = new Set([...XIBE_REPOS, "1ay1/xibe.ai", "1ay1/agentty.org"]);
+const XIBE_REPOS = new Set(["xibe-ai/xibe", "agentty-org/agentty", "1ay1/agentty"]);
+const WATCHED = new Set([...XIBE_REPOS, "xibe-ai/xibe.ai", "1ay1/agentty.org"]);
 
 function log(...a) {
   console.log(`[${new Date().toISOString()}]`, ...a);
