@@ -6,12 +6,12 @@ export const latestRelease = {
   "version": "0.9.73",
   "tag": "v0.9.73",
   "name": "v0.9.73",
-  "htmlUrl": "https://github.com/agentty-org/agentty/releases/tag/v0.9.73",
+  "htmlUrl": "https://github.com/xibe-ai/xibe/releases/tag/v0.9.73",
   "publishedAt": "2026-12-06T20:39:31Z",
   "prerelease": false,
   "headlineSizeMB": "24.9 MB",
   "headlineSizeBytes": 26128168,
-  "headlineUrl": "https://github.com/agentty-org/agentty/releases/download/v0.9.73/agentty-linux-x86_64",
+  "headlineUrl": "https://github.com/xibe-ai/xibe/releases/download/v0.9.73/agentty-linux-x86_64",
   "totalDownloads": 64,
   "platforms": [
     {
@@ -20,7 +20,7 @@ export const latestRelease = {
       "name": "agentty-linux-x86_64",
       "sizeBytes": 26128168,
       "sizeMB": "24.9 MB",
-      "url": "https://github.com/agentty-org/agentty/releases/download/v0.9.73/agentty-linux-x86_64",
+      "url": "https://github.com/xibe-ai/xibe/releases/download/v0.9.73/agentty-linux-x86_64",
       "sha256": "f9cef9a6f7c68114e82d4f44f2219efe4be1bda0135240a5414e7a935bc448b0"
     },
     {
@@ -29,7 +29,7 @@ export const latestRelease = {
       "name": "agentty-linux-aarch64",
       "sizeBytes": 24349072,
       "sizeMB": "23.2 MB",
-      "url": "https://github.com/agentty-org/agentty/releases/download/v0.9.73/agentty-linux-aarch64",
+      "url": "https://github.com/xibe-ai/xibe/releases/download/v0.9.73/agentty-linux-aarch64",
       "sha256": "aef70844da267d3311ed13cf52ad9ca8b2c22e3266a167f81ecdd410cb030270"
     },
     {
@@ -38,7 +38,7 @@ export const latestRelease = {
       "name": "agentty-macos-arm64",
       "sizeBytes": 48620344,
       "sizeMB": "46.4 MB",
-      "url": "https://github.com/agentty-org/agentty/releases/download/v0.9.73/agentty-macos-arm64",
+      "url": "https://github.com/xibe-ai/xibe/releases/download/v0.9.73/agentty-macos-arm64",
       "sha256": "90f3b8aa36db7a5efe14269de9a63ba95c52bbb5c41a0500996c2c0a14b8a57a"
     },
     {
@@ -47,7 +47,7 @@ export const latestRelease = {
       "name": "agentty-macos-x86_64",
       "sizeBytes": 58173224,
       "sizeMB": "55.5 MB",
-      "url": "https://github.com/agentty-org/agentty/releases/download/v0.9.73/agentty-macos-x86_64",
+      "url": "https://github.com/xibe-ai/xibe/releases/download/v0.9.73/agentty-macos-x86_64",
       "sha256": "4eac3fafc20e3221c57f8570ac10f5b1be85c515d745cbf009247b8f66d9504f"
     },
     {
@@ -56,7 +56,7 @@ export const latestRelease = {
       "name": "agentty-windows-x86_64.exe",
       "sizeBytes": 30939648,
       "sizeMB": "29.5 MB",
-      "url": "https://github.com/agentty-org/agentty/releases/download/v0.9.73/agentty-windows-x86_64.exe",
+      "url": "https://github.com/xibe-ai/xibe/releases/download/v0.9.73/agentty-windows-x86_64.exe",
       "sha256": "23840f8332d48a731a88a3a06fc524de20909bb5602adb88202771bb5e7edc68"
     }
   ],

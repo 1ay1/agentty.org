@@ -20,7 +20,7 @@ cd "$PROJECT"
 rm -rf "$PROJECT/.next" "$PROJECT/out" "$PROJECT/node_modules/.cache" 2>/dev/null || true
 
 echo "==> Syncing docs from the xibe repo (docs/website/*.md)"
-# Pulls the docs source of truth out of 1ay1/agentty into content/docs/ and
+# Pulls the docs source of truth out of xibe-ai/xibe into content/docs/ and
 # regenerates the frontmatter-derived sidebar (lib/docs-nav.generated.ts).
 # Prefers a sibling ../agentty checkout, else fetches from GitHub. Never fails
 # the deploy — falls back to the committed content/docs on any error.
@@ -28,7 +28,7 @@ node scripts/sync-docs.mjs || echo "   (docs sync skipped; using committed conte
 
 echo "==> Syncing site content from the xibe repo (blog + SEO pages)"
 # Pulls blog posts + compare/guides/alternatives landing pages out of
-# 1ay1/agentty (docs/website/content/) into content/. Same source resolution +
+# xibe-ai/xibe (docs/website/content/) into content/. Same source resolution +
 # never-fails contract as sync-docs. Makes the xibe repo the single source of
 # truth for ALL site content — the site is a pure rendering runtime.
 node scripts/sync-content.mjs || echo "   (content sync skipped; using committed content)"

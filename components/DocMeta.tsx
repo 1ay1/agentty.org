@@ -17,8 +17,8 @@ export function EditThisPage({ path, repo = "xibe.ai" }: { path: string; repo?: 
   // site repo ("xibe.ai"). Both edit on the master branch.
   const base =
     repo === "xibe"
-      ? "https://github.com/agentty-org/agentty"
-      : "https://github.com/1ay1/xibe.ai";
+      ? "https://github.com/xibe-ai/xibe"
+      : "https://github.com/xibe-ai/xibe.ai";
   return (
     <div className="edit-page">
       <a

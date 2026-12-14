@@ -8,8 +8,8 @@ code; a push rebuilds and redeploys the site automatically.
 
 | Piece | Location |
 |-------|----------|
-| **Docs source of truth** | `1ay1/agentty` → `docs/website/*.md` (one file per page) |
-| Format spec for authors | `1ay1/agentty` → `docs/website/README.md` |
+| **Docs source of truth** | `xibe-ai/xibe` → `docs/website/*.md` (one file per page) |
+| Format spec for authors | `xibe-ai/xibe` → `docs/website/README.md` |
 | Synced copy (committed fallback) | this repo → `content/docs/*.md` |
 | Loader (frontmatter → nav + HTML) | `lib/docs.ts`, `lib/docs-tokens.ts` |
 | Markdown renderer (kbd, callouts, tokens, directives) | `lib/markdown.ts` |
@@ -24,7 +24,7 @@ edit docs/website/*.md in the xibe repo
         │  push to master (paths: docs/website/**)
         ▼
 xibe  .github/workflows/docs-site.yml
-        │  repository_dispatch: docs-updated  →  1ay1/xibe.ai
+        │  repository_dispatch: docs-updated  →  xibe-ai/xibe.ai
         ▼
 xibe.ai  .github/workflows/deploy.yml   (self-hosted runner on the web box)
         │  ./deploy.sh
@@ -58,7 +58,7 @@ Two things must be configured once (they can't be committed):
 
 `docs-site.yml` needs a token to POST a `repository_dispatch` to this repo.
 Create a fine-grained PAT with **Contents: read + Metadata: read** on
-`1ay1/xibe.ai`, then add it as an Actions secret named
+`xibe-ai/xibe.ai`, then add it as an Actions secret named
 `SITE_DISPATCH_TOKEN` on the **xibe** repo. Without it, the dispatch step
 no-ops (docs still deploy on the next push to this repo, just not instantly).
 
@@ -70,7 +70,7 @@ no-ops (docs still deploy on the next push to this repo, just not instantly).
 ```bash
 # GitHub → xibe.ai repo → Settings → Actions → Runners → New self-hosted runner
 # follow the shown steps, then add the label:
-./config.sh --url https://github.com/1ay1/xibe.ai --token <RUNNER_TOKEN> --labels agentty-web
+./config.sh --url https://github.com/xibe-ai/xibe.ai --token <RUNNER_TOKEN> --labels agentty-web
 sudo ./svc.sh install && sudo ./svc.sh start     # run as a service
 ```
 

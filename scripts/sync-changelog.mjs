@@ -3,7 +3,7 @@
 // content/changelog.md so the /changelog page always reflects the real release
 // history with zero human intervention. Never fails the deploy.
 //
-// Source: GitHub (agentty-org/agentty at $XIBE_DOCS_REF, default master).
+// Source: GitHub (xibe-ai/xibe at $XIBE_DOCS_REF, default master).
 // A local checkout is used ONLY when XIBE_DIR names one. It used to fall
 // back to ../agentty implicitly, and that checkout is a working copy nobody
 // pulls: the page sat at v0.9.51 while three releases shipped, with every
@@ -18,7 +18,7 @@ const ROOT = join(__dirname, "..");
 const OUT = join(ROOT, "content", "changelog.md");
 
 const REF = process.env.XIBE_DOCS_REF || "master";
-const REPO = "agentty-org/agentty";
+const REPO = "xibe-ai/xibe";
 const RAW = `https://raw.githubusercontent.com/${REPO}/${REF}/CHANGELOG.md`;
 
 function localSource() {

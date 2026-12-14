@@ -33,12 +33,12 @@ const SCREEN = process.argv[3] || path.join(ROOT, CLIP ? `public/clips/${CLIP_ID
 // shows the current UI), downloaded once into the temp dir.
 async function latestRelease() {
   // the releases/latest page redirects to /tag/vX.Y.Z — no API, no rate limit
-  const r = await fetch("https://github.com/agentty-org/agentty/releases/latest", { redirect: "manual" });
+  const r = await fetch("https://github.com/xibe-ai/xibe/releases/latest", { redirect: "manual" });
   const tag = (r.headers.get("location") || "").split("/tag/")[1];
   if (!tag) throw new Error(`can't resolve the latest release (HTTP ${r.status})`);
   const dest = path.join(os.tmpdir(), `xibe-${tag}`);
   if (!fs.existsSync(dest)) {
-    const bin = await fetch(`https://github.com/agentty-org/agentty/releases/download/${tag}/xibe-linux-x86_64`);
+    const bin = await fetch(`https://github.com/xibe-ai/xibe/releases/download/${tag}/xibe-linux-x86_64`);
     if (!bin.ok) throw new Error(`download ${bin.status}`);
     fs.writeFileSync(dest, Buffer.from(await bin.arrayBuffer()), { mode: 0o755 });
   }

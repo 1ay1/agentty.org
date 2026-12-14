@@ -1,7 +1,7 @@
 # Fully automated deploys — you only ever edit Markdown
 
 The site redeploys itself. **You never run `./deploy.sh`, never touch the
-server, never edit a version number.** Edit docs in `1ay1/agentty`
+server, never edit a version number.** Edit docs in `xibe-ai/xibe`
 (`docs/website/*.md`), push, and the live site updates within seconds.
 
 ## Architecture
@@ -42,7 +42,7 @@ redeploy → the version badge updates itself.
 
 | File | Role |
 |------|------|
-| `webhook.mjs` | Zero-dep HTTP listener on `127.0.0.1:9099`; HMAC-verifies GitHub, triggers deploy. Watches `1ay1/agentty` (docs/website only) + `1ay1/xibe.ai`. |
+| `webhook.mjs` | Zero-dep HTTP listener on `127.0.0.1:9099`; HMAC-verifies GitHub, triggers deploy. Watches `xibe-ai/xibe` (docs/website only) + `xibe-ai/xibe.ai`. |
 | `autodeploy.sh` | Headless deploy driver: `git reset --hard origin/master` → `deploy.sh`. `flock` prevents overlap; coalesces bursts. |
 | `xibe-deploy-hook.service` | systemd unit for the webhook listener (always on). |
 | `xibe-deploy.service` + `.timer` | 30-min backstop that runs `autodeploy.sh`. |
@@ -78,7 +78,7 @@ sudo systemctl enable --now xibe-deploy-hook.service xibe-deploy.timer
 
 ## The GitHub webhooks (the only GitHub-side step)
 
-Add the SAME webhook to **both** repos (`1ay1/agentty` and `1ay1/xibe.ai`):
+Add the SAME webhook to **both** repos (`xibe-ai/xibe` and `xibe-ai/xibe.ai`):
 
 - **Settings → Webhooks → Add webhook**
 - Payload URL: `https://xibe.ai/_deploy-hook`

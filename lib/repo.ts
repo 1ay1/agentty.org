@@ -13,7 +13,7 @@ const fallback = {
   stars: 19,
   forks: 1,
   openIssues: 0,
-  htmlUrl: "https://github.com/agentty-org/agentty",
+  htmlUrl: "https://github.com/xibe-ai/xibe",
 } as const;
 
 export const repo = {

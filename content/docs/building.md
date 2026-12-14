@@ -9,7 +9,7 @@ slug: building
 To build agentty, clone it and run the build script:
 
 ```bash
-git clone https://github.com/agentty-org/agentty.git && cd agentty
+git clone https://github.com/xibe-ai/xibe.git && cd agentty
 scripts/build.sh --preset release          # configure + build at -j12
 ```
 

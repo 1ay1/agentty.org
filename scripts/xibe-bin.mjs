@@ -7,7 +7,7 @@ import path from "node:path";
 
 export async function latestTag() {
   // the releases/latest page redirects to /tag/vX.Y.Z — no API, no rate limit
-  const r = await fetch("https://github.com/agentty-org/agentty/releases/latest", { redirect: "manual" });
+  const r = await fetch("https://github.com/xibe-ai/xibe/releases/latest", { redirect: "manual" });
   const tag = (r.headers.get("location") || "").split("/tag/")[1];
   if (!tag) throw new Error(`can't resolve the latest xibe release (HTTP ${r.status})`);
   return tag;
@@ -18,7 +18,7 @@ export async function xibeBin() {
   const tag = await latestTag();
   const dest = path.join(os.tmpdir(), `xibe-${tag}`);
   if (!fs.existsSync(dest)) {
-    const bin = await fetch(`https://github.com/agentty-org/agentty/releases/download/${tag}/xibe-linux-x86_64`);
+    const bin = await fetch(`https://github.com/xibe-ai/xibe/releases/download/${tag}/xibe-linux-x86_64`);
     if (!bin.ok) throw new Error(`xibe ${tag}: download ${bin.status}`);
     fs.writeFileSync(dest + ".part", Buffer.from(await bin.arrayBuffer()), { mode: 0o755 });
     fs.renameSync(dest + ".part", dest);

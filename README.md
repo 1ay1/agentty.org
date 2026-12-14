@@ -1,6 +1,6 @@
 # xibe.ai
 
-The homepage and documentation site for [**xibe**](https://github.com/1ay1/agentty) — blazing-fast Claude in your terminal.
+The homepage and documentation site for [**xibe**](https://github.com/xibe-ai/xibe) — blazing-fast Claude in your terminal.
 
 Built with **Next.js 15** (App Router) as a fully static export, deployed behind nginx with a Let's Encrypt SSL cert. Live at **[xibe.ai](https://xibe.ai)**.
 

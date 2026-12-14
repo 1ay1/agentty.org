@@ -8,7 +8,7 @@ export const repoStats = {
   "openIssues": 3,
   "watchers": 3,
   "description": "AI pair programming in your terminal — one static binary, sub-ms startup, any model",
-  "htmlUrl": "https://github.com/agentty-org/agentty",
+  "htmlUrl": "https://github.com/xibe-ai/xibe",
   "pushedAt": "2026-12-06T20:39:17Z",
   "fetchedAt": "2026-12-06T22:57:11.241Z"
 } as const;

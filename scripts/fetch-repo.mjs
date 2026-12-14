@@ -16,7 +16,7 @@ import { fileURLToPath } from "node:url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const OUT = join(__dirname, "..", "lib", "repo.generated.ts");
-const REPO = process.env.XIBE_REPO || "agentty-org/agentty";
+const REPO = process.env.XIBE_REPO || "xibe-ai/xibe";
 const API = `https://api.github.com/repos/${REPO}`;
 
 function bail(msg) {

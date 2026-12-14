@@ -171,5 +171,5 @@ AGENTTY_LOG=debug agentty --log-file /tmp/agentty.log
 See [Logging & diagnostics](/docs/logging#reporting-a-bug).
 
 :::note
-Something not covered here? [Open an issue](https://github.com/agentty-org/agentty/issues) with `$TERM`, your emulator, the version, and a screenshot or paste of the relevant part.
+Something not covered here? [Open an issue](https://github.com/xibe-ai/xibe/issues) with `$TERM`, your emulator, the version, and a screenshot or paste of the relevant part.
 :::

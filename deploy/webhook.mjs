@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Minimal, zero-dependency GitHub webhook listener for xibe.ai auto-deploy.
 // Listens on 127.0.0.1:$PORT (nginx proxies /_deploy-hook to it). On a verified
-// `push` event to master of agentty-org/agentty or 1ay1/xibe.ai, it kicks
+// `push` event to master of xibe-ai/xibe or xibe-ai/xibe.ai, it kicks
 // autodeploy.sh. HMAC-SHA256 verified against $WEBHOOK_SECRET — unsigned or
 // mismatched requests are rejected.
 //
@@ -24,8 +24,8 @@ const AUTODEPLOY =
 // in payloads. The old name stays for any hook still configured on it.
 // Every name the xibe repo has had: GitHub keeps the old ones as redirects,
 // but webhook payloads carry the CURRENT full_name.
-const XIBE_REPOS = new Set(["xibe-ai/xibe", "agentty-org/agentty", "1ay1/agentty"]);
-const WATCHED = new Set([...XIBE_REPOS, "xibe-ai/xibe.ai", "1ay1/agentty.org"]);
+const XIBE_REPOS = new Set(["xibe-ai/xibe", "xibe-ai/xibe", "xibe-ai/xibe"]);
+const WATCHED = new Set([...XIBE_REPOS, "xibe-ai/xibe.ai", "xibe-ai/xibe.ai"]);
 
 function log(...a) {
   console.log(`[${new Date().toISOString()}]`, ...a);

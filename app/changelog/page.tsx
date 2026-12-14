@@ -8,7 +8,7 @@ import { DocBody } from "@/components/DocBody";
 
 // The changelog is rendered straight from the xibe repo's CHANGELOG.md,
 // synced into content/changelog.md on every deploy (scripts/sync-changelog.mjs).
-// Zero hand-authoring — edit CHANGELOG.md in agentty-org/agentty and it appears here.
+// Zero hand-authoring — edit CHANGELOG.md in xibe-ai/xibe and it appears here.
 
 export const metadata: Metadata = {
   title: { absolute: "Changelog · xibe — every release, added, changed, fixed" },

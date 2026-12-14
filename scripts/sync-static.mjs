@@ -21,7 +21,7 @@ const ROOT = join(__dirname, "..");
 const PUBLIC = join(ROOT, "public");
 
 const REF = process.env.XIBE_DOCS_REF || "master";
-const REPO = "agentty-org/agentty";
+const REPO = "xibe-ai/xibe";
 // What the xibe repo publishes. A new file there needs a line here, so a
 // stray file can never land on the site by accident.
 // Paths are relative to the xibe repo root.
