@@ -7,7 +7,7 @@ import { site } from "@/lib/site";
 const URL = `${site.url}/benchmarks/`;
 const TITLE = "Agent harness benchmarks: startup, memory, disk";
 const DESCRIPTION =
-  "Measured, not claimed: launch time, idle memory, disk footprint and startup of agentty, Claude Code, Codex CLI, Gemini CLI, opencode, jcode and Aider on one machine.";
+  "Measured, not claimed: launch time, idle memory, disk footprint and startup of xibe, Claude Code, Codex CLI, Gemini CLI, opencode, jcode and Aider on one machine.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 
 const date = new Date(bench.measured).toISOString().slice(0, 10);
 const ms = (v: number) => (v >= 1000 ? `${(v / 1000).toFixed(2)} s` : `${v.toFixed(1)} ms`);
-const ver = (v: string) => v.replace(/^(agentty|aider|codex-cli|jcode)\s+/, "").replace(/\s*\(.*\)$/, "");
+const ver = (v: string) => v.replace(/^(xibe|aider|codex-cli|jcode)\s+/, "").replace(/\s*\(.*\)$/, "");
 // a range in one unit: "594–895 ms", "2.94–4.48 s"
 const range = (a: number, b: number) =>
   b >= 1000 ? `${(a / 1000).toFixed(2)}–${(b / 1000).toFixed(2)} s` : `${a < 10 ? a.toFixed(1) : Math.round(a)}–${b < 10 ? b.toFixed(1) : Math.round(b)} ms`;
@@ -32,7 +32,7 @@ export default function Benchmarks() {
     description: DESCRIPTION,
     url: URL,
     dateModified: bench.measured,
-    creator: { "@type": "Organization", name: "agentty", url: site.url },
+    creator: { "@type": "Organization", name: "xibe", url: site.url },
     license: "https://creativecommons.org/licenses/by/4.0/",
     variableMeasured: ["launch to ready (ms)", "idle memory (MB)", "disk with runtime (MB)", "--version startup (ms)"],
     measurementTechnique: bench.method,
@@ -94,7 +94,7 @@ export default function Benchmarks() {
           <li><strong>Disk:</strong> everything the tool needs, as installed by its official method, including the Node.js runtime when it needs one. Aider&apos;s figure includes the Python 3.12 its installer sets up.</li>
           <li><strong><code>--version</code> startup:</strong> process start to exit, 3 warm-ups then 30 timed runs.</li>
           <li><strong>Fairness:</strong> a fresh, empty home directory per tool; no accounts, keys or network needed; runs interleaved round-robin so background load on the machine lands on every tool equally. Network access doesn&apos;t change the results.</li>
-          <li><strong>Close results:</strong> agentty and jcode launch within the same range (see the brackets in the table); treat that as a tie, not a win.</li>
+          <li><strong>Close results:</strong> xibe and jcode launch within the same range (see the brackets in the table); treat that as a tie, not a win.</li>
           <li><strong>Not measured:</strong> how well each agent solves tasks. That depends mostly on the model, and every harness here can use strong ones.</li>
         </ul>
 

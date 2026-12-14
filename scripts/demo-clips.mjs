@@ -1,7 +1,7 @@
-// Docs clips: short recordings of the real agentty, made by record-demo.mjs
+// Docs clips: short recordings of the real xibe, made by record-demo.mjs
 // (DEMO_CLIP=<id>) and shown in the docs when you hover a key or a phrase
 // that names the feature. `node scripts/record-clips.mjs` re-records them all
-// against the current agentty and refuses any recording whose `expect` checks
+// against the current xibe and refuses any recording whose `expect` checks
 // fail, so a UI change can't silently publish a wrong clip.
 //
 // A clip:
@@ -139,7 +139,7 @@ export const CLIPS = {
   "thread-cycle": {
     title: "Quick-cycle threads", on: [{ keys: ["Alt+←/→", "Ctrl+←/→", "Alt+←", "Alt+→"] }], ...SIZE, steps: ANSWER("Done."),
     keys: [{ wait: 300 }, ...say("explain the token cache", 60), { key: C("n") }, { wait: 500 }, ...say("why are the tests slow", 60),
-      // no Ctrl+J first: since agentty fdfdefbb, Alt+←/→ see threads made this
+      // no Ctrl+J first: since xibe fdfdefbb, Alt+←/→ see threads made this
       // session (0.9.51 said "no other threads yet"; that recording stays until
       // a release passes these checks)
       { wait: 800 }, { key: KEY.altLeft }, { wait: 1600, mark: "older" }, { key: KEY.altRight }, { wait: 1600 }],
@@ -217,7 +217,7 @@ Object.assign(CLIPS, {
 });
 
 // ── Appearance: Shape and Thinking animation ───────────────────────────────────
-// `needs`: a string only an agentty with the feature contains. A binary
+// `needs`: a string only an xibe with the feature contains. A binary
 // without it would silently fall back (an unknown shape/style does), so
 // record-clips skips the clip rather than publish the wrong look.
 //
@@ -255,7 +255,7 @@ for (const style of THINKING) {
 // Each clip writes one `ui` setting into the recording's settings.json (the
 // same value the Appearance panel stores; enums are stored by index) and plays
 // a turn that makes the difference visible. The docs link them from the
-// Appearance table (docs/website/interface.md in the agentty repo).
+// Appearance table (docs/website/interface.md in the xibe repo).
 const CODE_ANSWER = [{ final: "Make `resolve` cache-first:\n\n```python\nfrom auth.token_cache import TokenCache\n\n_cache = TokenCache()\n\n\ndef resolve(user_id):\n    token = _cache.lookup(user_id)\n    if token is None:\n        token = fetch_remote(user_id)\n        _cache.store(user_id, token)\n    return token\n```" }];
 const LONG_ANSWER = "`resolve()` asks the remote token service for every lookup, so three lookups of the same user cost three network round-trips. `TokenCache` already exists in `auth/token_cache.py` and keeps tokens in memory, but nothing calls it. Checking the cache first and only calling `fetch_remote` on a miss makes repeat lookups free, and a regression test can pin that down by counting `remote.CALLS`.";
 const TOOL_TURN = [
@@ -305,7 +305,7 @@ Object.assign(CLIPS, {
     [{ at: "panel", has: /[äöüß]|Farb|Breite|Bewegung/ }]),
 
   // Colors: the same turn drawn with 16 colours (tier 3). Mono (tier 4) is
-  // left out: agentty renders it exactly like 16 today.
+  // left out: xibe renders it exactly like 16 today.
   "colors-16": set("Colors: 16", { tier: 3 }, TOOL_TURN, ASK("what functions are there?"), [{ at: "end", has: "Five functions" }]),
 
   // Density: how tall panels get (0 compact … 3 tall), seen on the command palette

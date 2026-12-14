@@ -6,25 +6,25 @@ import { applyTokens } from "@/lib/docs-tokens";
 import { site } from "@/lib/site";
 import { DocBody } from "@/components/DocBody";
 
-// The changelog is rendered straight from the agentty repo's CHANGELOG.md,
+// The changelog is rendered straight from the xibe repo's CHANGELOG.md,
 // synced into content/changelog.md on every deploy (scripts/sync-changelog.mjs).
 // Zero hand-authoring — edit CHANGELOG.md in agentty-org/agentty and it appears here.
 
 export const metadata: Metadata = {
-  title: { absolute: "Changelog · agentty — every release, added, changed, fixed" },
+  title: { absolute: "Changelog · xibe — every release, added, changed, fixed" },
   description:
-    "Release history for agentty — every version's added, changed, and fixed, straight from the repo's CHANGELOG.md.",
+    "Release history for xibe — every version's added, changed, and fixed, straight from the repo's CHANGELOG.md.",
   alternates: { canonical: "/changelog" },
   openGraph: {
-    title: "agentty changelog",
-    description: "Every agentty release: added, changed, fixed.",
+    title: "xibe changelog",
+    description: "Every xibe release: added, changed, fixed.",
     url: `${site.url}/changelog`,
     images: [`${site.url}/opengraph-image`],
   },
   twitter: {
     card: "summary_large_image",
-    title: "agentty changelog",
-    description: "Every agentty release: added, changed, fixed.",
+    title: "xibe changelog",
+    description: "Every xibe release: added, changed, fixed.",
     images: [`${site.url}/twitter-image`],
   },
 };
@@ -70,7 +70,7 @@ export default function ChangelogPage() {
     <div className="page changelog-page">
       <h1>Changelog</h1>
       <p className="lead">
-        Every agentty release: added, changed, and fixed. Sourced live from{" "}
+        Every xibe release: added, changed, and fixed. Sourced live from{" "}
         <a href={`${site.github}/blob/master/CHANGELOG.md`} target="_blank" rel="noopener noreferrer">
           CHANGELOG.md
         </a>{" "}

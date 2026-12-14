@@ -1,5 +1,5 @@
 // Build-time docs loader. Reads Markdown files from content/docs/ (synced from
-// the agentty repo's docs/website/ by scripts/sync-docs.mjs), parses frontmatter,
+// the xibe repo's docs/website/ by scripts/sync-docs.mjs), parses frontmatter,
 // derives the sidebar nav from it, and renders each page to HTML. Mirrors
 // lib/blog.ts — runs only at build time (static export), zero runtime deps.
 
@@ -138,7 +138,7 @@ export function getAdjacentDocs(href: string): { prev?: DocMeta; next?: DocMeta 
   return { prev: flat[i - 1], next: flat[i + 1] };
 }
 
-// The source path in the agentty repo, for the "Edit this page" link.
+// The source path in the xibe repo, for the "Edit this page" link.
 export function docSourcePath(slug: string): string {
   return `docs/website/${slug === "" ? "index" : slug}.md`;
 }

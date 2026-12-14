@@ -9,13 +9,13 @@ export function generateStaticParams() {
   return getAllPosts().map((p) => ({ slug: p.slug }));
 }
 
-export const alt = "agentty blog post";
+export const alt = "xibe blog post";
 
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
   const post = getPost((await params).slug);
   return ogCard({
     section: "blog",
-    title: post?.title ?? "agentty",
+    title: post?.title ?? "xibe",
     meta: post ? `${formatDate(post.date)} · ${post.readingMinutes} min read` : undefined,
   });
 }

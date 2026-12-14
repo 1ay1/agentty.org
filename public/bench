@@ -1,8 +1,8 @@
 #!/bin/sh
-# agentty.org/bench — measure the terminal coding agents installed on THIS
-# machine, the same way agentty.org/benchmarks does:
+# xibe.ai/bench — measure the terminal coding agents installed on THIS
+# machine, the same way xibe.ai/benchmarks does:
 #
-#   curl -fsSL https://agentty.org/bench | sh
+#   curl -fsSL https://xibe.ai/bench | sh
 #
 # For each agent it finds on your PATH it measures
 #   • --version startup   median wall-clock of 10 runs (after one warm-up)
@@ -16,7 +16,7 @@
 
 set -u
 
-TOOLS="agentty claude codex gemini opencode jcode aider crush qwen cursor-agent"
+TOOLS="xibe claude codex gemini opencode jcode aider crush qwen cursor-agent"
 RUNS=10
 
 # ── output ────────────────────────────────────────────────────────────────
@@ -29,7 +29,7 @@ say() { printf '    %s\n' "$*"; }
 
 name_of() {
   case "$1" in
-    agentty) echo agentty ;; claude) echo "Claude Code" ;; codex) echo "Codex CLI" ;;
+    xibe) echo xibe ;; claude) echo "Claude Code" ;; codex) echo "Codex CLI" ;;
     gemini) echo "Gemini CLI" ;; opencode) echo opencode ;; jcode) echo jcode ;;
     aider) echo Aider ;; crush) echo Crush ;; qwen) echo "Qwen Code" ;; cursor-agent) echo "Cursor CLI" ;;
     *) echo "$1" ;;
@@ -37,7 +37,7 @@ name_of() {
 }
 
 if ! command -v perl >/dev/null 2>&1; then
-  echo "agentty.org/bench needs perl for a millisecond clock; it isn't installed." >&2
+  echo "xibe.ai/bench needs perl for a millisecond clock; it isn't installed." >&2
   exit 1
 fi
 
@@ -108,12 +108,12 @@ cpu=$( (grep -m1 'model name' /proc/cpuinfo 2>/dev/null | cut -d: -f2) || true)
 cpu=$(echo "$cpu" | sed 's/^ *//; s/(R)//g; s/(TM)//g; s/ CPU//; s/  */ /g')
 
 printf '\n'
-say "${M}▌${R} ${B}agentty${R}  ${D}bench · this machine${R}"
+say "${M}▌${R} ${B}xibe${R}  ${D}bench · this machine${R}"
 printf '\n'
 say "${D}timing --version and measuring install size for every agent on your PATH${R}"
 printf '\n'
 
-tmp=$(mktemp "${TMPDIR:-/tmp}/agentty-bench.XXXXXX") || exit 1
+tmp=$(mktemp "${TMPDIR:-/tmp}/xibe-bench.XXXXXX") || exit 1
 trap 'rm -f "$tmp"' EXIT INT TERM
 missing=""
 
@@ -131,8 +131,8 @@ done
 if [ ! -s "$tmp" ]; then
   say "No coding agents found on your PATH."
   printf '\n'
-  say "Install agentty and run this again:"
-  say "${M}\$${R} curl -fsSL https://agentty.org/install.sh | sh"
+  say "Install xibe and run this again:"
+  say "${M}\$${R} curl -fsSL https://xibe.ai/install.sh | sh"
   printf '\n'
   exit 0
 fi
@@ -142,15 +142,15 @@ draw() { # $1 column, $2 label, $3 unit
   printf '    %s%s%s\n' "" "$2" " ${D}· lower is better${R}"
   sort -t "$(printf '\t')" -k"$1","$1"n "$tmp" | perl -e '
     my ($col, $unit, $B, $D, $M, $R) = @ARGV;
-    my %name = (agentty=>"agentty", claude=>"Claude Code", codex=>"Codex CLI", gemini=>"Gemini CLI", opencode=>"opencode",
+    my %name = (xibe=>"xibe", claude=>"Claude Code", codex=>"Codex CLI", gemini=>"Gemini CLI", opencode=>"opencode",
                 jcode=>"jcode", aider=>"Aider", crush=>"Crush", qwen=>"Qwen Code", "cursor-agent"=>"Cursor CLI");
     my @rows = map { chomp; [split /\t/] } <STDIN>;
     my $max = 0; $max = $_->[$col-1] > $max ? $_->[$col-1] : $max for @rows; $max ||= 1;
-    my ($us) = grep { $_->[0] eq "agentty" } @rows;
+    my ($us) = grep { $_->[0] eq "xibe" } @rows;
     my @e = ("", "\x{258F}", "\x{258E}", "\x{258D}", "\x{258C}", "\x{258B}", "\x{258A}", "\x{2589}");
     binmode STDOUT, ":utf8";
     for my $r (@rows) {
-      my $v = $r->[$col-1]; my $is = $r->[0] eq "agentty";
+      my $v = $r->[$col-1]; my $is = $r->[0] eq "xibe";
       my $n = int($v / $max * 36 * 8 + 0.5); $n = 1 if $n < 1;
       my $bar = ("\x{2588}" x int($n / 8)) . $e[$n % 8];
       my $txt = $unit eq "ms" ? ($v >= 1000 ? sprintf("%.1f s", $v/1000) : $v < 10 ? sprintf("%.1f ms", $v) : sprintf("%d ms", $v + 0.5))
@@ -170,11 +170,11 @@ draw 3 "install size" MB
 printf '\n'
 say "${D}${os}${cpu:+ · $cpu} · median of $RUNS runs${R}"
 [ -n "$missing" ] && say "${D}not on your PATH: $missing${R}"
-if ! command -v agentty >/dev/null 2>&1; then
+if ! command -v xibe >/dev/null 2>&1; then
   printf '\n'
-  say "agentty isn't installed, so there's nothing to compare against yet:"
-  say "${M}\$${R} curl -fsSL https://agentty.org/install.sh | sh"
+  say "xibe isn't installed, so there's nothing to compare against yet:"
+  say "${M}\$${R} curl -fsSL https://xibe.ai/install.sh | sh"
 fi
 printf '\n'
-say "${D}launch time and idle memory, measured in a pty:${R} curl agentty.org/benchmarks"
+say "${D}launch time and idle memory, measured in a pty:${R} curl xibe.ai/benchmarks"
 printf '\n'

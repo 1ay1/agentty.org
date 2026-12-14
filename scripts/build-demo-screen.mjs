@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// build-demo-screen.mjs — pre-render a recorded agentty PTY session into
+// build-demo-screen.mjs — pre-render a recorded xibe PTY session into
 // screen diffs, so the browser needs NO terminal emulator.
 //
 // The raw bytes (demo/session.json, from record-demo.mjs) are fed through the
@@ -147,7 +147,7 @@ function segRow(runs) {
 }
 
 // Resample onto a fixed 30fps clock and snapshot the VIEWPORT at every tick,
-// addressed by absolute buffer line (scrollback included). agentty renders
+// addressed by absolute buffer line (scrollback included). xibe renders
 // inline, so as the session grows its output scrolls up into scrollback just
 // like a real terminal — the replay keeps every line and gets a scrollbar.
 // Lines are numbered from the top of the screen at the first tick, so boot
@@ -173,7 +173,7 @@ for (let tick = tick0; tick * FRAME_MS <= end + FRAME_MS; tick++) {
   snaps.push([tick, base, keys, runs]);
 }
 
-// Drop one-tick layout spikes. agentty sometimes redraws its live region a
+// Drop one-tick layout spikes. xibe sometimes redraws its live region a
 // couple of rows shorter for a single frame and regrows it on the next one. A
 // real 60Hz terminal shows that for ~16ms; held for a full 33ms replay frame
 // it reads as the composer jumping. A spike = a frame far from BOTH

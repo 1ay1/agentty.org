@@ -99,7 +99,7 @@ function loadPost(filename: string): Post {
     title: data.title || slug,
     date: data.date || "1970-01-01",
     excerpt,
-    author: data.author || "agentty",
+    author: data.author || "xibe",
     tags: parseTags(data.tags),
     readingMinutes: readingTime(body),
     wordCount: body.trim().split(/\s+/).filter(Boolean).length,

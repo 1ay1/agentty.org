@@ -1,7 +1,7 @@
 // Loader for top-level content pages (security, contributing, code-of-conduct,
-// license, community, acknowledgements) — synced from the agentty repo at
+// license, community, acknowledgements) — synced from the xibe repo at
 // docs/website/content/pages/*.md by scripts/sync-content.mjs. Rendering these
-// from Markdown (instead of hand-written .tsx) means the agentty repo is the
+// from Markdown (instead of hand-written .tsx) means the xibe repo is the
 // single source of truth for EVERY page; the site never needs a content push.
 
 import { readFileSync, readdirSync, existsSync } from "node:fs";

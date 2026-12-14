@@ -1,148 +1,184 @@
 #!/bin/sh
-# install.sh — agentty universal installer
+# install.sh — xibe universal installer
 #
 # Usage:
-#   curl -fsSL https://agentty.org/install.sh | sh
-#   curl -fsSL https://agentty.org/install.sh | sh -s -- --prefix ~/.local
-#   curl -fsSL https://agentty.org/install.sh | sh -s -- --version v0.2.0
-#   wget -qO- https://agentty.org/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/agentty-org/agentty/master/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/agentty-org/agentty/master/install.sh | sh -s -- --prefix ~/.local
+#   curl -fsSL https://raw.githubusercontent.com/agentty-org/agentty/master/install.sh | sh -s -- --version v0.2.0
+#   curl -fsSL https://raw.githubusercontent.com/agentty-org/agentty/master/install.sh | sh -s -- --build --prefix ~/.local
 #
-# Detects OS+arch, downloads the matching prebuilt binary from the GitHub
-# release, verifies its SHA256, and installs to $PREFIX/bin (default
-# /usr/local/bin as root, else ~/.local/bin). If no prebuilt binary matches
-# your platform it falls back to building from source automatically.
-# Works with either curl or wget. No build toolchain required for prebuilts.
+# Detects OS+arch, downloads the matching binary from the GitHub release,
+# verifies SHA256, installs to $PREFIX/bin (default /usr/local/bin or ~/.local/bin
+# when not root). No build toolchain required.
+#
+# --build compiles from source instead of downloading a prebuilt binary — use
+# it when the prebuilt artifact is broken or incompatible with your libc (e.g.
+# a musl static binary that segfaults on glibc). Needs a C++26 toolchain
+# (GCC 14+ / Clang 18+), CMake 3.28+, git, plus libssl-dev + libnghttp2-dev.
+# The installer also auto-falls-back to a source build if the downloaded
+# binary won't run on this system.
+#
+# Source builds default to -j2 (low RAM/CPU footprint — safe on Termux/phones
+# where each template-heavy TU peaks near ~1.5 GB). Override with
+# XIBE_BUILD_JOBS, e.g.
+#   XIBE_BUILD_JOBS=8 curl -fsSL .../install.sh | sh -s -- --build   # faster, more cores
+#   XIBE_BUILD_JOBS=1 curl -fsSL .../install.sh | sh -s -- --build   # RAM-starved
 
 set -eu
 
-REPO="1ay1/agentty"
+REPO="agentty-org/agentty"
 VERSION="latest"
+# Capture Termux's exported $PREFIX (…/com.termux/files/usr) BEFORE we clear our
+# own PREFIX var below — it's the correct, on-PATH install root on Android.
+TERMUX_PREFIX_ENV="${PREFIX:-}"
 PREFIX=""
-BIN_NAME="agentty"
-NO_VERIFY=0
-BUILD_FROM_SOURCE=0
+BIN_NAME="xibe"
+BUILD=0
 
-# ----------------------------------------------------------------------------- ui
-err()  { printf '\033[1;31mx\033[0m install.sh: %s\n' "$*" >&2; exit 1; }
+err()  { printf 'install.sh: %s\n' "$*" >&2; exit 1; }
 info() { printf '\033[1;34m::\033[0m %s\n' "$*"; }
-warn() { printf '\033[1;33m!\033[0m %s\n' "$*" >&2; }
-ok()   { printf '\033[1;32m\xe2\x9c\x93\033[0m %s\n' "$*"; }
+ok()   { printf '\033[1;32m✓\033[0m %s\n' "$*"; }
+have() { command -v "$1" >/dev/null 2>&1; }
 
-usage() {
-    sed -n '2,15p' "$0" 2>/dev/null | sed 's/^# \{0,1\}//' || cat <<'EOF'
-agentty installer
-  --version <tag>   install a specific release (default: latest)
-  --prefix <dir>    install under <dir>/bin (default: /usr/local or ~/.local)
-  --no-verify       skip SHA256 verification
-  --build           build from source instead of downloading a prebuilt binary
-  -h, --help        show this help
-EOF
+# build_from_source PREFIX VERSION
+# Clones the repo at the requested ref and compiles a binary into $PREFIX/bin.
+# Used when --build is given, or as an automatic fallback when a downloaded
+# prebuilt binary won't run on this system (wrong libc, no PT_INTERP, etc).
+build_from_source() {
+    _bfs_prefix="$1"
+    _bfs_version="$2"
+    _bfs_bindir="$_bfs_prefix/bin"
+
+    have git   || err "--build needs git installed"
+    have cmake || err "--build needs cmake (3.28+) installed"
+    if ! have g++ && ! have clang++; then
+        err "--build needs a C++26 compiler (g++ 14+ or clang++ 18+)"
+    fi
+
+    # Resolve the git ref. "latest" builds the default branch tip; a pinned
+    # version like v0.2.0 checks out that tag.
+    if [ "$_bfs_version" = "latest" ]; then
+        _bfs_ref="master"
+    else
+        _bfs_ref="$_bfs_version"
+    fi
+
+    _bfs_src=$(mktemp -d)
+    # Don't clobber a $tmp cleanup the download path may have installed — remove
+    # both on exit.
+    # shellcheck disable=SC2064
+    trap "rm -rf '$_bfs_src' \"\${tmp:-}\"" EXIT
+
+    info "cloning $REPO ($_bfs_ref) for source build"
+    git clone --recursive --depth 1 --branch "$_bfs_ref" \
+        "https://github.com/$REPO.git" "$_bfs_src" 2>/dev/null \
+        || git clone --recursive --depth 1 \
+             "https://github.com/$REPO.git" "$_bfs_src" \
+        || err "git clone failed"
+
+    info "configuring (Release, standalone)"
+    cmake -S "$_bfs_src" -B "$_bfs_src/build" \
+        -DCMAKE_BUILD_TYPE=Release -DXIBE_STANDALONE=ON \
+        || err "cmake configure failed - install a C++26 toolchain + libssl-dev + libnghttp2-dev"
+
+    info "compiling (this can take a few minutes)"
+    # Default to 2 parallel jobs, not nproc: this tree is template-heavy and
+    # each TU peaks at ~1-1.5 GB, so -j$(nproc) OOM-kills phones (Termux) and
+    # small VMs. 2 is a safe low-footprint default; override with e.g.
+    #   XIBE_BUILD_JOBS=8 ...   (more cores)  or  XIBE_BUILD_JOBS=1 (RAM-starved)
+    _bfs_jobs="${XIBE_BUILD_JOBS:-2}"
+    cmake --build "$_bfs_src/build" -j"$_bfs_jobs" || err "build failed"
+
+    _bfs_bin="$_bfs_src/build/xibe"
+    [ -x "$_bfs_bin" ] || _bfs_bin="$_bfs_src/build/$BIN_NAME"
+    [ -x "$_bfs_bin" ] || err "build produced no binary at $_bfs_src/build/xibe"
+
+    mkdir -p "$_bfs_bindir"
+    chmod +x "$_bfs_bin"
+    mv "$_bfs_bin" "$_bfs_bindir/$BIN_NAME"
+    ok "built + installed $_bfs_bindir/$BIN_NAME"
+}
+
+# fetch URL to stdout, trying curl then wget
+fetch() {
+    if have curl; then
+        curl -fsSL "$1"
+    elif have wget; then
+        wget -qO- "$1"
+    else
+        err "need curl or wget installed"
+    fi
+}
+
+# download URL to a file ($2), trying curl then wget
+download() {
+    if have curl; then
+        curl -fsSL "$1" -o "$2"
+    elif have wget; then
+        wget -q "$1" -O "$2"
+    else
+        err "need curl or wget installed"
+    fi
 }
 
 while [ $# -gt 0 ]; do
     case "$1" in
-        --version)   VERSION="${2:-}"; [ -n "$VERSION" ] || err "--version needs a value"; shift 2 ;;
-        --prefix)    PREFIX="${2:-}";  [ -n "$PREFIX" ]  || err "--prefix needs a value";  shift 2 ;;
-        --no-verify) NO_VERIFY=1; shift ;;
-        --build)     BUILD_FROM_SOURCE=1; shift ;;
-        -h|--help)   usage; exit 0 ;;
-        *) err "unknown arg: $1  (try --help)" ;;
+        --version) VERSION="$2"; shift 2 ;;
+        --prefix)  PREFIX="$2";  shift 2 ;;
+        --build)   BUILD=1;      shift 1 ;;
+        -h|--help)
+            sed -n '2,26p' "$0" | sed 's/^# \{0,1\}//'
+            exit 0 ;;
+        *) err "unknown arg: $1" ;;
     esac
 done
 
-# ----------------------------------------------------------------------------- http helpers
-# A single downloader abstraction so we work with curl OR wget.
-if command -v curl >/dev/null 2>&1; then
-    HTTP=curl
-elif command -v wget >/dev/null 2>&1; then
-    HTTP=wget
-else
-    err "need either 'curl' or 'wget' installed to download agentty"
-fi
-
-# fetch URL -> stdout (quiet, follow redirects, fail on http error)
-fetch_stdout() {
-    if [ "$HTTP" = curl ]; then
-        curl -fsSL "$1"
-    else
-        wget -qO- "$1"
-    fi
-}
-
-# download URL -> file, with up to 3 attempts on transient network errors.
-# A definite "not found" (HTTP 404) is not retried — it won't fix itself.
-fetch_file() {
-    # $1 url  $2 dest
-    _i=1
-    while [ "$_i" -le 3 ]; do
-        if [ "$HTTP" = curl ]; then
-            # curl exit 22 = HTTP >=400 (with -f). Capture the HTTP code to
-            # decide whether a retry is worthwhile.
-            _code=$(curl -fsSL --retry 2 --connect-timeout 15 -w '%{http_code}' "$1" -o "$2" 2>/dev/null) && return 0
-            _rc=$?
-            case "$_code" in 404|403|410) return 1 ;; esac
-            [ "$_rc" -eq 22 ] && case "$_code" in 4??) return 1 ;; esac
-        else
-            wget -q --tries=2 --timeout=15 "$1" -O "$2" && return 0
-            # wget exit 8 = server issued an error response (e.g. 404)
-            [ $? -eq 8 ] && return 1
-        fi
-        _i=$((_i+1))
-        [ "$_i" -le 3 ] && { warn "download attempt failed, retrying ($_i/3)"; sleep 2; }
-    done
-    return 1
-}
-
-# ----------------------------------------------------------------------------- detect os/arch
-os=$(uname -s 2>/dev/null | tr '[:upper:]' '[:lower:]')
-arch=$(uname -m 2>/dev/null)
+# --- detect os/arch -----------------------------------------------------------
+os=$(uname -s | tr '[:upper:]' '[:lower:]')
+arch=$(uname -m)
 
 case "$os" in
-    linux)                os=linux ;;
-    darwin)               os=macos ;;
+    linux)  os=linux ;;
+    darwin) os=darwin ;;
     msys*|mingw*|cygwin*) os=windows ;;
-    *) err "unsupported OS: '$os' — please open an issue at https://github.com/$REPO/issues" ;;
+    *) err "unsupported OS: $os" ;;
 esac
 
 case "$arch" in
-    x86_64|amd64)   arch=x86_64 ;;
-    aarch64|arm64)  arch=arm64 ;;
-    i?86)           arch=i686 ;;
-    *)              arch="$arch" ;;   # leave unknown; resolved below
+    x86_64|amd64)  arch=x86_64 ;;
+    aarch64|arm64) arch=aarch64 ;;
+    *) err "unsupported arch: $arch" ;;
 esac
 
-# ----------------------------------------------------------------------------- pick asset
-# Asset names as published in the GitHub release:
-#   agentty-linux-x86_64   agentty-linux-i686
-#   agentty-macos-arm64    agentty-macos-x86_64
-#   agentty-windows-x86_64.exe
-asset=""
-case "$os" in
-    linux)
-        case "$arch" in
-            x86_64) asset="agentty-linux-x86_64" ;;
-            i686)   asset="agentty-linux-i686" ;;
-            arm64)  asset="agentty-linux-aarch64" ;;
-            *)      asset="" ;;
-        esac ;;
-    macos)
-        case "$arch" in
-            arm64)  asset="agentty-macos-arm64" ;;
-            x86_64) asset="agentty-macos-x86_64" ;;
-            *)      asset="" ;;
-        esac ;;
-    windows)
-        case "$arch" in
-            x86_64) asset="agentty-windows-x86_64.exe"; BIN_NAME="agentty.exe" ;;
-            *)      asset="" ;;
-        esac ;;
-esac
+# --- build candidate asset suffixes -------------------------------------------
+# Release assets are named like "xibe-<version>-<os>-<arch>" (and historically
+# a few unversioned "xibe-<os>-<arch>"). OS/arch tokens have varied across
+# releases (darwin vs macos, aarch64 vs arm64), so we try a list of plausible
+# suffixes in priority order and take the first match.
+if [ "$os" = "windows" ]; then
+    suffixes="windows-${arch}.exe windows-amd64.exe"
+    BIN_NAME="xibe.exe"
+elif [ "$os" = "darwin" ]; then
+    case "$arch" in
+        aarch64) suffixes="macos-arm64 darwin-arm64 macos-aarch64 darwin-aarch64" ;;
+        *)       suffixes="macos-${arch} darwin-${arch} macos-amd64 darwin-amd64" ;;
+    esac
+else
+    case "$arch" in
+        aarch64) suffixes="linux-aarch64 linux-arm64" ;;
+        *)       suffixes="linux-${arch} linux-amd64" ;;
+    esac
+fi
 
-[ "$BUILD_FROM_SOURCE" -eq 1 ] && asset=""
-
-# ----------------------------------------------------------------------------- resolve prefix
+# --- pick prefix (needed by both the build path and the download path) --------
 if [ -z "$PREFIX" ]; then
-    if [ "$(id -u 2>/dev/null || echo 1000)" -eq 0 ]; then
+    if [ -n "${TERMUX_VERSION:-}" ] || [ -d /data/data/com.termux/files/usr ]; then
+        # Termux/Android: $PREFIX (…/com.termux/files/usr) is the ONLY dir on
+        # the default PATH. /usr/local and ~/.local don't exist / aren't on PATH,
+        # so installing there leaves `xibe` uncallable. Prefer the exported
+        # $PREFIX we captured at startup; fall back to the canonical path.
+        PREFIX="${TERMUX_PREFIX_ENV:-/data/data/com.termux/files/usr}"
+    elif [ "$(id -u)" -eq 0 ]; then
         PREFIX=/usr/local
     else
         PREFIX="$HOME/.local"
@@ -150,180 +186,171 @@ if [ -z "$PREFIX" ]; then
 fi
 bindir="$PREFIX/bin"
 
-# ----------------------------------------------------------------------------- source-build fallback
-build_from_source() {
-    info "no prebuilt binary for ${os}/${arch} — building from source"
-    for tool in git cmake; do
-        command -v "$tool" >/dev/null 2>&1 || err "building from source needs '$tool' (and a C++26 compiler). Install it and re-run, or grab a prebuilt binary from https://github.com/$REPO/releases"
+# The product used to be called agentty. Keep that command working: it is now
+# the same program under the old name. (A copy left by an older install is
+# replaced; a link already pointing here is left alone.)
+link_legacy_name() {
+    [ "$os" = "windows" ] && return 0
+    ln -sf "$BIN_NAME" "$bindir/agentty" 2>/dev/null || true
+}
+
+# --- explicit source build ----------------------------------------------------
+# --build skips the prebuilt artifact entirely. Also the right recovery when a
+# release binary is broken for your libc (e.g. v0.2.7's musl static binary
+# segfaulting on glibc).
+if [ "$BUILD" -eq 1 ]; then
+    build_from_source "$PREFIX" "$VERSION"
+    case ":$PATH:" in
+        *":$bindir:"*) ;;
+        *) printf '\n\033[1;33m!\033[0m %s\n' "add $bindir to PATH:"
+           printf '    export PATH=\"%s:\$PATH\"\n\n' "$bindir" ;;
+    esac
+    link_legacy_name
+    ok "run: $BIN_NAME"
+    exit 0
+fi
+
+# --- resolve release + asset URL via GitHub API -------------------------------
+# The GitHub "latest/download/<name>" redirect only works for assets whose names
+# are stable across releases; ours embed the version, so we query the API to get
+# the real browser_download_url. Falls back to a constructed URL if the API is
+# unavailable (e.g. rate-limited).
+#
+# "latest" means the newest release that SHIPS a binary for this platform, not
+# the newest release. Releases stream (#119): the release page goes up first and
+# each platform's binary lands over the next hour, so the newest release can
+# have no file for you yet. Reading the last few releases (newest first) and
+# taking the first with our asset installs the previous version in that window
+# instead of 404ing.
+if [ "$VERSION" = "latest" ]; then
+    api_url="https://api.github.com/repos/$REPO/releases?per_page=5"
+else
+    api_url="https://api.github.com/repos/$REPO/releases/tags/$VERSION"
+fi
+
+info "resolving release ($VERSION) for $os/$arch"
+api_json=$(fetch "$api_url" 2>/dev/null) || api_json=""
+
+asset_url=""
+sums_url=""
+if [ -n "$api_json" ]; then
+    # Extract every browser_download_url, then pick the asset whose filename ends
+    # in one of our candidate suffixes. The '-' before the suffix keeps
+    # "linux-aarch64" from satisfying a "linux-x86_64" request, etc.
+    urls=$(printf '%s\n' "$api_json" \
+        | grep -o '"browser_download_url": *"[^"]*"' \
+        | sed 's/.*": *"//; s/"$//')
+    # "agentty" is what releases before the rename call their assets.
+    for sfx in $suffixes; do
+        asset_url=$(printf '%s\n' "$urls" | grep -E "/(xibe|agentty)(-[0-9][^/]*)?-${sfx}$" | sort -r | head -n1)
+        [ -n "$asset_url" ] && break
     done
-    command -v c++ >/dev/null 2>&1 || command -v g++ >/dev/null 2>&1 || command -v clang++ >/dev/null 2>&1 \
-        || err "no C++ compiler found (need g++ or clang++ with C++26 support)"
-
-    src=$(mktemp -d)
-    trap 'rm -rf "$src"' EXIT
-    info "cloning $REPO"
-    # Force HTTPS and disable any prompts so a user's url.insteadOf rewrite to
-    # SSH (which would trigger host-key verification) can't break the clone.
-    GIT_TERMINAL_PROMPT=0 GIT_SSH_COMMAND='ssh -oBatchMode=yes' \
-        git -c 'url.https://github.com/.insteadOf=git@github.com:' \
-            -c 'url.https://github.com/.insteadOf=ssh://git@github.com/' \
-            -c 'url.https://github.com/.insteadOf=git://github.com/' \
-            clone --depth 1 --recursive "https://github.com/$REPO" "$src/agentty" >/dev/null 2>&1 \
-        || err "git clone failed. Grab a prebuilt binary instead: https://github.com/$REPO/releases"
-    info "configuring (cmake)"
-    cmake -S "$src/agentty" -B "$src/agentty/build" -DCMAKE_BUILD_TYPE=Release >/dev/null \
-        || err "cmake configure failed"
-    info "compiling (this can take a minute)"
-    cmake --build "$src/agentty/build" -j "$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)" >/dev/null \
-        || err "build failed"
-    built=$(find "$src/agentty/build" -type f -name "$BIN_NAME" -perm -u+x 2>/dev/null | head -n1)
-    [ -n "$built" ] || err "build succeeded but couldn't locate the '$BIN_NAME' binary"
-    mkdir -p "$bindir"
-    chmod +x "$built"
-    mv "$built" "$bindir/$BIN_NAME"
-    ok "built and installed $bindir/$BIN_NAME"
-}
-
-# ----------------------------------------------------------------------------- sha256 helper
-sha256_of() {
-    if command -v sha256sum >/dev/null 2>&1; then
-        sha256sum "$1" | awk '{print $1}'
-    elif command -v shasum >/dev/null 2>&1; then
-        shasum -a 256 "$1" | awk '{print $1}'
-    elif command -v openssl >/dev/null 2>&1; then
-        openssl dgst -sha256 "$1" | awk '{print $NF}'
-    else
-        echo ""   # no tool available
+    if [ -n "$asset_url" ]; then
+        # SHA256SUMS from the SAME release as the asset -- with several
+        # releases in the list, the first SHA256SUMS could be another one's.
+        rel_dir=${asset_url%/*}
+        sums_url=$(printf '%s\n' "$urls" | grep -F "$rel_dir/SHA256SUMS" | head -n1)
+        if [ "$VERSION" = "latest" ]; then
+            newest=$(printf '%s\n' "$api_json" | grep -o '"tag_name": *"[^"]*"' | head -n1 \
+                | sed 's/.*": *"//; s/"$//')
+            got=${rel_dir##*/}
+            if [ -n "$newest" ] && [ "$newest" != "$got" ]; then
+                info "$newest is still building for $os/$arch — installing $got (run again later for $newest)"
+            fi
+        fi
     fi
-}
+fi
 
-# Resolve the expected sha256 for an asset. Preferred source is the release's
-# SHA256SUMS file (standard "<hex>  <name>" format). If that's absent, fall
-# back to the GitHub API's per-asset "digest":"sha256:<hex>" field.
-expected_sha256_for() {
-    # $1 asset name  $2 release base url (.../download)
-    name=$1; base=$2
-    # 1) SHA256SUMS file
-    sums=$(fetch_stdout "$base/SHA256SUMS" 2>/dev/null || true)
-    if [ -n "$sums" ]; then
-        hex=$(printf '%s\n' "$sums" | awk -v n="$name" '$2==n {print $1; exit}')
-        if [ -n "$hex" ]; then printf '%s' "$hex"; return 0; fi
-    fi
-    # 2) GitHub API digest fallback
-    api="https://api.github.com/repos/$REPO/releases/tags/$VERSION"
-    [ "$VERSION" = "latest" ] && api="https://api.github.com/repos/$REPO/releases/latest"
-    fetch_stdout "$api" 2>/dev/null \
-        | awk -v want="$name" '
-            /"name"[[:space:]]*:/ {
-                line=$0
-                sub(/^.*"name"[[:space:]]*:[[:space:]]*"/, "", line)
-                sub(/".*$/, "", line)
-                match_block = (line == want) ? 1 : 0
-            }
-            match_block && /"digest"[[:space:]]*:[[:space:]]*"sha256:/ {
-                d=$0
-                sub(/^.*"sha256:/, "", d)
-                sub(/".*$/, "", d)
-                print d; exit
-            }' 2>/dev/null
-}
-
-# ----------------------------------------------------------------------------- install prebuilt
-install_prebuilt() {
+# Fallback: construct the legacy unversioned URL if the API gave us nothing.
+if [ -z "$asset_url" ]; then
     if [ "$VERSION" = "latest" ]; then
         base="https://github.com/$REPO/releases/latest/download"
     else
         base="https://github.com/$REPO/releases/download/$VERSION"
     fi
+    set -- $suffixes
+    asset_url="$base/xibe-$1"
+    sums_url="$base/SHA256SUMS"
+    info "GitHub API unavailable — falling back to $asset_url"
+fi
 
-    tmp=$(mktemp -d)
-    trap 'rm -rf "$tmp"' EXIT
+asset=$(basename "$asset_url")
+mkdir -p "$bindir"
 
-    info "downloading $asset"
-    fetch_file "$base/$asset" "$tmp/$asset" || err "download failed: $base/$asset"
-    [ -s "$tmp/$asset" ] || err "downloaded file is empty — release asset '$asset' may not exist for $VERSION"
+# --- download + verify --------------------------------------------------------
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
 
-    # --- verify -------------------------------------------------------------
-    if [ "$NO_VERIFY" -eq 1 ]; then
-        warn "skipping SHA256 verification (--no-verify)"
-    else
-        expected=$(expected_sha256_for "$asset" "$base" 2>/dev/null || true)
-        actual=$(sha256_of "$tmp/$asset")
-        if [ -z "$actual" ]; then
-            warn "no sha256 tool (sha256sum/shasum/openssl) — cannot verify checksum"
-        elif [ -z "$expected" ]; then
-            warn "no published checksum for '$asset' — skipping verification"
-        elif [ "$expected" = "$actual" ]; then
-            ok "checksum verified"
-        else
-            err "checksum mismatch for $asset
+info "downloading $asset"
+download "$asset_url" "$tmp/$asset" || err "download failed: $asset_url"
+[ -s "$tmp/$asset" ] || err "downloaded file is empty: $asset_url"
+
+if [ -n "$sums_url" ] && download "$sums_url" "$tmp/SHA256SUMS" 2>/dev/null; then
+    :
+else
+    info "no SHA256SUMS published for $VERSION — skipping checksum verification"
+    SKIP_SUMS=1
+fi
+
+if [ -z "${SKIP_SUMS:-}" ]; then
+    info "verifying SHA256"
+    expected=$(grep " $asset\$" "$tmp/SHA256SUMS" | awk '{print $1}')
+    if [ -z "$expected" ]; then
+        info "no checksum line for $asset in SHA256SUMS — skipping verification"
+    elif have sha256sum; then
+        actual=$(sha256sum "$tmp/$asset" | awk '{print $1}')
+        [ "$expected" = "$actual" ] || err "checksum mismatch
   expected $expected
-  actual   $actual
-  refusing to install. Re-run with --no-verify to override (not recommended)."
-        fi
-    fi
-
-    # --- detect prior install ----------------------------------------------
-    prior_version=""
-    if [ -x "$bindir/$BIN_NAME" ]; then
-        prior_version=$("$bindir/$BIN_NAME" --version 2>/dev/null | awk '/^agentty / {print $2}')
-    fi
-
-    mkdir -p "$bindir" || err "cannot create $bindir (try: sudo, or --prefix ~/.local)"
-    chmod +x "$tmp/$asset"
-    mv "$tmp/$asset" "$bindir/$BIN_NAME" 2>/dev/null \
-        || err "cannot write $bindir/$BIN_NAME — no permission. Re-run with sudo or --prefix ~/.local"
-
-    # macOS Gatekeeper: strip the quarantine flag so it runs without a prompt.
-    if [ "$os" = macos ] && command -v xattr >/dev/null 2>&1; then
-        xattr -d com.apple.quarantine "$bindir/$BIN_NAME" >/dev/null 2>&1 || true
-    fi
-
-    new_version=$("$bindir/$BIN_NAME" --version 2>/dev/null | awk '/^agentty / {print $2}')
-    if [ -n "$prior_version" ] && [ -n "$new_version" ] && [ "$prior_version" != "$new_version" ]; then
-        ok "updated $bindir/$BIN_NAME  $prior_version  ->  $new_version"
-    elif [ -n "$prior_version" ] && [ "$prior_version" = "$new_version" ]; then
-        ok "reinstalled $bindir/$BIN_NAME ($new_version)"
+  actual   $actual"
+        ok "checksum verified"
+    elif have shasum; then
+        actual=$(shasum -a 256 "$tmp/$asset" | awk '{print $1}')
+        [ "$expected" = "$actual" ] || err "checksum mismatch
+  expected $expected
+  actual   $actual"
+        ok "checksum verified"
     else
-        ok "installed $bindir/$BIN_NAME${new_version:+ ($new_version)}"
+        info "no sha256sum/shasum tool — skipping checksum verification"
     fi
-}
-
-# ----------------------------------------------------------------------------- run
-if [ -z "$asset" ]; then
-    build_from_source
-else
-    install_prebuilt
 fi
 
-# ----------------------------------------------------------------------------- self-test + PATH hint
-if "$bindir/$BIN_NAME" --version >/dev/null 2>&1; then
-    ok "agentty is ready"
-else
-    warn "installed, but '$bindir/$BIN_NAME --version' did not run cleanly. Open an issue if this persists: https://github.com/$REPO/issues"
+# --- detect prior install (so updates announce themselves) -------------------
+prior_version=""
+if [ -x "$bindir/$BIN_NAME" ]; then
+    prior_version=$("$bindir/$BIN_NAME" --version 2>/dev/null | awk '/^(xibe|agentty) / {print $2}')
 fi
 
-case ":${PATH:-}:" in
+chmod +x "$tmp/$asset"
+mv "$tmp/$asset" "$bindir/$BIN_NAME"
+
+new_version=$("$bindir/$BIN_NAME" --version 2>/dev/null | awk '/^(xibe|agentty) / {print $2}')
+
+# The downloaded binary may be incompatible with this system — a musl static
+# build with no PT_INTERP can segfault on glibc, or an arch/ABI mismatch slips
+# past detection. If it won't even print its version, recover by building from
+# source rather than leaving a broken binary in place. (Skip on Windows: no
+# in-place toolchain assumption, and cross-exec checks don't apply here.)
+if [ -z "$new_version" ] && [ "$os" != "windows" ]; then
+    info "prebuilt binary won't run on this system — falling back to a source build"
+    rm -f "$bindir/$BIN_NAME"
+    build_from_source "$PREFIX" "$VERSION"
+    new_version=$("$bindir/$BIN_NAME" --version 2>/dev/null | awk '/^(xibe|agentty) / {print $2}')
+fi
+
+if [ -n "$prior_version" ] && [ -n "$new_version" ] && [ "$prior_version" != "$new_version" ]; then
+    ok "updated $bindir/$BIN_NAME  $prior_version  →  $new_version"
+elif [ -n "$prior_version" ] && [ "$prior_version" = "$new_version" ]; then
+    ok "already on $new_version (reinstalled $bindir/$BIN_NAME)"
+else
+    ok "installed $bindir/$BIN_NAME${new_version:+ ($new_version)}"
+fi
+
+# --- PATH hint ----------------------------------------------------------------
+case ":$PATH:" in
     *":$bindir:"*) ;;
-    *)
-        printf '\n'
-        warn "$bindir is not on your PATH. Add it:"
-        case "${SHELL:-}" in
-            *fish)
-                printf '    fish_add_path %s\n\n' "$bindir" ;;
-            *)
-                if [ "$os" = windows ]; then
-                    printf '    setx PATH "%%PATH%%;%s"\n\n' "$bindir"
-                else
-                    sh_rc="$HOME/.profile"
-                    case "${SHELL:-}" in
-                        *zsh)  sh_rc="$HOME/.zshrc" ;;
-                        *bash) sh_rc="$HOME/.bashrc" ;;
-                    esac
-                    printf '    echo '\''export PATH="%s:$PATH"'\'' >> %s && . %s\n\n' "$bindir" "$sh_rc" "$sh_rc"
-                fi ;;
-        esac
-        ;;
+    *) printf '\n\033[1;33m!\033[0m %s\n' "add $bindir to PATH:"
+       printf '    export PATH=\"%s:\$PATH\"\n\n' "$bindir" ;;
 esac
 
-ok "run:  $BIN_NAME"
+link_legacy_name
+ok "run: $BIN_NAME"

@@ -1,5 +1,5 @@
 [Unit]
-Description=agentty.org recordings: re-record the home demo and docs clips when agentty changes
+Description=xibe.ai recordings: re-record the home demo and docs clips when xibe changes
 After=network-online.target
 Wants=network-online.target
 

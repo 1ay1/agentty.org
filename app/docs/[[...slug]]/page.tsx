@@ -17,7 +17,7 @@ import { site } from "@/lib/site";
 import { seoDescription, seoTitle } from "@/lib/seo";
 
 // One dynamic route renders every /docs page from the Markdown synced out of the
-// agentty repo (docs/website/*.md → content/docs/*.md). Adding a doc is adding a
+// xibe repo (docs/website/*.md → content/docs/*.md). Adding a doc is adding a
 // file; no page component to touch.
 
 export function generateStaticParams() {
@@ -69,9 +69,9 @@ export default async function DocsPage({ params }: { params: Promise<Params> }) 
         description: doc.description,
         url,
         inLanguage: "en",
-        isPartOf: { "@type": "WebSite", name: "agentty", url: site.url },
-        about: { "@type": "SoftwareApplication", name: "agentty", applicationCategory: "DeveloperApplication" },
-        publisher: { "@type": "Organization", name: "agentty", url: site.url },
+        isPartOf: { "@type": "WebSite", name: "xibe", url: site.url },
+        about: { "@type": "SoftwareApplication", name: "xibe", applicationCategory: "DeveloperApplication" },
+        publisher: { "@type": "Organization", name: "xibe", url: site.url },
         image: `${site.url}/og/docs/${doc.slug || "index"}.png`,
       },
       {
@@ -125,7 +125,7 @@ export default async function DocsPage({ params }: { params: Promise<Params> }) 
 
       <DocNav prev={prev ? { title: prev.title, href: prev.href } : null}
               next={next ? { title: next.title, href: next.href } : null} />
-      <EditThisPage path={docSourcePath(doc.slug)} repo="agentty" />
+      <EditThisPage path={docSourcePath(doc.slug)} repo="xibe" />
     </>
   );
 }

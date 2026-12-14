@@ -1,23 +1,23 @@
 #!/usr/bin/env bash
 # recordings.sh — keep the home demo, the docs clips and the README GIF in
-# step with agentty.
+# step with xibe.
 #
-# Run by agentty-recordings.timer (every 3 h) and by the deploy webhook when an
-# agentty release is published. Cheap when nothing changed: it compares the
+# Run by xibe-recordings.timer (every 3 h) and by the deploy webhook when an
+# xibe release is published. Cheap when nothing changed: it compares the
 # latest release with demo/recordings.json and public/clips/manifest.json and
-# exits. When agentty moved, it re-records in its OWN checkout
-# (~/.cache/agentty-recordings) — the autodeploy's `git reset --hard` never
+# exits. When xibe moved, it re-records in its OWN checkout
+# (~/.cache/xibe-recordings) — the autodeploy's `git reset --hard` never
 # touches it — validates every recording, commits what passed, and pushes,
 # which deploys the site. Once that deploy is live, it films the home demo
-# into https://agentty.org/agentty.gif (the README's picture).
+# into https://xibe.ai/xibe.gif (the README's picture).
 set -euo pipefail
 
 SITE=/home/ayush/projects/agentpp-site
-WORK=${AGENTTY_RECORDINGS_DIR:-$HOME/.cache/agentty-recordings}
-LOG=/tmp/agentty-recordings.log
-GIF=/var/www/agentty-media/agentty.gif
-DEPLOYED="$HOME/.agentty-deploy/last-built"
-exec 9>/tmp/agentty-recordings.lock
+WORK=${XIBE_RECORDINGS_DIR:-$HOME/.cache/xibe-recordings}
+LOG=/tmp/xibe-recordings.log
+GIF=/var/www/xibe-media/xibe.gif
+DEPLOYED="$HOME/.xibe-deploy/last-built"
+exec 9>/tmp/xibe-recordings.lock
 flock -n 9 || { echo "recordings: already running"; exit 0; }
 
 ts() { date -u +%Y-%m-%dT%H:%M:%SZ; }
@@ -57,7 +57,7 @@ if [ "$(cat "$GIF.src" 2>/dev/null)" != "$demo_sha" ]; then
     sleep 20
   done
   echo "[$(ts)] recordings: filming the home demo into $GIF" | tee -a "$LOG"
-  if node scripts/render-gif.mjs https://agentty.org/ "$GIF" >>"$LOG" 2>&1; then
+  if node scripts/render-gif.mjs https://xibe.ai/ "$GIF" >>"$LOG" 2>&1; then
     echo "$demo_sha" > "$GIF.src"
   else
     echo "[$(ts)] recordings: GIF render failed (kept the previous one)" | tee -a "$LOG"

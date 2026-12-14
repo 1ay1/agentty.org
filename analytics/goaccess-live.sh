@@ -11,7 +11,7 @@
 # we still re-patch on any change for safety.
 set -euo pipefail
 
-LOG="/var/log/nginx/agentty.access.log"
+LOG="/var/log/nginx/xibe.access.log"
 CONF="/home/ayush/projects/agentpp-site/analytics/goaccess.conf"
 OUT="/var/lib/goaccess/html/index.html"
 BIND_PORT=7890
@@ -29,7 +29,7 @@ goaccess "$LOG" \
   --config-file="$CONF" \
   --output="$OUT" \
   --real-time-html \
-  --ws-url=wss://stats.agentty.org/ws \
+  --ws-url=wss://stats.xibe.ai/ws \
   --addr=127.0.0.1 --port="$BIND_PORT" &
 GA_PID=$!
 

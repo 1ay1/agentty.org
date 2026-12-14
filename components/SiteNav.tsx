@@ -19,7 +19,7 @@ export function SiteNav() {
   const close = () => setOpen(false);
 
   const openPalette = () => {
-    window.dispatchEvent(new Event("agentty:open-palette"));
+    window.dispatchEvent(new Event("xibe:open-palette"));
   };
 
   // Auto-close on route change so the drawer never lingers over a new page.
@@ -63,9 +63,9 @@ export function SiteNav() {
   return (
     <header className="nav" id="top">
       <div className="wrap nav-inner">
-        <Link className="brand" href="/" aria-label="agentty home" onClick={close}>
+        <Link className="brand" href="/" aria-label="xibe home" onClick={close}>
           <span className="brand-mark" aria-hidden="true">▌</span>
-          <span className="brand-name">agentty</span>
+          <span className="brand-name">xibe</span>
           <span className="brand-ver" aria-label={`version ${versionLabel}`}>{versionLabel}</span>
         </Link>
         <PageWeight />
@@ -101,13 +101,13 @@ export function SiteNav() {
           >
             github
           </a>
-          {/* one control for colour: agentty's dark and light first, then its
+          {/* one control for colour: xibe's dark and light first, then its
               615 schemes; the swatch is the scheme in force, from its tokens */}
           <button
             className="nav-theme"
             title="Colour scheme (t)"
             aria-label="Choose a colour scheme"
-            onClick={() => window.dispatchEvent(new Event("agentty:open-theme"))}
+            onClick={() => window.dispatchEvent(new Event("xibe:open-theme"))}
           >
             theme <Swatch />
           </button>
@@ -163,7 +163,7 @@ export function SiteNav() {
               className="mobile-util"
               onClick={() => {
                 close();
-                window.dispatchEvent(new Event("agentty:open-theme"));
+                window.dispatchEvent(new Event("xibe:open-theme"));
               }}
             >
               theme <Swatch /> <span className="mobile-util-hint">›</span>

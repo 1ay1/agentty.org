@@ -1,13 +1,13 @@
-# Self-hosted Umami analytics for agentty.org
+# Self-hosted Umami analytics for xibe.ai
 #
 #   cp .env.example .env   # then fill in secrets
 #   docker compose up -d
 #
-# Umami listens on 127.0.0.1:3001 (nginx reverse-proxies analytics.agentty.org
+# Umami listens on 127.0.0.1:3001 (nginx reverse-proxies analytics.xibe.ai
 # to it). Postgres data persists in the named volume `umami-db`. Secrets are
 # read from .env (git-ignored) — never hard-code them here.
 #
-# After first boot, log in at https://analytics.agentty.org with the default
+# After first boot, log in at https://analytics.xibe.ai with the default
 # credentials admin / umami and CHANGE THE PASSWORD immediately.
 
 services:

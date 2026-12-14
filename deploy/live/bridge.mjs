@@ -1,9 +1,9 @@
 // bridge.mjs — runs INSIDE each live session's sandbox (bwrap --unshare-net).
 //
-// The sandbox has no network at all, only its own loopback. agentty still has
+// The sandbox has no network at all, only its own loopback. xibe still has
 // to reach the mock model, so this listens on the sandbox's 127.0.0.1:11434
 // and pipes each connection to the mock's unix socket, bound read-only into
-// the sandbox. Once it is listening it starts agentty on the same terminal
+// the sandbox. Once it is listening it starts xibe on the same terminal
 // and exits with it. Nothing else leaves the sandbox.
 import net from "node:net";
 import { spawn } from "node:child_process";

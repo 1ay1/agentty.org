@@ -1,13 +1,13 @@
-/* agentty.org — the whole site's stylesheet.
+/* xibe.ai — the whole site's stylesheet.
    One monospace face, flat colours, one accent, hairlines, one left edge.
    Component-owned styles live next to their component:
-   agentty-logo.css (wordmark), dev-terminal.css / live-terminal.css (dev.agentty.org).
+   xibe-logo.css (wordmark), dev-terminal.css / live-terminal.css (dev.xibe.ai).
    The demo terminal's glyph rules come from lib/replay.ts. */
 
 /* ── tokens ───────────────────────────────────────────────────────────── */
 :root, html[data-theme="dark"] {
   color-scheme: dark;
-  /* agentty's colours: the Flexoki Dark scheme it renders in, with its
+  /* xibe's colours: the Flexoki Dark scheme it renders in, with its
      brand magenta as the accent (the logo, the ❯ prompt, the composer) */
   --bg: #100f0f;          /* flexoki black */
   --bg-soft: #1c1b1a;     /* base-950 */
@@ -17,7 +17,7 @@
   --text: #cecdc3;        /* base-200 · 12.0:1 */
   --text-dim: #b7b5ac;    /* base-300 · 9.3:1 — prose */
   --text-faint: #878580;  /* base-500 · 5.2:1 — labels, meta */
-  --accent: #ce5d97;      /* magenta-400 · 5.1:1 — agentty's brand */
+  --accent: #ce5d97;      /* magenta-400 · 5.1:1 — xibe's brand */
   --accent-hover: #e47da8;/* magenta-300 */
   --link-line: color-mix(in srgb, var(--accent) 70%, transparent); /* ink link, accent-tinted underline */
   --cyan: #3aa99f;        /* cyan-400 */
@@ -683,12 +683,12 @@ body:has(.statusline) { padding-bottom: 22px; }
 .home { max-width: 760px; padding: 14px 24px 56px var(--gutter); font-size: var(--fs-read); }
 /* homepage rhythm: 20px inside the hero, 28px between sections */
 .home-logo { margin: 0 0 12px; }
-.home-logo .agentty-logo { margin: 0; font-size: clamp(6px, 1.6vw, 10px) !important; }
+.home-logo .xibe-logo { margin: 0; font-size: clamp(6px, 1.6vw, 10px) !important; }
 /* one line at any width: 45 chars × 0.6em ≈ 27em */
 .home h1 { white-space: nowrap; font-size: 20px; line-height: 1.3; margin: 0 0 8px; }
 @media (max-width: 560px) { .home h1 { white-space: normal; text-wrap: balance; line-height: 1.45; } }
 .home-head p { color: var(--text-dim); font-size: var(--fs-lead); margin: 0; }
-/* the header's ▌ is agentty's cursor, and blinks like one */
+/* the header's ▌ is xibe's cursor, and blinks like one */
 .brand-mark { animation: cursor-blink 1.06s steps(1) infinite; }
 @keyframes cursor-blink { 50% { opacity: 0; } }
 .home h1 a { color: inherit; text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 5px; }
@@ -744,7 +744,7 @@ kbd.clip-ref { text-underline-offset: 5px; }
 
 /* ── demo terminal (ReplayTerminal) ───────────────────────────────────── */
 .replay { position: relative; border: 1px solid var(--border); background: var(--replay-bg); contain: layout style; isolation: isolate;
-  /* agentty's own Flexoki Dark / Flexoki Light terminal colours, per site theme */
+  /* xibe's own Flexoki Dark / Flexoki Light terminal colours, per site theme */
   --replay-bg: #100f0f; --replay-thumb: #403e3c; --replay-thumb-hover: #575653; }
 html[data-theme="light"] .replay, html[data-theme="light"] .clip-peek { --replay-bg: #fffcf0; --replay-thumb: #cecdc3; --replay-thumb-hover: #b7b5ac; }
 /* before the player loads, the opening frame that matches the theme shows */
@@ -787,7 +787,7 @@ html[data-theme="light"] .replay-grid[data-for="light"]:not([data-live]) { displ
 .replay-grid::-webkit-scrollbar { width: var(--sb); }
 .replay-grid::-webkit-scrollbar-thumb { background: var(--replay-thumb); border: 3px solid var(--replay-bg); background-clip: padding-box; }
 .replay-grid::-webkit-scrollbar-thumb:hover { background: var(--replay-thumb-hover); background-clip: padding-box; }
-/* below the terminal, on the caption line — never over agentty's own UI */
+/* below the terminal, on the caption line — never over xibe's own UI */
 .replay-again {
   position: absolute; right: 0; top: calc(100% + 8px); padding: 0; cursor: pointer;
   background: none; border: 0; color: var(--text-dim); font: inherit; font-size: var(--fs-sm);
@@ -838,8 +838,8 @@ html[data-theme="light"] .replay-grid[data-for="light"]:not([data-live]) { displ
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
 
-/* print reads like a man page: AGENTTY(1) header, CAPS sections, indented body */
-@page { margin: 18mm 16mm; @top-left { content: "AGENTTY(1)"; font: 9pt monospace; } @top-right { content: "agentty.org"; font: 9pt monospace; } @bottom-right { content: counter(page); font: 9pt monospace; } }
+/* print reads like a man page: XIBE(1) header, CAPS sections, indented body */
+@page { margin: 18mm 16mm; @top-left { content: "XIBE(1)"; font: 9pt monospace; } @top-right { content: "xibe.ai"; font: 9pt monospace; } @bottom-right { content: counter(page); font: 9pt monospace; } }
 @media print {
   .nav, .docs-side, .docs-side-toggle, .docs-toc, .toc-inline, .page-actions, .docnav, .edit-page, .codeblock-copy,
   .codeblock-head, .anchor, .breadcrumb, .cta, .related, .home-demo, .note::before, .skip { display: none !important; }

@@ -17,13 +17,13 @@ const DevTerminal = dynamic(() => import("./DevTerminal"), {
         display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13,
       }}
     >
-      ⠋ booting agentty…
+      ⠋ booting xibe…
     </div>
   ),
 });
 
 /**
- * Prefer the REAL agentty binary streamed over WebSocket (LiveTerminal). If
+ * Prefer the REAL xibe binary streamed over WebSocket (LiveTerminal). If
  * that backend can't be reached — capacity, service down, local dev without
  * the live server — fall back to the scripted DevTerminal.
  */

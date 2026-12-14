@@ -3,9 +3,9 @@ import Link from "next/link";
 import { getComparePages } from "@/lib/seo-pages";
 
 export const metadata: Metadata = {
-  title: { absolute: "agentty vs other coding agents — comparisons" },
+  title: { absolute: "xibe vs other coding agents — comparisons" },
   description:
-    "Side-by-side comparisons of agentty, the agent harness for your terminal, against Claude Code, Aider and other coding agents: speed, providers, sandboxing.",
+    "Side-by-side comparisons of xibe, the agent harness for your terminal, against Claude Code, Aider and other coding agents: speed, providers, sandboxing.",
   alternates: { canonical: "/compare" },
 };
 
@@ -14,7 +14,7 @@ export default function CompareIndex() {
   return (
     <div className="page">
       <p className="kicker">Comparisons</p>
-      <h1>agentty vs other coding agents</h1>
+      <h1>xibe vs other coding agents</h1>
       <p className="lead">
         Honest, side-by-side comparisons — including when to choose the other tool.
       </p>

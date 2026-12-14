@@ -92,7 +92,7 @@ export function highlight(code: string, info: string): { html: string; label: st
   // shell — common in posts written before the fences were labelled.
   if (!key) {
     const lines = code.split("\n").filter((l) => l.trim());
-    const cmd = /^\s*(\$ |#|(sudo|time|curl|wget|agentty|git|npm|npx|node|cd|export|make|cmake|python3?|pip|cargo|brew|chmod|ls|cat|echo|mkdir|rm|cp|mv|ssh|docker|apt|pacman)\b)/;
+    const cmd = /^\s*(\$ |#|(sudo|time|curl|wget|xibe|git|npm|npx|node|cd|export|make|cmake|python3?|pip|cargo|brew|chmod|ls|cat|echo|mkdir|rm|cp|mv|ssh|docker|apt|pacman)\b)/;
     if (lines.length && lines.every((l) => cmd.test(l))) key = "bash";
   }
   const lang = LANGS[key];

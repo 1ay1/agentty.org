@@ -26,7 +26,7 @@ export async function generateMetadata({
       "agent harness",
       "terminal coding agent",
       "AI coding agent",
-      "agentty guide",
+      "xibe guide",
     ].filter(Boolean),
     alternates: { canonical: page.href },
     openGraph: {
@@ -34,7 +34,7 @@ export async function generateMetadata({
       description: page.description,
       type: "article",
       url: `${site.url}${page.href}/`,
-      siteName: "agentty",
+      siteName: "xibe",
       images: [`${site.url}/opengraph-image`],
     },
     twitter: {
@@ -61,7 +61,7 @@ export default async function GuidePage({
     headline: page.title,
     description: page.description,
     dateModified: page.updated,
-    author: { "@type": "Organization", name: "agentty" },
+    author: { "@type": "Organization", name: "xibe" },
     mainEntityOfPage: `${site.url}${page.href}/`,
   };
 
@@ -78,7 +78,7 @@ export default async function GuidePage({
       <DocBody html={page.html} />
 
       <div className="cta">
-        <p>Install agentty in one line — a single static binary.</p>
+        <p>Install xibe in one line — a single static binary.</p>
         <code>{site.installOneLiner}</code>
         <div className="cta-links">
           <Link href="/docs/installation/">Get started</Link>

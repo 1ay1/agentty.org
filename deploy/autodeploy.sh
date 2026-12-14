@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Headless self-deploy driver for agentty.org. Called by the webhook listener
+# Headless self-deploy driver for xibe.ai. Called by the webhook listener
 # (instant, on push) and the systemd timer (backstop poll). Safe to run any time
 # and concurrently — a flock guarantees one deploy at a time; a second trigger
 # during a build is coalesced into one follow-up run.
 #
 # What it does:
 #   1. Fast-forward the site repo to origin/master (docs + code both live in git).
-#   2. Run deploy.sh, which itself pulls docs/website from the agentty repo,
+#   2. Run deploy.sh, which itself pulls docs/website from the xibe repo,
 #      refetches version/sizes/stars, builds, rsyncs to /var/www, reloads nginx.
 #
 # Nothing here needs a human. Logs go to $LOG (journald also captures stdout
@@ -14,17 +14,17 @@
 set -uo pipefail
 
 PROJECT="/home/ayush/projects/agentpp-site"
-LOCK="/tmp/agentty-autodeploy.lock"
+LOCK="/tmp/xibe-autodeploy.lock"
 BRANCH="master"
 
 # The CONTENT repo: docs/website lives here, and the sync scripts pull it from
 # GitHub (never a local checkout). We poll its HEAD so the timer can skip the
 # build when nothing has changed.
 CONTENT_REPO="${CONTENT_REPO:-agentty-org/agentty}"
-CONTENT_REF="${AGENTTY_DOCS_REF:-master}"
+CONTENT_REF="${XIBE_DOCS_REF:-master}"
 
 # Where the last successfully-built pair of SHAs is recorded.
-STATE="$HOME/.agentty-deploy/last-built"
+STATE="$HOME/.xibe-deploy/last-built"
 
 # Rebuild at least this often even with no commits: the site renders live
 # GitHub data (release version, binary sizes, stars) that moves without any
@@ -33,11 +33,11 @@ MAX_SKIP_HOURS="${MAX_SKIP_HOURS:-12}"
 
 # Prefer /var/log; fall back to a user-writable dir so logging never breaks the
 # deploy on a box where /var/log isn't pre-provisioned.
-if mkdir -p /var/log/agentty-deploy 2>/dev/null && [ -w /var/log/agentty-deploy ]; then
-  LOG="/var/log/agentty-deploy/autodeploy.log"
+if mkdir -p /var/log/xibe-deploy 2>/dev/null && [ -w /var/log/xibe-deploy ]; then
+  LOG="/var/log/xibe-deploy/autodeploy.log"
 else
-  mkdir -p "$HOME/.agentty-deploy" 2>/dev/null || true
-  LOG="$HOME/.agentty-deploy/autodeploy.log"
+  mkdir -p "$HOME/.xibe-deploy" 2>/dev/null || true
+  LOG="$HOME/.xibe-deploy/autodeploy.log"
 fi
 
 log() { echo "[$(date -u +%Y-%m-%dT%H:%M:%SZ)] $*" | tee -a "$LOG"; }
@@ -131,7 +131,7 @@ deploy_once() {
   # before claybin existed while master's copy was current, and every deploy
   # reported OK.
   #
-  # The sync scripts now fetch from the remote repo at $AGENTTY_DOCS_REF
+  # The sync scripts now fetch from the remote repo at $XIBE_DOCS_REF
   # (default master) with no implicit local source, which removes the failure
   # mode rather than guarding it.
 
@@ -140,12 +140,12 @@ deploy_once() {
   # (ENOENT under .next). deploy.sh now cleans .next up front, but a retry makes
   # the headless path self-healing so a one-off blip never leaves the site stale.
   if ./deploy.sh >>"$LOG" 2>&1; then
-    log "deploy OK — https://agentty.org is live"
+    log "deploy OK — https://xibe.ai is live"
     record_built "$after" "$content_sha"
   else
     log "deploy.sh failed — retrying once"
     if ./deploy.sh >>"$LOG" 2>&1; then
-      log "deploy OK on retry — https://agentty.org is live"
+      log "deploy OK on retry — https://xibe.ai is live"
       record_built "$after" "$content_sha"
     else
       log "deploy.sh FAILED twice (see above)"

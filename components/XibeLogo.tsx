@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import "./agentty-logo.css";
+import "./xibe-logo.css";
 
 /**
- * agentty's welcome-screen wordmark: ">AGENTTY" drawn in a 6×7 pixel-art
+ * xibe's welcome-screen wordmark: ">XIBE" drawn in a 6×7 pixel-art
  * bitmap font, rendered through half-block cells (▀ ▄ █) in bright-magenta.
  *
  * Animation is driven entirely by CSS (composited transform + color), not by
@@ -20,7 +20,7 @@ import { TEXT, buildLetter } from "@/lib/wordmark";
 
 const LETTERS = TEXT.split("").map((ch) => buildLetter(ch));
 
-export function AgenttyLogo() {
+export function XibeLogo() {
   const ref = useRef<HTMLDivElement>(null);
   // The bob runs in CSS on the GPU; this only pauses it off screen (or in a
   // hidden tab) and drives the heartbeat: a class on for 180 ms of every
@@ -48,7 +48,7 @@ export function AgenttyLogo() {
   }, []);
 
   return (
-    <div ref={ref} className="agentty-logo lg" role="img" aria-label="agentty">
+    <div ref={ref} className="xibe-logo lg" role="img" aria-label="xibe">
       {LETTERS.map((cells, li) => (
         <span
           className="logo-letter"

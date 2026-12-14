@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Fetch the agentty GitHub repo's social stats (stars / forks / open issues)
+// Fetch the xibe GitHub repo's social stats (stars / forks / open issues)
 // and emit lib/repo.generated.ts so the site can show a live "★ N on GitHub"
 // figure that never drifts from the real repo — no hand-editing.
 //
@@ -16,7 +16,7 @@ import { fileURLToPath } from "node:url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const OUT = join(__dirname, "..", "lib", "repo.generated.ts");
-const REPO = process.env.AGENTTY_REPO || "agentty-org/agentty";
+const REPO = process.env.XIBE_REPO || "agentty-org/agentty";
 const API = `https://api.github.com/repos/${REPO}`;
 
 function bail(msg) {
@@ -25,7 +25,7 @@ function bail(msg) {
 }
 
 const headers = {
-  "User-Agent": "agentty-site-build",
+  "User-Agent": "xibe-site-build",
   Accept: "application/vnd.github+json",
 };
 if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;

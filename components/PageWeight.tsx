@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-// The page reports its own weight, the way the site reports agentty's: the
+// The page reports its own weight, the way the site reports xibe's: the
 // compressed bytes this page is made of (document, styles, scripts, fonts —
 // not prefetches of other pages), cached or not, and how many cookies it set. Measured in the
 // browser after load, so it is this page, as you got it.

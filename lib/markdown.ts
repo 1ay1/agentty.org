@@ -6,11 +6,11 @@
 //
 // Site extensions on top of CommonMark:
 //   [[Ctrl+K]]                  → <kbd>Ctrl+K</kbd> (with a hover clip if one is recorded)
-//   [text](clip:<id>)           → hovering the text plays the real agentty (lib/clips.ts)
+//   [text](clip:<id>)           → hovering the text plays the real xibe (lib/clips.ts)
 //   :::tip|note|warn [label]    → callout (body is full markdown); aliases:
 //   … :::                         warning, caution, danger, important, info, hint
 //   :::release-table            → directive sentinel, rendered by DocBody
-//   :::bench claude,codex       → measured bars, agentty vs those tools (DocBody)
+//   :::bench claude,codex       → measured bars, xibe vs those tools (DocBody)
 //   ```lang                     → build-time syntax highlighting (lib/highlight)
 //   headings                    → stable unique ids + a self-link anchor
 //   external links              → open in a new tab, marked ↗
@@ -40,8 +40,8 @@ function runBlock(cmd: string): string {
 
 export type MdHeading = { id: string; text: string; level: number };
 
-const COMMANDS = /^(agentty|which|ssh-copy-id|xdg-open|open|kill|ps|jq|tail|head|less|tee|env|time|watch|nc|ollama|git|npm|npx|node|pnpm|yarn|cargo|make|cmake|ninja|curl|wget|ssh|scp|rsync|docker|kubectl|brew|apt|apt-get|dnf|pacman|yay|paru|pip|pipx|uv|python3?|go|rustup|sudo|cd|ls|cat|grep|rg|find|sed|awk|chmod|mkdir|rm|cp|mv|echo|export|source|tmux|ollama|iw|ip|systemctl|journalctl|irm|winget|scoop|choco|nix|snap|emerge|apk|zypper|code|zed|vim|nvim)(\s|$)/;
-// agentty's tools, by the names the model calls them: a mention of one is a
+const COMMANDS = /^(xibe|which|ssh-copy-id|xdg-open|open|kill|ps|jq|tail|head|less|tee|env|time|watch|nc|ollama|git|npm|npx|node|pnpm|yarn|cargo|make|cmake|ninja|curl|wget|ssh|scp|rsync|docker|kubectl|brew|apt|apt-get|dnf|pacman|yay|paru|pip|pipx|uv|python3?|go|rustup|sudo|cd|ls|cat|grep|rg|find|sed|awk|chmod|mkdir|rm|cp|mv|echo|export|source|tmux|ollama|iw|ip|systemctl|journalctl|irm|winget|scoop|choco|nix|snap|emerge|apk|zypper|code|zed|vim|nvim)(\s|$)/;
+// xibe's tools, by the names the model calls them: a mention of one is a
 // code symbol, never a shell command (`grep` the tool, not grep the program)
 const TOOLS = new Set(["read", "edit", "write", "apply_patch", "move", "remove", "shell", "bash", "process_start",
   "process_poll", "process_stop", "grep", "glob", "list_dir", "search_structural", "extract", "aggregate",
@@ -128,7 +128,7 @@ function build(): MD {
     state.pos = end + 2;
     return true;
   });
-  // a key with a recorded clip shows the real agentty doing it on hover
+  // a key with a recorded clip shows the real xibe doing it on hover
   // which clip depends on where the key is mentioned: Ctrl+R reviews diffs in
   // the main view but renames a thread in the thread list (scripts/demo-clips.mjs)
   md.renderer.rules.kbd = (tokens, i, _o, envAny) => {
@@ -139,7 +139,7 @@ function build(): MD {
       : `<kbd>${esc(tokens[i].content)}</kbd>`;
   };
 
-  // inline code takes a colour by what it is, the way agentty colours its own
+  // inline code takes a colour by what it is, the way xibe colours its own
   // output: a path or file (cyan), a command you'd type (green), an
   // environment variable or setting (yellow). Anything else stays ink.
   md.renderer.rules.code_inline = (tokens, i) => {

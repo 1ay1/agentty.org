@@ -1,8 +1,8 @@
-# agentty.org
+# xibe.ai
 
-The homepage and documentation site for [**agentty**](https://github.com/1ay1/agentty) — blazing-fast Claude in your terminal.
+The homepage and documentation site for [**xibe**](https://github.com/1ay1/agentty) — blazing-fast Claude in your terminal.
 
-Built with **Next.js 15** (App Router) as a fully static export, deployed behind nginx with a Let's Encrypt SSL cert. Live at **[agentty.org](https://agentty.org)**.
+Built with **Next.js 15** (App Router) as a fully static export, deployed behind nginx with a Let's Encrypt SSL cert. Live at **[xibe.ai](https://xibe.ai)**.
 
 ## Develop
 
@@ -19,16 +19,16 @@ npm run build      # static export → out/
 
 ## Deploy
 
-The static export in `out/` is rsynced to the nginx webroot at `/var/www/agentty.org`:
+The static export in `out/` is rsynced to the nginx webroot at `/var/www/xibe.ai`:
 
 ```bash
 npm run build
-sudo rsync -a --delete out/ /var/www/agentty.org/
+sudo rsync -a --delete out/ /var/www/xibe.ai/
 ```
 
 nginx serves it over HTTPS (TLS 1.2/1.3, HSTS, gzip, immutable cache on
 `/_next/static/`); the cert is issued and renewed via certbot + Let's Encrypt.
-The vhost lives at `/etc/nginx/sites-available/agentty.org`.
+The vhost lives at `/etc/nginx/sites-available/xibe.ai`.
 
 ## Structure
 

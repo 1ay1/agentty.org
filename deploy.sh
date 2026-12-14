@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Deploy the agentty.org site. Safe to re-run. Run from anywhere.
+# Deploy the xibe.ai site. Safe to re-run. Run from anywhere.
 # The analytics dashboard (GoAccess) lives in /var/lib/goaccess/html and the
 # Umami stack runs in Docker, so neither is touched by this deploy.
 set -euo pipefail
 
 PROJECT="/home/ayush/projects/agentpp-site"
-WEBROOT="/var/www/agentty.org"
-DOMAIN="agentty.org"
+WEBROOT="/var/www/xibe.ai"
+DOMAIN="xibe.ai"
 
 echo "==> Building static site"
 cd "$PROJECT"
@@ -19,34 +19,34 @@ cd "$PROJECT"
 # site live. Cheap: a cold Next build here is ~40s regardless.
 rm -rf "$PROJECT/.next" "$PROJECT/out" "$PROJECT/node_modules/.cache" 2>/dev/null || true
 
-echo "==> Syncing docs from the agentty repo (docs/website/*.md)"
+echo "==> Syncing docs from the xibe repo (docs/website/*.md)"
 # Pulls the docs source of truth out of 1ay1/agentty into content/docs/ and
 # regenerates the frontmatter-derived sidebar (lib/docs-nav.generated.ts).
 # Prefers a sibling ../agentty checkout, else fetches from GitHub. Never fails
 # the deploy — falls back to the committed content/docs on any error.
 node scripts/sync-docs.mjs || echo "   (docs sync skipped; using committed content/docs)"
 
-echo "==> Syncing site content from the agentty repo (blog + SEO pages)"
+echo "==> Syncing site content from the xibe repo (blog + SEO pages)"
 # Pulls blog posts + compare/guides/alternatives landing pages out of
 # 1ay1/agentty (docs/website/content/) into content/. Same source resolution +
-# never-fails contract as sync-docs. Makes the agentty repo the single source of
+# never-fails contract as sync-docs. Makes the xibe repo the single source of
 # truth for ALL site content — the site is a pure rendering runtime.
 node scripts/sync-content.mjs || echo "   (content sync skipped; using committed content)"
 
-echo "==> Syncing CHANGELOG.md from the agentty repo"
+echo "==> Syncing CHANGELOG.md from the xibe repo"
 # Pulls CHANGELOG.md → content/changelog.md for the /changelog page. Same
 # never-fails contract as the other syncs.
 node scripts/sync-changelog.mjs || echo "   (changelog sync skipped; using committed content/changelog.md)"
 
-echo "==> Syncing static pages from the agentty repo (agentty.org/paste)"
-# Pulls docs/website/static/* (pages agentty itself generates, like the
+echo "==> Syncing static pages from the xibe repo (xibe.ai/paste)"
+# Pulls docs/website/static/* (pages xibe itself generates, like the
 # images-as-text page) into public/. Same never-fails contract.
 node scripts/sync-static.mjs || echo "   (static sync skipped; using committed public/)"
 
-echo "==> Syncing agentty's colour schemes (the site's theme picker)"
+echo "==> Syncing xibe's colour schemes (the site's theme picker)"
 node scripts/gen-themes.mjs || echo "   (themes sync skipped; using committed public/themes.json)"
 
-echo "==> Measuring the real agentty binary (size + cold-start)"
+echo "==> Measuring the real xibe binary (size + cold-start)"
 # Regenerates lib/stats.generated.ts so the site's numbers always match the
 # binary that's actually installed. Never fails the deploy if the binary is
 # absent — it just keeps the last committed measurement.
@@ -93,8 +93,8 @@ sudo rsync -a --delete "$PROJECT/out/" "$WEBROOT/"
 sudo chown -R http:http "$WEBROOT" 2>/dev/null || sudo chown -R nginx:nginx "$WEBROOT" 2>/dev/null || true
 
 echo "==> Deploying the live terminal to dev.${DOMAIN}"
-# dev.agentty.org serves the SAME static export; its nginx root location
-# rewrites / to the /dev/ page (the interactive agentty terminal).
+# dev.xibe.ai serves the SAME static export; its nginx root location
+# rewrites / to the /dev/ page (the interactive xibe terminal).
 DEV_WEBROOT="/var/www/dev.${DOMAIN}"
 sudo mkdir -p "$DEV_WEBROOT"
 sudo rsync -a --delete "$PROJECT/out/" "$DEV_WEBROOT/"
@@ -105,6 +105,11 @@ sudo cp "$PROJECT/${DOMAIN}.nginx" "/etc/nginx/sites-available/${DOMAIN}"
 sudo ln -sf "/etc/nginx/sites-available/${DOMAIN}" "/etc/nginx/sites-enabled/${DOMAIN}"
 sudo cp "$PROJECT/deploy/dev.${DOMAIN}.nginx" "/etc/nginx/sites-available/dev.${DOMAIN}"
 sudo ln -sf "/etc/nginx/sites-available/dev.${DOMAIN}" "/etc/nginx/sites-enabled/dev.${DOMAIN}"
+# agentty.org (the name before the rename) redirects everything to xibe.ai;
+# its file replaces the old site vhost and covers dev.agentty.org too.
+sudo cp "$PROJECT/deploy/agentty.org.nginx" /etc/nginx/sites-available/agentty.org
+sudo ln -sf /etc/nginx/sites-available/agentty.org /etc/nginx/sites-enabled/agentty.org
+sudo rm -f /etc/nginx/sites-enabled/dev.agentty.org
 sudo nginx -t
 sudo systemctl reload nginx
 
@@ -115,16 +120,21 @@ echo "==> Notifying IndexNow (Bing/DuckDuckGo/Yandex) of the current sitemap"
 # Search Console verification (already in app/layout.tsx). Never fails deploy.
 node scripts/submit-indexnow.mjs || echo "   (IndexNow submission skipped)"
 
-echo "==> Syncing the live agentty backend service"
+echo "==> Syncing the live xibe backend service"
 # node deps for the live PTY/mock-model server (node-pty is native; only
 # rebuilds when missing).
 if [ ! -f "$PROJECT/deploy/live/node_modules/node-pty/build/Release/pty.node" ]; then
   ( cd "$PROJECT/deploy/live" && npm install --no-audit --no-fund && npm rebuild node-pty )
 fi
-sudo cp "$PROJECT/deploy/agentty-live.service" /etc/systemd/system/agentty-live.service
+# The unit was agentty-live.service before the rename; it holds the same port.
+if systemctl list-unit-files agentty-live.service >/dev/null 2>&1; then
+  sudo systemctl disable --now agentty-live.service >/dev/null 2>&1 || true
+  sudo rm -f /etc/systemd/system/agentty-live.service
+fi
+sudo cp "$PROJECT/deploy/xibe-live.service" /etc/systemd/system/xibe-live.service
 sudo systemctl daemon-reload
-sudo systemctl enable agentty-live.service >/dev/null 2>&1 || true
-sudo systemctl restart agentty-live.service
+sudo systemctl enable xibe-live.service >/dev/null 2>&1 || true
+sudo systemctl restart xibe-live.service
 
 echo "==> Done. https://${DOMAIN} is live."
 echo "    Live terminal:      https://dev.${DOMAIN}"

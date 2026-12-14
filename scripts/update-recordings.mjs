@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Keep every recording on agentty.org in step with agentty itself: the home
+// Keep every recording on xibe.ai in step with xibe itself: the home
 // page session and the docs clips. Run it any time; it only records when the
-// latest agentty release is newer than what the recordings show.
+// latest xibe release is newer than what the recordings show.
 //
 //   node scripts/update-recordings.mjs           record what's out of date
 //   node scripts/update-recordings.mjs --force   re-record everything
@@ -18,7 +18,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { agenttyBin, versionOf } from "./agentty-bin.mjs";
+import { xibeBin, versionOf } from "./xibe-bin.mjs";
 import { checkScreen } from "./check-demo.mjs";
 import { sameLook } from "./recording-look.mjs";
 
@@ -28,16 +28,16 @@ const push = process.argv.includes("--push");
 const rel = (p) => path.join(ROOT, p);
 const readJson = (p, d) => { try { return JSON.parse(fs.readFileSync(rel(p), "utf8")); } catch { return d; } };
 
-const BIN = await agenttyBin();
+const BIN = await xibeBin();
 const VERSION = versionOf(BIN);
 const home = readJson("demo/recordings.json", {});
 const clips = readJson("public/clips/manifest.json", { clips: {} });
-const env = { ...process.env, AGENTTY_BIN: BIN };
+const env = { ...process.env, XIBE_BIN: BIN };
 const report = [];
 
 // ── the home page session ───────────────────────────────────────────────────
-if (force || home.agentty !== VERSION) {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "agentty-home-"));
+if (force || home.xibe !== VERSION) {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "xibe-home-"));
   const out = [];
   let ok = true;
   for (const [theme, sfx] of [["Flexoki Dark", ""], ["Flexoki Light", "-light"]]) {
@@ -55,11 +55,11 @@ if (force || home.agentty !== VERSION) {
   if (ok) {
     const unchanged = out.every(([from, to]) => sameLook(from, rel(to)));
     if (!unchanged) for (const [from, to] of out) fs.copyFileSync(from, rel(to));
-    fs.writeFileSync(rel("demo/recordings.json"), JSON.stringify({ agentty: VERSION, recorded: new Date().toISOString().slice(0, 10) }, null, 2) + "\n");
-    console.log(`home session: recorded with agentty ${VERSION}`);
-  } else console.log(`home session: kept the ${home.agentty ?? "previous"} recording`);
+    fs.writeFileSync(rel("demo/recordings.json"), JSON.stringify({ xibe: VERSION, recorded: new Date().toISOString().slice(0, 10) }, null, 2) + "\n");
+    console.log(`home session: recorded with xibe ${VERSION}`);
+  } else console.log(`home session: kept the ${home.xibe ?? "previous"} recording`);
   fs.rmSync(tmp, { recursive: true, force: true });
-} else console.log(`home session: already agentty ${VERSION}`);
+} else console.log(`home session: already xibe ${VERSION}`);
 
 // ── the docs clips ─────────────────────────────────────────────────────────
 try {
@@ -76,8 +76,8 @@ if (!changed) { console.log("\nnothing changed"); process.exit(report.length ? 2
 if (push) {
   git("add", "--", "demo/recordings.json", "lib/demo-screen.json", "lib/demo-screen-light.json", "public/clips");
   const n = Object.values(readJson("public/clips/manifest.json", { clips: {} }).clips).filter((c) => c.version === VERSION).length;
-  git("commit", "-q", "-m", `recordings: agentty ${VERSION} (home session${report.length ? ", partial" : ""}, ${n} clips)`);
+  git("commit", "-q", "-m", `recordings: xibe ${VERSION} (home session${report.length ? ", partial" : ""}, ${n} clips)`);
   git("push", "-q", "origin", "HEAD:master");
-  console.log(`\npushed: recordings for agentty ${VERSION}`);
+  console.log(`\npushed: recordings for xibe ${VERSION}`);
 } else console.log(`\nrecordings updated (not committed; --push to publish)`);
 process.exitCode = report.length ? 2 : 0;

@@ -1,4 +1,4 @@
-// Stable accessor for the agentty GitHub repo's social stats. Pages import
+// Stable accessor for the xibe GitHub repo's social stats. Pages import
 // from HERE, never from the generated file directly — so a fresh checkout
 // (or a rate-limited deploy) still has sane fallbacks and one import surface.
 //

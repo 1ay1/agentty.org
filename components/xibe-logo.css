@@ -1,4 +1,4 @@
-/* agentty pixel-art wordmark — half-block cells, monospace grid.
+/* xibe pixel-art wordmark — half-block cells, monospace grid.
    Faithful port of maya/widget/welcome_screen.hpp's three-layer animation,
    just SLOWED for the web (≈1.8× the TUI timings so it reads as calm):
      • Phase 1 — cascade drop: each glyph starts off-screen above the canvas
@@ -11,8 +11,8 @@
        cascade settles.
    The TUI paints a flat sigil_color (no gradient); we match that. All motion
    is CSS-driven (composited transform + color) so the main thread stays idle. */
-.agentty-logo {
-  --logo-mag: var(--accent);    /* agentty's brand magenta, per theme */
+.xibe-logo {
+  --logo-mag: var(--accent);    /* xibe's brand magenta, per theme */
   /* Phase-1 end mirrors the TUI: (N-1)*stagger + drop = 7*180 + 900 = 2160 ms.
      Used to delay the heartbeat so the cascade entry isn't strobed. */
   font-family: var(--font-mono), "JetBrains Mono", ui-monospace, monospace;
@@ -28,11 +28,11 @@
      Done as a FILTER (desaturate + overexpose = white), which the GPU
      animates on its own layer: animating `color` restyled all 288 cells on
      every frame for a flash that is visible 2.6% of the time. */
-  /* the heartbeat is AgenttyLogo's ticker toggling .flash: two restyles per
+  /* the heartbeat is XibeLogo's ticker toggling .flash: two restyles per
      5.76 s instead of an animation ticking every frame */
 }
-.agentty-logo.flash { color: #fff; }
-.agentty-logo.paused .logo-letter { animation-play-state: paused; }
+.xibe-logo.flash { color: #fff; }
+.xibe-logo.paused .logo-letter { animation-play-state: paused; }
 
 /* one letter = a vertical stack of half-block rows, animated as a unit */
 .logo-letter {
@@ -41,12 +41,12 @@
   margin-right: 1ch;          /* SPACER between glyphs */
   will-change: transform;
   /* NB: no `color` here — letters inherit the heartbeat-animated color from
-     .agentty-logo so the whole wordmark flashes white as one unit. */
+     .xibe-logo so the whole wordmark flashes white as one unit. */
   /* drop-in cascade, ONCE, staggered by --delay (180 ms/letter) */
   /* drop-in once, then the bob: a transform animation, run by the GPU at the
      display's rate (sub-pixel smooth; a 12 fps JS step moved a 10px logo in
      0.2px jumps that snapped to the pixel grid and looked like a crawl).
-     AgenttyLogo pauses it whenever the wordmark is off screen. */
+     XibeLogo pauses it whenever the wordmark is off screen. */
   animation:
     logo-drop 0.9s cubic-bezier(0.215, 0.61, 0.355, 1) both var(--delay),
     logo-bob 4s ease-in-out infinite var(--bob-delay);
@@ -58,20 +58,20 @@
   white-space: pre;
   height: 1em;
 }
-.agentty-logo .px {
+.xibe-logo .px {
   display: inline-block;
   width: 1ch;
   text-align: center;
   font-size: inherit;
   color: inherit;             /* inherit the (heartbeat-animated) sigil color */
 }
-.agentty-logo .px.off { visibility: hidden; }
-.agentty-logo .px.on { color: inherit; }
+.xibe-logo .px.off { visibility: hidden; }
+.xibe-logo .px.on { color: inherit; }
 
 /* size presets */
-.agentty-logo.lg { font-size: 22px; }
-.agentty-logo.md { font-size: 15px; }
-.agentty-logo.sm { font-size: 11px; }
+.xibe-logo.lg { font-size: 22px; }
+.xibe-logo.md { font-size: 15px; }
+.xibe-logo.sm { font-size: 11px; }
 
 @media (max-width: 720px) {
   /* The wordmark is a fixed-cell pixel font ~56ch wide (8 glyphs × 6 cells
@@ -81,11 +81,11 @@
      viewport minus the .wrap padding (2×18px), with an extra safety
      margin. 2.2vw clears a 390px phone with room to spare and still tops
      out at the 22px desktop size on the way up. */
-  .agentty-logo.lg { font-size: clamp(8px, 2.2vw, 22px); }
+  .xibe-logo.lg { font-size: clamp(8px, 2.2vw, 22px); }
 }
 
 @media (max-width: 380px) {
-  .agentty-logo.lg { font-size: 8px; }
+  .xibe-logo.lg { font-size: 8px; }
 }
 
 /* ±1.5 px bob on the TUI's ~9px canvas ≈ ±0.16em; the per-letter --bob-delay
@@ -108,7 +108,7 @@
 
 
 @media (prefers-reduced-motion: reduce) {
-  .agentty-logo,
+  .xibe-logo,
   .logo-letter {
     animation: none;
   }

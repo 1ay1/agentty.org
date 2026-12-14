@@ -6,7 +6,7 @@ import { seoDescription, seoTitle } from "@/lib/seo";
 import { DocBody } from "@/components/DocBody";
 
 // Thin renderer for a repo-sourced content page. Every static page (security,
-// contributing, …) is just this + a slug; the prose lives in the agentty repo
+// contributing, …) is just this + a slug; the prose lives in the xibe repo
 // at docs/website/content/pages/<slug>.md and is synced on deploy. No content
 // is authored here — this file never needs to change.
 

@@ -1,5 +1,5 @@
 [Unit]
-Description=agentty live demo — spawns the real agentty binary in a PTY against a mock model and streams it over WebSocket
+Description=xibe live demo — spawns the real xibe binary in a PTY against a mock model and streams it over WebSocket
 After=network.target
 
 [Service]
@@ -7,7 +7,7 @@ Type=simple
 User=ayush
 WorkingDirectory=/home/ayush/projects/agentpp-site/deploy/live
 Environment=LIVE_PORT=8790
-Environment=AGENTTY_BIN=/home/ayush/.local/bin/agentty
+Environment=XIBE_BIN=/home/ayush/.local/bin/xibe
 Environment=LIVE_MAX_SESSIONS=12
 Environment=LIVE_SESSION_MS=600000
 Environment=LIVE_IDLE_MS=180000

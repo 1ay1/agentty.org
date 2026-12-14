@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 /**
- * dev.agentty.org owns the whole viewport — no site nav, no footer, no
+ * dev.xibe.ai owns the whole viewport — no site nav, no footer, no
  * page scroll. The DevTerminal is `position: fixed; inset: 0`, so we just
  * hide the shared chrome and lock the body while this route is mounted.
  */

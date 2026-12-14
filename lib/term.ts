@@ -1,4 +1,4 @@
-// agentty.org in a terminal: `curl agentty.org/<page>` gets the page rendered
+// xibe.ai in a terminal: `curl xibe.ai/<page>` gets the page rendered
 // as text for an 80-column terminal, with the site's own design rules —
 // one left edge at column 4, markers (`##`, `-`, `$`) hung into the margin,
 // one accent (magenta) spent rarely, faint for the quiet parts.
@@ -159,10 +159,10 @@ export function absUrl(href: string): string {
   if (href.startsWith("/")) return ORIGIN + href;
   return href;
 }
-/** "agentty.org/docs/sandboxing" — what you'd type after `curl`. */
+/** "xibe.ai/docs/sandboxing" — what you'd type after `curl`. */
 export function curlPath(href: string): string {
   const p = href.replace(/^https?:\/\/[^/]+/, "").replace(/[#?].*$/, "").replace(/\/+$/, "");
-  return "agentty.org" + p;
+  return "xibe.ai" + p;
 }
 
 // ── markdown → lines ────────────────────────────────────────────────────

@@ -1,9 +1,9 @@
 {
-  "name": "agentty-live",
+  "name": "xibe-live",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Live agentty backend: spawns the real agentty binary in a PTY, pointed at a built-in mock Ollama server, and streams it to the browser over WebSocket.",
+  "description": "Live xibe backend: spawns the real xibe binary in a PTY, pointed at a built-in mock Ollama server, and streams it to the browser over WebSocket.",
   "main": "server.mjs",
   "scripts": {
     "start": "node server.mjs"

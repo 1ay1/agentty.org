@@ -1,9 +1,9 @@
-/* dev.agentty.org — a fullscreen, INTERACTIVE agentty terminal.
+/* dev.xibe.ai — a fullscreen, INTERACTIVE xibe terminal.
    Every glyph / color / layout is lifted from the real source:
-     palette   → include/agentty/runtime/view/palette.hpp
-     commands  → include/agentty/runtime/command_palette.hpp
+     palette   → include/xibe/runtime/view/palette.hpp
+     commands  → include/xibe/runtime/command_palette.hpp
      spinner   → maya's braille frame set
-   Shares the ANSI palette naming with agentty-tui.css. */
+   Shares the ANSI palette naming with xibe-tui.css. */
 
 .devt-root {
   position: fixed;
@@ -194,7 +194,7 @@
   padding: 0 5px;
 }
 
-/* ── ANSI palette (matches agentty-tui.css) ── */
+/* ── ANSI palette (matches xibe-tui.css) ── */
 .devt-root .mag     { color: #c586c0; }
 .devt-root .bmag    { color: #e29be0; }
 .devt-root .cyan    { color: #4ec9d8; }

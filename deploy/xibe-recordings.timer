@@ -1,8 +1,8 @@
 [Unit]
-Description=agentty.org recordings: check for a new agentty release every 3 h
+Description=xibe.ai recordings: check for a new xibe release every 3 h
 
 [Timer]
-# Cheap when agentty hasn't changed (one HTTP request); re-records only when
+# Cheap when xibe hasn't changed (one HTTP request); re-records only when
 # the latest release is newer than what the recordings show.
 OnBootSec=15min
 OnUnitActiveSec=3h

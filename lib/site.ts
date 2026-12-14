@@ -1,11 +1,11 @@
 export const site = {
-  name: "agentty",
+  name: "xibe",
   tagline: "An agent harness for your terminal.",
   description:
     "A native C++26 agent harness for your terminal: the coding agent around any model. A single static binary with millisecond cold start, sandboxed by default, one-command SSH air-gap, and runs inside Zed over ACP. Sign in with a subscription you already have — Claude Pro/Max, ChatGPT, GitHub Copilot, or Kimi (no API key) — or point it at DeepSeek, Google Gemini, xAI Grok, Mistral, OpenAI, Groq, OpenRouter, Together, Cerebras, Fireworks, or a local Ollama model. A drop-in alternative to claude-code with no Node, Python, or Electron.",
-  url: "https://agentty.org",
+  url: "https://xibe.ai",
   github: "https://github.com/agentty-org/agentty",
-  siteRepo: "https://github.com/1ay1/agentty.org",
+  siteRepo: "https://github.com/1ay1/xibe.ai",
   releases: "https://github.com/agentty-org/agentty/releases",
   releasesLatest: "https://github.com/agentty-org/agentty/releases/latest",
   issues: "https://github.com/agentty-org/agentty/issues",
@@ -13,9 +13,9 @@ export const site = {
   license: "MIT",
   maya: "https://github.com/1ay1/maya",
   installOneLiner:
-    "curl -fsSL https://agentty.org/install.sh | sh",
+    "curl -fsSL https://xibe.ai/install.sh | sh",
   installOneLinerWindows:
-    "irm https://agentty.org/install.ps1 | iex",
+    "irm https://xibe.ai/install.ps1 | iex",
 } as const;
 
 export type NavItem = { title: string; href: string };

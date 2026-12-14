@@ -1,6 +1,6 @@
-// agentty's colour schemes on the site. public/themes.json (scripts/gen-themes.mjs)
-// carries each scheme's semantic slots exactly as agentty resolves them; this
-// maps those slots onto the site's tokens the same way agentty's views use
+// xibe's colour schemes on the site. public/themes.json (scripts/gen-themes.mjs)
+// carries each scheme's semantic slots exactly as xibe resolves them; this
+// maps those slots onto the site's tokens the same way xibe's views use
 // them: accent is the brand, info is structure (headings, paths), primary is
 // names, secondary is commands, warning is settings, error is values.
 
@@ -58,29 +58,29 @@ export function applyScheme(s: Scheme | null, base?: "dark" | "light", persist =
   d.setAttribute("data-theme", theme);
   // the recorded demos repaint in it too (preview included): ReplayTerminal
   // listens for this and recolours its recording (lib/recolor.ts)
-  window.__agenttyScheme = s;
-  window.dispatchEvent(new CustomEvent("agentty:scheme-change", { detail: s }));
+  window.__xibeScheme = s;
+  window.dispatchEvent(new CustomEvent("xibe:scheme-change", { detail: s }));
   if (!persist) return;
   try {
     localStorage.setItem("theme", theme);
     if (s) { localStorage.setItem("scheme", s.name); localStorage.setItem("scheme-css", css); localStorage.setItem("scheme-slots", JSON.stringify(s)); }
     else { localStorage.removeItem("scheme"); localStorage.removeItem("scheme-css"); localStorage.removeItem("scheme-slots"); }
   } catch {}
-  window.dispatchEvent(new CustomEvent("agentty:scheme", { detail: s?.name ?? null }));
+  window.dispatchEvent(new CustomEvent("xibe:scheme", { detail: s?.name ?? null }));
 }
 
-declare global { interface Window { __agenttyScheme?: Scheme | null } }
+declare global { interface Window { __xibeScheme?: Scheme | null } }
 
 /** The scheme in force: the one being previewed, else the one kept. */
 export function activeScheme(): Scheme | null {
-  if (window.__agenttyScheme !== undefined) return window.__agenttyScheme;
+  if (window.__xibeScheme !== undefined) return window.__xibeScheme;
   try {
     const j = localStorage.getItem("scheme-slots");
     const s = j ? (JSON.parse(j) as Scheme) : null;
     // a scheme kept before the full slot set existed: fall back to the site's palette for the demo
-    window.__agenttyScheme = s && s.success ? s : null;
-  } catch { window.__agenttyScheme = null; }
-  return window.__agenttyScheme;
+    window.__xibeScheme = s && s.success ? s : null;
+  } catch { window.__xibeScheme = null; }
+  return window.__xibeScheme;
 }
 
 export const currentScheme = () => {

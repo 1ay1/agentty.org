@@ -31,7 +31,7 @@ export function GET() {
       <guid isPermaLink="true">${url}</guid>
       <pubDate>${pub}</pubDate>
       <description>${esc(p.excerpt)}</description>
-      <author>noreply@agentty.org (${esc(p.author)})</author>
+      <author>noreply@xibe.ai (${esc(p.author)})</author>
       ${cats}
     </item>`;
     })
@@ -40,13 +40,13 @@ export function GET() {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>agentty blog</title>
+    <title>xibe blog</title>
     <link>${site.url}/blog/</link>
     <atom:link href="${site.url}/blog/feed.xml" rel="self" type="application/rss+xml" />
-    <description>Release notes, performance deep dives, and design notes from the agentty project — the native C++26 agent harness for your terminal.</description>
+    <description>Release notes, performance deep dives, and design notes from the xibe project — the native C++26 agent harness for your terminal.</description>
     <language>en-us</language>
     <lastBuildDate>${updated}</lastBuildDate>
-    <generator>agentty.org</generator>
+    <generator>xibe.ai</generator>
 ${items}
   </channel>
 </rss>

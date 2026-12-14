@@ -4,7 +4,7 @@ import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "rea
 import { activeScheme, applyScheme, currentScheme, isLight, parseThemes, type Scheme } from "@/lib/scheme";
 import { track } from "@/lib/analytics";
 
-// agentty's theme browser, on the site: every scheme agentty ships, filtered
+// xibe's theme browser, on the site: every scheme xibe ships, filtered
 // as you type, previewed live as the arrow keys move the selection (the page
 // behind is the preview; hovering only highlights), Enter or a click keeps it,
 // Esc puts back what you had. Opened with `t`, from the palette, or the nav's
@@ -34,8 +34,8 @@ export const loadThemes = () =>
     .catch(() => { cache = null; return []; }));
 
 const BASE: Row[] = [
-  { name: "agentty dark", lower: "agentty dark", light: false, label: "the site's own (Flexoki)", scheme: null, base: "dark" },
-  { name: "agentty light", lower: "agentty light", light: true, label: "the site's own (Flexoki)", scheme: null, base: "light" },
+  { name: "xibe dark", lower: "xibe dark", light: false, label: "the site's own (Flexoki)", scheme: null, base: "dark" },
+  { name: "xibe light", lower: "xibe light", light: true, label: "the site's own (Flexoki)", scheme: null, base: "light" },
 ];
 
 const Item = memo(function Item({ r, i, sel, current, onPick }: { r: Row; i: number; sel: boolean; current: boolean; onPick: (i: number, touch: boolean) => void }) {
@@ -101,13 +101,13 @@ export function ThemePicker({ onClose }: { onClose: () => void }) {
       d.style.cssText = before.current.css;              // Esc / click away: undo the preview
       d.classList.toggle("has-scheme", !!before.current.css);
       d.setAttribute("data-theme", before.current.theme);
-      window.__agenttyScheme = undefined;                // back to what's stored
-      window.dispatchEvent(new CustomEvent("agentty:scheme-change", { detail: activeScheme() }));
+      window.__xibeScheme = undefined;                // back to what's stored
+      window.dispatchEvent(new CustomEvent("xibe:scheme-change", { detail: activeScheme() }));
     };
   }, []);
 
   // the scheme in force when the picker opened (✓ in the list)
-  const current = before.current?.scheme ?? (before.current?.theme === "light" ? "agentty light" : "agentty dark");
+  const current = before.current?.scheme ?? (before.current?.theme === "light" ? "xibe light" : "xibe dark");
 
   const rows = useMemo<Row[]>(() => {
     // words match the name; "dark" and "light" also match how bright a scheme

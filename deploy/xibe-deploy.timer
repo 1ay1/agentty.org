@@ -1,5 +1,5 @@
 [Unit]
-Description=agentty.org autodeploy backstop timer (reconcile every 30 min)
+Description=xibe.ai autodeploy backstop timer (reconcile every 30 min)
 
 [Timer]
 # Runs 5 min after boot, then every 30 min. This is the self-healing net: even

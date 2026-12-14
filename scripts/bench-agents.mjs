@@ -30,7 +30,7 @@ const NODE = execFileSync("which", ["node"], { encoding: "utf8" }).trim();
 // "ready" = the moment the tool's first interactive prompt is fully on screen
 // (the last line of it, read from the rendered terminal, not raw bytes)
 const READY = {
-  agentty: /1–6 choose/, claude: /Choose the text style/, codex: /Press enter to continue/,
+  xibe: /1–6 choose/, claude: /Choose the text style/, codex: /Press enter to continue/,
   gemini: /3\. Don't trust/, opencode: /ctrl\+p commands/, aider: /\(Y\)es\/\(N\)o/,
   jcode: /Esc to skip onboarding|Log in to get started/,
   pi: /\d+\.\d%\/\d+ \(auto\)/,
@@ -38,7 +38,7 @@ const READY = {
 };
 
 const TOOLS = [
-  { id: "agentty", name: "agentty", bin: `${B}/agentty/agentty`, dir: `${B}/agentty`, runtime: null },
+  { id: "xibe", name: "xibe", bin: `${B}/xibe/xibe`, dir: `${B}/xibe`, runtime: null },
   { id: "claude", name: "Claude Code", bin: `${B}/claude/node_modules/.bin/claude`, dir: `${B}/claude/node_modules`, runtime: null },
   // codex 0.169+ starts an app-server daemon in ~/.codex and leaves it running: counted, like jcode's
   { id: "codex", name: "Codex CLI", bin: `${B}/codex/node_modules/.bin/codex`, dir: `${B}/codex/node_modules`, runtime: "node", daemon: /\.codex\/packages\/app-server-daemon\//, homeDisk: ".codex/packages" },
@@ -54,7 +54,7 @@ const TOOLS = [
   // …and its standalone binary (GitHub releases), which bundles its runtime
   { id: "pi-bin", name: "Pi (binary)", bin: `${B}/pi-bin/pi/pi`, dir: `${B}/pi-bin`, runtime: null, homeDisk: ".pi/agent/bin", extra: true },
 ];
-// BENCH_ONLY=agentty,pi measures just those (written to stdout, not the file)
+// BENCH_ONLY=xibe,pi measures just those (written to stdout, not the file)
 const ONLY = process.env.BENCH_ONLY?.split(",");
 if (ONLY) TOOLS.splice(0, TOOLS.length, ...TOOLS.filter((t) => ONLY.includes(t.id)));
 else TOOLS.splice(0, TOOLS.length, ...TOOLS.filter((t) => !t.extra));   // extras (Pi's binary) only on request

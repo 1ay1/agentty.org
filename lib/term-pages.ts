@@ -1,4 +1,4 @@
-// The terminal edition of agentty.org: every page as an 80-column ANSI text
+// The terminal edition of xibe.ai: every page as an 80-column ANSI text
 // document, built at build time (app/t/[...path]/route.ts) and served to
 // curl / wget by nginx. Layout rules mirror the site (DESIGN.md).
 
@@ -21,10 +21,10 @@ import {
 
 // ── shared pieces ───────────────────────────────────────────────────────
 const fmtMs = (v: number) => (v >= 1000 ? `${(v / 1000).toFixed(1)} s` : `${v < 10 ? v.toFixed(1) : Math.round(v)} ms`);
-const us = bench.tools.find((t) => t.id === "agentty")!;
+const us = bench.tools.find((t) => t.id === "xibe")!;
 
 function header(path: string): Line[] {
-  const left = accent("▌") + " " + bold("agentty") + "  " + dim(versionLabel);
+  const left = accent("▌") + " " + bold("xibe") + "  " + dim(versionLabel);
   let where = curlPath(path);
   const room = W - vw(left) - 2;
   if (vw(where) > room) where = "…" + where.slice(where.length - room + 1);
@@ -90,7 +90,7 @@ const METRICS: { key: string; label: string; v: (t: Tool) => number; fmt: (v: nu
 ];
 
 export function benchLines(metrics: string[], only?: string[], width = W): Line[] {
-  const tools = only ? bench.tools.filter((t) => t.id === "agentty" || only.includes(t.id)) : bench.tools;
+  const tools = only ? bench.tools.filter((t) => t.id === "xibe" || only.includes(t.id)) : bench.tools;
   const nameW = Math.max(...tools.map((t) => vw(t.name))) + 3;
   const out: Line[] = [];
   for (const m of METRICS.filter((x) => metrics.includes(x.key))) {
@@ -103,7 +103,7 @@ export function benchLines(metrics: string[], only?: string[], width = W): Line[
     out.push(L(m.label + dim(" · lower is better")));
     for (const t of rows) {
       const v = m.v(t);
-      const isUs = t.id === "agentty";
+      const isUs = t.id === "xibe";
       const bar = barText(v / max, cells);
       const r = v / base;
       const x = !isUs && r >= 1.15 ? dim(` ${r >= 10 ? Math.round(r) : r.toFixed(1)}×`) : "";
@@ -170,7 +170,7 @@ function home(): string {
     ["sandbox", "kernel-enforced by claybin; " + "`~/.ssh`, `~/.aws`, `.env` masked"],
     ["models", "switch live: ^P provider, ^/ model"],
     ["editors", "Zed and JetBrains over ACP; MCP both ways"],
-    ["air-gap", "`agentty airgap user@host` over SSH"],
+    ["air-gap", "`xibe airgap user@host` over SSH"],
     ["memory", "threads, checkpoints, subagents, local retrieval"],
   ];
   const factLines = (k: string, v: string) => {
@@ -197,7 +197,7 @@ function home(): string {
       { href: "/docs/quick-start", title: "quick start" },
       { href: "/docs", title: "the manual, every page" },
       { href: "/benchmarks", title: "all the numbers" },
-      { href: "/compare", title: "agentty vs the others" },
+      { href: "/compare", title: "xibe vs the others" },
       { href: "/changelog", title: "what changed, release by release" },
       { href: "/blog", title: "notes from building it" },
     ]),
@@ -244,7 +244,7 @@ function postPage(slug: string): string | null {
 
 function blogIndex(): string {
   const posts = getAllPosts();
-  const out: Line[] = [...title("Notes from building agentty.", "Release notes, performance deep dives, and design notes.", "blog")];
+  const out: Line[] = [...title("Notes from building xibe.", "Release notes, performance deep dives, and design notes.", "blog")];
   for (const p of posts) {
     wrapText(p.title, W - 12, { b: true }).forEach((x, k) =>
       out.push(L((k ? " ".repeat(12) : dim(p.date + "  ")) + link(x, absUrl(`/blog/${p.slug}/`)))));
@@ -301,12 +301,12 @@ function benchmarksPage(): string {
   for (const t of bench.tools) {
     const cells = [t.name, fmtMs(t.readyMs.median), `${Math.round(t.idleRssMB)} MB`, `${Math.round(t.diskMB)} MB`, fmtMs(t.startupMs.median)];
     const row = cells.map((c, i) => (i ? padStart(c, w[i]) : pad(c, w[i]))).join("   ");
-    out.push(L(t.id === "agentty" ? bold(row) : row));
+    out.push(L(t.id === "xibe" ? bold(row) : row));
   }
   out.push(rule, L());
   const hangWrap = (label: string, text: string) =>
     wrapText(text, W - 10).forEach((x, k) => out.push(L((k ? " ".repeat(10) : dim(pad(label, 10))) + x)));
-  hangWrap("versions", bench.tools.map((t) => `${t.name} ${t.version.replace(/^(agentty|aider|codex-cli|jcode)\s+/, "").replace(/\s*\(.*\)$/, "")}`).join(" · "));
+  hangWrap("versions", bench.tools.map((t) => `${t.name} ${t.version.replace(/^(xibe|aider|codex-cli|jcode)\s+/, "").replace(/\s*\(.*\)$/, "")}`).join(" · "));
   hangWrap("machine", `${bench.machine.cpu.replace(/\((R|TM)\)/g, "").replace(/ CPU/, "")} (${bench.machine.threads} threads), ${bench.machine.memGB} GB, ${bench.machine.os}`);
   out.push(L(), L(bold("Method"), dim("##")), L());
   out.push(...markdownLines([
@@ -314,10 +314,10 @@ function benchmarksPage(): string {
     "- **Idle memory:** resident memory of the whole process tree, 2 s after the prompt appears, background servers included.",
     "- **Disk:** everything the tool needs as installed by its official method, including the Node.js or Python runtime.",
     "- **Fairness:** a fresh, empty home per tool; no accounts or network; runs interleaved round-robin.",
-    "- **Close results:** agentty and jcode launch within the same range; treat that as a tie.",
+    "- **Close results:** xibe and jcode launch within the same range; treat that as a tie.",
   ].join("\n")));
   out.push(L(), L(bold("On your machine"), dim("##")), L());
-  out.push(L(accent("$") + " " + bold("curl -fsSL agentty.org/bench | sh")));
+  out.push(L(accent("$") + " " + bold("curl -fsSL xibe.ai/bench | sh")));
   out.push(L(dim("times --version and measures install size for every agent you have installed")));
   return page("/benchmarks", out);
 }
@@ -329,7 +329,7 @@ function changelogPage(): string {
     .replace(/^## \[Unreleased\]\s*\n(?=## )/m, "")
     .replace(/^## \[([^\]]+)\]\s*-\s*(\d{4}-\d\d-\d\d)\s*$/gm, "## v$1 · $2");
   const secs = md.split(/^(?=## v)/m).filter((s) => s.startsWith("## v"));
-  const out: Line[] = [...title("Changelog", "Every agentty release: added, changed, and fixed.", "git log --oneline")];
+  const out: Line[] = [...title("Changelog", "Every xibe release: added, changed, and fixed.", "git log --oneline")];
   for (const sec of secs) {
     const h = sec.match(/^## v(\S+) · (\d{4}-\d\d-\d\d)/)!;
     const bullet = sec.match(/^[-*] (.+)$/m)?.[1] ?? "";
@@ -345,12 +345,12 @@ function changelogPage(): string {
 
 function helpPage(): string {
   const out: Line[] = [
-    ...title("agentty.org in your terminal", "Every page of the site, rendered for an 80-column terminal. Pipe it to less -R to page through.", "help"),
+    ...title("xibe.ai in your terminal", "Every page of the site, rendered for an 80-column terminal. Pipe it to less -R to page through.", "help"),
     L(bold("Try"), dim("##")), L(),
-    L(accent("$") + " curl agentty.org"),
-    L(accent("$") + " curl agentty.org/docs/sandboxing"),
-    L(accent("$") + " curl -s agentty.org/docs/cli | less -R"),
-    L(accent("$") + " curl -fsSL agentty.org/bench | sh"),
+    L(accent("$") + " curl xibe.ai"),
+    L(accent("$") + " curl xibe.ai/docs/sandboxing"),
+    L(accent("$") + " curl -s xibe.ai/docs/cli | less -R"),
+    L(accent("$") + " curl -fsSL xibe.ai/bench | sh"),
     L(), L(bold("Sections"), dim("##")), L(),
     ...pageList([
       { href: "/docs", title: "the manual" },
@@ -365,7 +365,7 @@ function helpPage(): string {
     ...markdownLines([
       "- Colours are your terminal's own, so pages follow your theme, light or dark.",
       "- Links are clickable in terminals that support OSC 8 hyperlinks.",
-      "- Raw markdown of any docs page: `curl agentty.org/md/<page>.md`.",
+      "- Raw markdown of any docs page: `curl xibe.ai/md/<page>.md`.",
     ].join("\n")),
   ];
   return page("/help", out);
@@ -374,8 +374,8 @@ function helpPage(): string {
 export function notFoundPage(): string {
   return frame([
     ...header("/404"), L(),
-    L(accent("$") + " curl agentty.org/…"),
-    L("curl: agentty.org has no such page in the terminal edition"),
+    L(accent("$") + " curl xibe.ai/…"),
+    L("curl: xibe.ai has no such page in the terminal edition"),
     L(), L(dim("try")),
     ...pageList([
       { href: "", title: "home" },
@@ -411,10 +411,10 @@ export function renderTerm(path: string): string | null {
   if (path === "blog") return blogIndex();
   if (a === "docs" && b) return docPage(b);
   if (a === "blog" && b) return postPage(b);
-  if (path === "compare") return seoIndex("/compare", getComparePages(), "agentty vs other coding agents", "Honest, side-by-side comparisons, including when to choose the other tool.", "comparisons");
-  if (path === "alternatives") return seoIndex("/alternatives", getAlternativePages(), "Open-source coding agent alternatives", "How agentty compares as an alternative to the popular coding agents.", "alternatives");
-  if (path === "guides") return seoIndex("/guides", getGuidePages(), "agentty guides", "Practical, copy-pasteable walkthroughs.", "guides");
-  if (a === "compare" && b) return seoPage("compare", "/compare", getComparePages(), b, (p) => `agentty vs ${p.competitor}`, "Short answer");
+  if (path === "compare") return seoIndex("/compare", getComparePages(), "xibe vs other coding agents", "Honest, side-by-side comparisons, including when to choose the other tool.", "comparisons");
+  if (path === "alternatives") return seoIndex("/alternatives", getAlternativePages(), "Open-source coding agent alternatives", "How xibe compares as an alternative to the popular coding agents.", "alternatives");
+  if (path === "guides") return seoIndex("/guides", getGuidePages(), "xibe guides", "Practical, copy-pasteable walkthroughs.", "guides");
+  if (a === "compare" && b) return seoPage("compare", "/compare", getComparePages(), b, (p) => `xibe vs ${p.competitor}`, "Short answer");
   if (a === "alternatives" && b) return seoPage("alternatives", "/alternatives", getAlternativePages(), b, (p) => `${p.competitor} alternative`, "In short");
   if (a === "guides" && b) return seoPage("guides", "/guides", getGuidePages(), b, () => "guide", "In short");
   if (!b) return contentPage(a);

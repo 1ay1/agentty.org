@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Fetch the latest GitHub release for agentty and emit lib/release.generated.ts
+// Fetch the latest GitHub release for xibe and emit lib/release.generated.ts
 // so the site's "latest version / published artifact size / per-platform
 // downloads" stay in sync with what's actually published — no hand-editing.
 //
@@ -17,7 +17,7 @@ import { fileURLToPath } from "node:url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const OUT = join(__dirname, "..", "lib", "release.generated.ts");
-const REPO = process.env.AGENTTY_REPO || "agentty-org/agentty";
+const REPO = process.env.XIBE_REPO || "agentty-org/agentty";
 const API = `https://api.github.com/repos/${REPO}/releases/latest`;
 
 // The version, straight from git refs. No API, no token, no rate limit, ~0.5s.
@@ -77,7 +77,7 @@ function bail(msg) {
 }
 
 const headers = {
-  "User-Agent": "agentty-site-build",
+  "User-Agent": "xibe-site-build",
   Accept: "application/vnd.github+json",
 };
 if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
@@ -92,7 +92,7 @@ const PLATFORMS = [
 
 const mb = (bytes) => `${(bytes / 1048576).toFixed(1)} MB`;
 
-// True only for the raw standalone binaries (agentty-<os>-<arch>) that the
+// True only for the raw standalone binaries (xibe-<os>-<arch>) that the
 // curl|sh installer pulls — not the .deb/.rpm/.pkg/.tar.gz wrappers. A release
 // that has uploaded ONLY a source tarball (binary build jobs still running, or
 // failed) has none of these, and we must not let it blank the site.
@@ -141,7 +141,10 @@ const assets = Array.isArray(rel.assets) ? rel.assets : [];
 
 const platforms = [];
 for (const p of PLATFORMS) {
-  const a = assets.find((x) => p.re.test(x.name));
+  // v0.9.78+ publish each binary twice (xibe-* and the legacy agentty-*
+  // copy); show the xibe one, falling back to agentty-* for older releases.
+  const a = assets.find((x) => p.re.test(x.name) && /^xibe-/.test(x.name)) ||
+            assets.find((x) => p.re.test(x.name));
   if (a) {
     platforms.push({
       key: p.key,

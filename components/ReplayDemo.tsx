@@ -6,7 +6,7 @@ import { GLYPH_CSS, PREFIX, className, styleRule, type DemoTheme, type Screen } 
 /**
  * Server component (runs at build time): renders the recording's opening
  * screen as plain HTML, so the demo is fully painted before any JS loads —
- * no empty box, no layout shift. The session is recorded twice, in agentty's
+ * no empty box, no layout shift. The session is recorded twice, in xibe's
  * own Flexoki Dark and Flexoki Light themes; both opening screens are in the
  * HTML and CSS shows the one that matches the site's theme. ReplayTerminal
  * then adopts those nodes and plays the rest in place, switching recordings

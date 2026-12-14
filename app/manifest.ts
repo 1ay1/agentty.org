@@ -4,8 +4,8 @@ export const dynamic = "force-static";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "agentty — the agent harness for your terminal",
-    short_name: "agentty",
+    name: "xibe — the agent harness for your terminal",
+    short_name: "xibe",
     description:
       "A native C++26 agent harness for your terminal. One static binary, any model, sandboxed by default.",
     start_url: "/",

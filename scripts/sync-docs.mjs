@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// Sync the docs source of truth (agentty repo: docs/website/*.md) into this
+// Sync the docs source of truth (xibe repo: docs/website/*.md) into this
 // site's content/docs/, then regenerate lib/docs-nav.generated.ts (the sidebar
 // order derived from frontmatter). Run by deploy.sh before `next build`.
 //
 // Source resolution, in order:
-//   1. AGENTTY_DOCS_DIR env var (an absolute path to a docs/website dir)
+//   1. XIBE_DOCS_DIR env var (an absolute path to a docs/website dir)
 //   2. (no implicit local checkout: see the note in main())
-//   3. GitHub (raw.githubusercontent.com) at AGENTTY_DOCS_REF (default: master)
+//   3. GitHub (raw.githubusercontent.com) at XIBE_DOCS_REF (default: master)
 //
 // Never hard-fails the deploy: on any error it leaves the committed content/docs
 // and committed nav in place and exits 0 with a warning, so a network blip can't
@@ -31,7 +31,7 @@ const ROOT = join(__dirname, "..");
 const OUT_DIR = join(ROOT, "content", "docs");
 const NAV_OUT = join(ROOT, "lib", "docs-nav.generated.ts");
 
-const REF = process.env.AGENTTY_DOCS_REF || "master";
+const REF = process.env.XIBE_DOCS_REF || "master";
 const REPO = "agentty-org/agentty";
 const RAW = `https://raw.githubusercontent.com/${REPO}/${REF}/docs/website`;
 const API = `https://api.github.com/repos/${REPO}/contents/docs/website?ref=${REF}`;
@@ -56,7 +56,7 @@ async function fromLocal(dir) {
 
 async function fromGitHub() {
   const listRes = await fetch(API, {
-    headers: { "User-Agent": "agentty-site-sync", Accept: "application/vnd.github+json" },
+    headers: { "User-Agent": "xibe-site-sync", Accept: "application/vnd.github+json" },
   });
   if (!listRes.ok) throw new Error(`GitHub API ${listRes.status}`);
   const entries = await listRes.json();
@@ -65,7 +65,7 @@ async function fromGitHub() {
     .map((e) => e.name);
   const out = [];
   for (const name of mdNames) {
-    const r = await fetch(`${RAW}/${name}`, { headers: { "User-Agent": "agentty-site-sync" } });
+    const r = await fetch(`${RAW}/${name}`, { headers: { "User-Agent": "xibe-site-sync" } });
     if (!r.ok) throw new Error(`fetch ${name} → ${r.status}`);
     out.push({ name, content: await r.text() });
   }
@@ -84,7 +84,7 @@ async function fromGitHub() {
 // A sparse shallow clone is one request, no auth, no limit, and no partial
 // state: either we have every file or we throw.
 function fromClone() {
-  const dir = mkdtempSync(join(tmpdir(), "agentty-docs-"));
+  const dir = mkdtempSync(join(tmpdir(), "xibe-docs-"));
   // /tmp is RAM-backed here: never leave a clone behind (775 had piled up, 7.5 GB)
   process.on("exit", () => rmSync(dir, { recursive: true, force: true }));
   const run = (args, cwd) =>
@@ -140,15 +140,15 @@ function writeDocDates(dir, run) {
 }
 
 async function gather() {
-  if (process.env.AGENTTY_DOCS_DIR && existsSync(process.env.AGENTTY_DOCS_DIR)) {
-    log(`source: local dir ${process.env.AGENTTY_DOCS_DIR}`);
-    return fromLocal(process.env.AGENTTY_DOCS_DIR);
+  if (process.env.XIBE_DOCS_DIR && existsSync(process.env.XIBE_DOCS_DIR)) {
+    log(`source: local dir ${process.env.XIBE_DOCS_DIR}`);
+    return fromLocal(process.env.XIBE_DOCS_DIR);
   }
   // No implicit sibling-checkout source: the site must not build from
   // whatever happens to be on the build host. That preference is why
   // /docs/sandboxing/ served a pre-claybin page for days while master's copy
   // was current -- the local checkout was 132 commits behind and every deploy
-  // still reported OK. AGENTTY_DOCS_DIR above remains for local iteration.
+  // still reported OK. XIBE_DOCS_DIR above remains for local iteration.
   // Clone first: no API, no rate limit. Only fall back to the contents API
   // if git itself is unusable.
   try {

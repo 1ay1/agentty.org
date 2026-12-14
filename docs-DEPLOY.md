@@ -1,7 +1,7 @@
 # Docs pipeline & auto-deploy
 
-The `/docs` section of agentty.org is **rendered from Markdown that lives in the
-agentty repo** — not from page components in this repo. You edit docs next to the
+The `/docs` section of xibe.ai is **rendered from Markdown that lives in the
+xibe repo** — not from page components in this repo. You edit docs next to the
 code; a push rebuilds and redeploys the site automatically.
 
 ## Where things live
@@ -20,20 +20,20 @@ code; a push rebuilds and redeploys the site automatically.
 ## The flow
 
 ```
-edit docs/website/*.md in the agentty repo
+edit docs/website/*.md in the xibe repo
         │  push to master (paths: docs/website/**)
         ▼
-agentty  .github/workflows/docs-site.yml
-        │  repository_dispatch: docs-updated  →  1ay1/agentty.org
+xibe  .github/workflows/docs-site.yml
+        │  repository_dispatch: docs-updated  →  1ay1/xibe.ai
         ▼
-agentty.org  .github/workflows/deploy.yml   (self-hosted runner on the web box)
+xibe.ai  .github/workflows/deploy.yml   (self-hosted runner on the web box)
         │  ./deploy.sh
         │     ├─ scripts/sync-docs.mjs   (fetch docs/website from GitHub@master)
         │     ├─ measure-stats / fetch-release / fetch-repo
         │     ├─ next build  →  out/
-        │     └─ rsync out/ → /var/www/agentty.org  + reload nginx
+        │     └─ rsync out/ → /var/www/xibe.ai  + reload nginx
         ▼
-https://agentty.org/docs   (live)
+https://xibe.ai/docs   (live)
 ```
 
 Pushing to **this** repo's `master` also triggers the deploy (site-code changes).
@@ -41,7 +41,7 @@ Pushing to **this** repo's `master` also triggers the deploy (site-code changes)
 
 ## Editing docs (the common case)
 
-1. Edit or add a `.md` file under `docs/website/` in the **agentty** repo.
+1. Edit or add a `.md` file under `docs/website/` in the **xibe** repo.
 2. Frontmatter drives everything — see `docs/website/README.md`. To add a page,
    add a file with `title`, `description`, `nav_section`, `nav_order`, `slug`.
 3. Push. The site redeploys in ~1 min. No change needed in this repo.
@@ -54,12 +54,12 @@ loader reads `../agentty/docs/website` automatically. Or run
 
 Two things must be configured once (they can't be committed):
 
-### 1. `SITE_DISPATCH_TOKEN` secret on the agentty repo
+### 1. `SITE_DISPATCH_TOKEN` secret on the xibe repo
 
 `docs-site.yml` needs a token to POST a `repository_dispatch` to this repo.
 Create a fine-grained PAT with **Contents: read + Metadata: read** on
-`1ay1/agentty.org`, then add it as an Actions secret named
-`SITE_DISPATCH_TOKEN` on the **agentty** repo. Without it, the dispatch step
+`1ay1/xibe.ai`, then add it as an Actions secret named
+`SITE_DISPATCH_TOKEN` on the **xibe** repo. Without it, the dispatch step
 no-ops (docs still deploy on the next push to this repo, just not instantly).
 
 ### 2. Self-hosted runner on the web box
@@ -68,9 +68,9 @@ no-ops (docs still deploy on the next push to this repo, just not instantly).
 `/var/www` and reloads nginx locally. On the production server:
 
 ```bash
-# GitHub → agentty.org repo → Settings → Actions → Runners → New self-hosted runner
+# GitHub → xibe.ai repo → Settings → Actions → Runners → New self-hosted runner
 # follow the shown steps, then add the label:
-./config.sh --url https://github.com/1ay1/agentty.org --token <RUNNER_TOKEN> --labels agentty-web
+./config.sh --url https://github.com/1ay1/xibe.ai --token <RUNNER_TOKEN> --labels agentty-web
 sudo ./svc.sh install && sudo ./svc.sh start     # run as a service
 ```
 
@@ -78,7 +78,7 @@ sudo ./svc.sh install && sudo ./svc.sh start     # run as a service
 passwordless sudo for exactly those commands. Add a sudoers drop-in:
 
 ```
-# /etc/sudoers.d/agentty-deploy   (visudo -f)
+# /etc/sudoers.d/xibe-deploy   (visudo -f)
 <runner-user> ALL=(root) NOPASSWD: /usr/bin/mkdir, /usr/bin/rsync, /usr/bin/chown, /usr/bin/cp, /usr/bin/ln, /usr/sbin/nginx, /usr/bin/systemctl reload nginx
 ```
 

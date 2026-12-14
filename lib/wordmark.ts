@@ -1,11 +1,11 @@
-// agentty's welcome-screen wordmark: ">AGENTTY" in a 6×7 pixel font, drawn as
+// xibe's welcome-screen wordmark: ">XIBE" in a 6×7 pixel font, drawn as
 // half-block cells (▀ ▄ █). Shared by the site's animated logo and the
 // terminal (curl) rendering, so both draw the exact same glyphs.
 
 const FONT_W = 6;
 const FONT_H = 7;
 const SPACER = 1;
-export const TEXT = ">AGENTTY";
+export const TEXT = ">XIBE";
 
 // 6×7 pixel-art font, '#' = lit. Transcribed exactly from the source.
 export const GLYPHS: Record<string, string[]> = {
@@ -18,23 +18,32 @@ export const GLYPHS: Record<string, string[]> = {
     "#  #  ",
     "      ",
   ],
-  A: [
+  X: [
+    "#    #",
+    " #  # ",
+    "  ##  ",
+    "  ##  ",
     "  ##  ",
     " #  # ",
     "#    #",
-    "######",
-    "#    #",
-    "#    #",
-    "#    #",
   ],
-  G: [
-    " #### ",
+  I: [
+    "######",
+    "  ##  ",
+    "  ##  ",
+    "  ##  ",
+    "  ##  ",
+    "  ##  ",
+    "######",
+  ],
+  B: [
+    "##### ",
     "#    #",
-    "#     ",
-    "#  ###",
+    "#    #",
+    "##### ",
     "#    #",
     "#    #",
-    " #### ",
+    "##### ",
   ],
   E: [
     "######",
@@ -44,33 +53,6 @@ export const GLYPHS: Record<string, string[]> = {
     "#     ",
     "#     ",
     "######",
-  ],
-  N: [
-    "#    #",
-    "##   #",
-    "# #  #",
-    "#  # #",
-    "#   ##",
-    "#    #",
-    "#    #",
-  ],
-  T: [
-    "######",
-    "  ##  ",
-    "  ##  ",
-    "  ##  ",
-    "  ##  ",
-    "  ##  ",
-    "  ##  ",
-  ],
-  Y: [
-    "#    #",
-    "#    #",
-    " #  # ",
-    "  ##  ",
-    "  ##  ",
-    "  ##  ",
-    "  ##  ",
   ],
 };
 

@@ -17,7 +17,7 @@ export type Screen = {
   frames: Frame[];
 };
 
-// The demo is recorded twice, in agentty's Flexoki Dark and Flexoki Light
+// The demo is recorded twice, in xibe's Flexoki Dark and Flexoki Light
 // themes; each recording's styles get their own class prefix so both
 // stylesheets can live on the page at once.
 export type DemoTheme = "dark" | "light";

@@ -4,7 +4,7 @@
 // import surface.
 //
 // lib/stats.generated.ts is produced by scripts/measure-stats.mjs on every
-// deploy (see deploy.sh) from the real agentty binary. It is committed so the
+// deploy (see deploy.sh) from the real xibe binary. It is committed so the
 // build works on a fresh checkout without the binary present.
 
 import { measuredStats } from "./stats.generated";

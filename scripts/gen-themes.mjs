@@ -1,14 +1,14 @@
-// scripts/gen-themes.mjs — the site's theme list, taken from agentty.
+// scripts/gen-themes.mjs — the site's theme list, taken from xibe.
 //
-// agentty ships 615 colour schemes (maya/include/maya/style/schemes.hpp,
+// xibe ships 615 colour schemes (maya/include/maya/style/schemes.hpp,
 // generated from iTerm2-Color-Schemes and mapped onto maya's semantic
 // slots). This reads that header and writes public/themes.json, which the
 // site's theme picker fetches the first time it opens, so picking "Nord"
-// here gives the same colours as picking Nord in agentty's Appearance pane.
+// here gives the same colours as picking Nord in xibe's Appearance pane.
 //
 //   node scripts/gen-themes.mjs [path/to/schemes.hpp]
 //
-// Without a path it reads GitHub (agentty-org/maya@master), so a scheme added
+// Without a path it reads GitHub (xibe-org/maya@master), so a scheme added
 // to maya reaches the site on the next deploy. A local file is used only when
 // named (argument or MAYA_SCHEMES): a sibling checkout may be months behind.
 
@@ -18,12 +18,12 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const LOCAL = process.argv[2] || process.env.MAYA_SCHEMES || "";
-const REMOTE = "https://raw.githubusercontent.com/agentty-org/maya/master/include/maya/style/schemes.hpp";
+const REMOTE = "https://raw.githubusercontent.com/xibe-org/maya/master/include/maya/style/schemes.hpp";
 
 let src = "";
 if (LOCAL && existsSync(LOCAL)) { src = readFileSync(LOCAL, "utf8"); console.log(`themes: ${LOCAL}`); }
 else {
-  const r = await fetch(REMOTE, { headers: { "User-Agent": "agentty-site-sync" } });
+  const r = await fetch(REMOTE, { headers: { "User-Agent": "xibe-site-sync" } });
   if (!r.ok) throw new Error(`themes: ${REMOTE} → ${r.status}`);
   src = await r.text();
   console.log(`themes: ${REMOTE}`);
@@ -50,7 +50,7 @@ for (const m of table.matchAll(/\{"((?:[^"\\]|\\.)*)", &(\w+)\}/g)) {
 }
 if (out.length < 100) throw new Error(`themes: only parsed ${out.length} schemes`);
 writeFileSync(join(ROOT, "public", "themes.json"), JSON.stringify({ slots: SLOTS, themes: out }) + "\n");
-// the scheme the demo was RECORDED in (agentty's Flexoki), bundled with the
+// the scheme the demo was RECORDED in (xibe's Flexoki), bundled with the
 // page: the recolour needs it before themes.json is ever fetched
 const base = Object.fromEntries(["Flexoki Dark", "Flexoki Light"].map((n) => [n, out.find((t) => t[0] === n)?.slice(1)]));
 writeFileSync(join(ROOT, "lib", "demo-base-slots.generated.json"), JSON.stringify({ slots: SLOTS, dark: base["Flexoki Dark"], light: base["Flexoki Light"] }) + "\n");

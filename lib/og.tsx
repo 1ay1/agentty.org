@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 // One social-card design for the whole site, rendered at build time: the
-// site's own look (Flexoki black, agentty magenta, monospace), a section
+// site's own look (Flexoki black, xibe magenta, monospace), a section
 // label and the page's real title, so every shared link unfurls as itself.
 export const OG_SIZE = { width: 1200, height: 630 };
 
@@ -17,7 +17,7 @@ export function ogCard({ section, title, meta }: { section: string; title: strin
       >
         <div style={{ display: "flex", alignItems: "center", gap: "18px", fontSize: "30px", fontWeight: 700 }}>
           <span style={{ width: "12px", height: "34px", backgroundColor: "#ce5d97" }} />
-          <span style={{ color: "#cecdc3" }}>agentty</span>
+          <span style={{ color: "#cecdc3" }}>xibe</span>
           <span style={{ color: "#878580", fontWeight: 400 }}>/ {section}</span>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
@@ -27,7 +27,7 @@ export function ogCard({ section, title, meta }: { section: string; title: strin
           {meta && <div style={{ fontSize: "26px", color: "#878580", maxWidth: "1040px" }}>{meta}</div>}
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: "24px", color: "#878580" }}>
-          <span>agentty.org</span>
+          <span>xibe.ai</span>
           <span style={{ color: "#3aa99f" }}>agent harness · any model</span>
         </div>
       </div>

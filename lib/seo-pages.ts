@@ -1,4 +1,4 @@
-// Build-time loader for SEO landing pages: comparison ("agentty vs X") and
+// Build-time loader for SEO landing pages: comparison ("xibe vs X") and
 // alternative ("open-source X alternative") pages. Content lives in
 // content/compare/*.md and content/alternatives/*.md as markdown with a small
 // frontmatter block — identical authoring model to the blog, so a new page is

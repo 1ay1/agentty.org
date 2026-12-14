@@ -9,7 +9,7 @@ import bench from "./bench.generated.json";
 
 const fmtMs = (v: number) =>
   v >= 1000 ? `${(v / 1000).toFixed(1)} s` : `${v < 10 ? v.toFixed(1) : Math.round(v)} ms`;
-const us = bench.tools.find((t) => t.id === "agentty")!;
+const us = bench.tools.find((t) => t.id === "xibe")!;
 const times = (v: number, base: number) => {
   const r = v / base;
   return `${r >= 10 ? Math.round(r) : r.toFixed(1)}×`;
@@ -17,7 +17,7 @@ const times = (v: number, base: number) => {
 
 // Measured numbers from scripts/bench-agents.mjs, so content quotes the same
 // figures as /benchmarks: {{bench.<id>.ready|rss|disk|start|version}}, and
-// {{bench.<id>.readyX|rssX|diskX|startX}} for "how many times agentty".
+// {{bench.<id>.readyX|rssX|diskX|startX}} for "how many times xibe".
 const benchTokens: Record<string, string> = { "bench.date": bench.measured.slice(0, 10) };
 for (const t of bench.tools) {
   const p = `bench.${t.id}`;

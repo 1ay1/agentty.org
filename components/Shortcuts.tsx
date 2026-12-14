@@ -43,7 +43,7 @@ function jumpSection(dir: 1 | -1) {
   history.replaceState(null, "", `#${hs[i].id}`);
 }
 
-export const flash = (msg: string) => window.dispatchEvent(new CustomEvent("agentty:flash", { detail: msg }));
+export const flash = (msg: string) => window.dispatchEvent(new CustomEvent("xibe:flash", { detail: msg }));
 
 export function Shortcuts() {
   const [open, setOpen] = useState(false);
@@ -53,8 +53,8 @@ export function Shortcuts() {
   useEffect(() => {
     const openThemes = () => { setOpen(false); setThemes(true); };
     const openKeys = () => setOpen((o) => !o);
-    window.addEventListener("agentty:open-theme", openThemes);
-    window.addEventListener("agentty:open-keys", openKeys);
+    window.addEventListener("xibe:open-theme", openThemes);
+    window.addEventListener("xibe:open-keys", openKeys);
     let pendingG = 0;
     const follow = (rel: "prev" | "next") => {
       const a = document.querySelector<HTMLAnchorElement>(`a[rel~="${rel}"]`);
@@ -102,7 +102,7 @@ export function Shortcuts() {
       if (moves[k]) { e.preventDefault(); moves[k](); }
     };
     window.addEventListener("keydown", onKey);
-    return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("agentty:open-theme", openThemes); window.removeEventListener("agentty:open-keys", openKeys); };
+    return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("xibe:open-theme", openThemes); window.removeEventListener("xibe:open-keys", openKeys); };
   }, [router]);
 
   if (themes) return <ThemePicker onClose={() => setThemes(false)} />;
@@ -116,7 +116,7 @@ export function Shortcuts() {
     ["[  ]", "previous, next page"],
     ["y", "copy the page as markdown"],
     ["Y", "copy the link"],
-    ["t", "theme: agentty's 615 schemes"],
+    ["t", "theme: xibe's 615 schemes"],
     ...Object.entries(GOTO).map(([k, v]) => [`g ${k}`, v.label] as [string, string]),
     ["?", "this list"],
     ["esc", "close"],

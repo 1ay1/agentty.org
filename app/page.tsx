@@ -4,16 +4,16 @@ import { repo, starLabel } from "@/lib/repo";
 import { InstallPicker } from "@/components/InstallPicker";
 import { ReplayDemo } from "@/components/ReplayDemo";
 import { BenchBars } from "@/components/BenchBars";
-import { AgenttyLogo } from "@/components/AgenttyLogo";
+import { XibeLogo } from "@/components/XibeLogo";
 import bench from "@/lib/bench.generated.json";
 
-const us = bench.tools.find((t) => t.id === "agentty")!;
+const us = bench.tools.find((t) => t.id === "xibe")!;
 
 export default function Home() {
   return (
     <div className="home">
       <header className="home-head">
-        <div className="home-logo"><AgenttyLogo /></div>
+        <div className="home-logo"><XibeLogo /></div>
         <h1>An <Link href="/agent-harness/">agent harness</Link> for your terminal.</h1>
         <p>
           <span className="nobr">Ready to type in {Math.round(us.readyMs.median)} ms, {Math.round(us.idleRssMB)} MB idle.</span>{" "}
@@ -23,7 +23,7 @@ export default function Home() {
 
       <figure className="home-demo">
         <ReplayDemo />
-        <figcaption>a real agentty session, replayed from the terminal</figcaption>
+        <figcaption>a real xibe session, replayed from the terminal</figcaption>
       </figure>
 
       <section className="home-info" aria-label="Install">
@@ -44,7 +44,7 @@ export default function Home() {
           <dt>sandbox</dt><dd>kernel-enforced by claybin; <code className="c-path">~/.ssh</code>, <code className="c-path">~/.aws</code>, <code className="c-path">.env</code> masked</dd>
           <dt>models</dt><dd>switch live: <kbd>^P</kbd> provider, <kbd>^/</kbd> model</dd>
           <dt>editors</dt><dd>Zed and JetBrains over <code className="c-sym">ACP</code>; <code className="c-sym">MCP</code> both ways</dd>
-          <dt>air-gap</dt><dd><code className="c-cmd">agentty airgap user@host</code> over SSH</dd>
+          <dt>air-gap</dt><dd><code className="c-cmd">xibe airgap user@host</code> over SSH</dd>
           <dt>memory</dt><dd>threads, checkpoints, subagents, local retrieval</dd>
         </dl>
       </section>

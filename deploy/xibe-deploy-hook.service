@@ -1,5 +1,5 @@
 [Unit]
-Description=agentty.org deploy webhook listener (GitHub push -> autodeploy)
+Description=xibe.ai deploy webhook listener (GitHub push -> autodeploy)
 After=network-online.target
 Wants=network-online.target
 
@@ -7,8 +7,8 @@ Wants=network-online.target
 Type=simple
 User=ayush
 # The webhook shared secret is read from an env file that is NOT in git.
-# Create /etc/agentty-deploy.env with:  WEBHOOK_SECRET=<random-hex>
-EnvironmentFile=/etc/agentty-deploy.env
+# Create /etc/xibe-deploy.env with:  WEBHOOK_SECRET=<random-hex>
+EnvironmentFile=/etc/xibe-deploy.env
 Environment=PORT=9099
 ExecStart=/usr/bin/node /home/ayush/projects/agentpp-site/deploy/webhook.mjs
 Restart=always

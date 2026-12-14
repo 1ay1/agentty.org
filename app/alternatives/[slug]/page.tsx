@@ -35,7 +35,7 @@ export async function generateMetadata({
       description: page.description,
       type: "article",
       url: `${site.url}${page.href}/`,
-      siteName: "agentty",
+      siteName: "xibe",
       images: [`${site.url}/opengraph-image`],
     },
     twitter: {
@@ -62,7 +62,7 @@ export default async function AlternativePage({
     headline: page.title,
     description: page.description,
     dateModified: page.updated,
-    author: { "@type": "Organization", name: "agentty" },
+    author: { "@type": "Organization", name: "xibe" },
     mainEntityOfPage: `${site.url}${page.href}/`,
   };
 

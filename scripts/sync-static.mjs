@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// sync-static.mjs — pull docs/website/static/* from the agentty repo into
-// public/, so pages that agentty itself generates (agentty.org/paste, the
-// images-as-text page from `agentty paste page`) stay byte-identical to the
+// sync-static.mjs — pull docs/website/static/* from the xibe repo into
+// public/, so pages that xibe itself generates (xibe.ai/paste, the
+// images-as-text page from `xibe paste page`) stay byte-identical to the
 // binary that decodes them. Same 3-tier source + never-fails contract as
 // sync-docs.mjs / sync-changelog.mjs.
 //
@@ -9,8 +9,8 @@
 // serves it at /<name>/); any other file → public/<name>.
 //
 // Source resolution, in order:
-//   1. AGENTTY_DIR env var (an agentty checkout)
-//   2. GitHub raw at AGENTTY_DOCS_REF (default: master), from a fixed list
+//   1. XIBE_DIR env var (an xibe checkout)
+//   2. GitHub raw at XIBE_DOCS_REF (default: master), from a fixed list
 
 import { existsSync, readdirSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { join, dirname, extname, basename } from "node:path";
@@ -20,22 +20,24 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
 const PUBLIC = join(ROOT, "public");
 
-const REF = process.env.AGENTTY_DOCS_REF || "master";
+const REF = process.env.XIBE_DOCS_REF || "master";
 const REPO = "agentty-org/agentty";
-// What the agentty repo publishes. A new file there needs a line here, so a
+// What the xibe repo publishes. A new file there needs a line here, so a
 // stray file can never land on the site by accident.
-const FILES = ["paste.html"];
+// Paths are relative to the xibe repo root.
+const FILES = ["docs/website/static/paste.html", "docs/website/static/install.ps1", "install.sh"];
 
 function out_path(name) {
+  name = basename(name);
   if (extname(name) === ".html") return join(PUBLIC, basename(name, ".html"), "index.html");
   return join(PUBLIC, name);
 }
 
 async function read(name) {
-  const dir = process.env.AGENTTY_DIR && join(process.env.AGENTTY_DIR, "docs", "website", "static");
+  const dir = process.env.XIBE_DIR;
   if (dir && existsSync(join(dir, name))) return readFileSync(join(dir, name));
-  const url = `https://raw.githubusercontent.com/${REPO}/${REF}/docs/website/static/${name}`;
-  const r = await fetch(url, { headers: { "User-Agent": "agentty-site-sync" } });
+  const url = `https://raw.githubusercontent.com/${REPO}/${REF}/${name}`;
+  const r = await fetch(url, { headers: { "User-Agent": "xibe-site-sync" } });
   if (!r.ok) throw new Error(`${name}: GitHub ${r.status}`);
   return Buffer.from(await r.arrayBuffer());
 }

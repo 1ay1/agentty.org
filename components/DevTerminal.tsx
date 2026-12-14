@@ -4,13 +4,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "./dev-terminal.css";
 
 /**
- * dev.agentty.org — a genuinely INTERACTIVE agentty terminal in the browser.
+ * dev.xibe.ai — a genuinely INTERACTIVE xibe terminal in the browser.
  *
  * You type real prompts. The composer, slash-command palette (`/`), the
  * agent timeline (tool calls streaming Pending → Running ⠋ → Done ✓), the
  * live token/sec status bar and the `n/total` title all behave the way the
  * real TUI does. Slash commands (`/help`, `/model`, `/clear`, `/new`, …) are
- * lifted from include/agentty/runtime/command_palette.hpp. Free-text prompts
+ * lifted from include/xibe/runtime/command_palette.hpp. Free-text prompts
  * drive a scripted-but-live session so the page feels like a real agent
  * without a backend.
  */
@@ -125,7 +125,7 @@ function pickScenario(prompt: string): Scenario {
           { t: "+ let Some(tok) = buf.next() else { break };", cls: "green" },
         ]),
         e("bash", "cargo build --release", "execute", 2100, "2.1s", "red", [
-          { t: "   Compiling agentty v0.9.1", cls: "dim" },
+          { t: "   Compiling xibe v0.9.1", cls: "dim" },
           { t: "    Finished release [optimized]", cls: "green" },
         ]),
       ],
@@ -166,7 +166,7 @@ function pickScenario(prompt: string): Scenario {
       events: [
         e("repo_map", "focus: retrieval pipeline", "inspect", 520, "0.5s", "green"),
         e("read", "src/rag/advanced.cpp:1-90", "inspect", 440, "0.4s", "green"),
-        e("read", "include/agentty/rag/graph.hpp", "inspect", 360, "0.4s", "green"),
+        e("read", "include/xibe/rag/graph.hpp", "inspect", 360, "0.4s", "green"),
       ],
       prose: [
         { t: "The retrieval pipeline is GraphRAG: a memoised doc graph (markdown links + tf-idf entity co-occurrence) feeds " },
@@ -183,7 +183,7 @@ function pickScenario(prompt: string): Scenario {
       e("read", "src/main.cpp:1-60", "inspect", 360, "0.4s", "green"),
       e("edit", "src/main.cpp (−1 +12)", "mutate", 680, "0.7s", "yellow"),
       e("bash", "cmake --build build -j", "execute", 2200, "2.2s", "red", [
-        { t: "[100%] Built target agentty", cls: "green" },
+        { t: "[100%] Built target xibe", cls: "green" },
       ]),
     ],
     prose: [
@@ -231,7 +231,7 @@ export default function DevTerminal() {
       {
         kind: "sys",
         chunks: [
-          { t: "  agentty ", cls: "bmag b" },
+          { t: "  xibe ", cls: "bmag b" },
           { t: "v0.9.1", cls: "dim" },
           { t: "   ·   ", cls: "dim" },
           { t: "an agent harness for your terminal", cls: "white" },
@@ -317,7 +317,7 @@ export default function DevTerminal() {
             ["/plan", "View task progress"],
             ["/clear", "Clear the scrollback"],
             ["/login", "Sign in via OAuth or API key"],
-            ["/quit", "Exit agentty"],
+            ["/quit", "Exit xibe"],
           ];
           t.printChunks("sys", [{ t: "  Commands", cls: "bmag b" }]);
           rows.forEach(([c, d]) =>
@@ -489,7 +489,7 @@ export default function DevTerminal() {
       {
         name: "/quit",
         label: "Quit",
-        desc: "Exit agentty",
+        desc: "Exit xibe",
         run: (t) => {
           t.printChunks("sys", [{ t: "  bye 👋  (it's just a webpage — refresh to restart)", cls: "dim" }]);
           t.print({ kind: "blank" });
@@ -527,7 +527,7 @@ export default function DevTerminal() {
       appendLines([
         { kind: "blank" },
         { kind: "user", chunks: [{ t: "▎", cls: "bmag b" }, { t: " " + prompt, cls: "bwhite" }] },
-        { kind: "asst-head", text: "agentty" },
+        { kind: "asst-head", text: "xibe" },
       ]);
 
       // panel line, mutated in place as tools stream
@@ -701,11 +701,11 @@ export default function DevTerminal() {
           <span className="devt-dot g" />
         </div>
         <div className="devt-title">
-          agentty <span className="devt-count">— {turn}/{turn} · {profile}</span>
+          xibe <span className="devt-count">— {turn}/{turn} · {profile}</span>
         </div>
         <div className="devt-title-right">
-          <a href="https://agentty.org" target="_blank" rel="noreferrer">
-            agentty.org
+          <a href="https://xibe.ai" target="_blank" rel="noreferrer">
+            xibe.ai
           </a>
         </div>
       </div>
@@ -764,7 +764,7 @@ export default function DevTerminal() {
               onKeyDown={onKeyDown}
               onFocus={() => setFocused(true)}
               onBlur={() => setFocused(false)}
-              aria-label="agentty prompt"
+              aria-label="xibe prompt"
             />
             <span className="devt-shadow">
               {input.length === 0 ? (

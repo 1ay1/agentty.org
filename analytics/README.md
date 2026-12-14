@@ -1,17 +1,17 @@
-# agentty.org analytics
+# xibe.ai analytics
 
 Two complementary layers give full visibility into the site. Everything is
 **self-hosted** — no third parties, matching the project ethos.
 
 ## Layer 1 — GoAccess (server-side: every single request)
 
-Parses nginx's per-site detailed log (`/var/log/nginx/agentty.access.log`,
-defined as `log_format agentty_detailed` in `../agentty.org.nginx`). Captures
+Parses nginx's per-site detailed log (`/var/log/nginx/xibe.access.log`,
+defined as `log_format xibe_detailed` in `../xibe.ai.nginx`). Captures
 *everything* over the wire: humans, bots, crawlers, `curl | sh` installer hits,
 asset fetches, 404s, referrers, user agents, latency (`rt=`). Can't be blocked.
 
-- **Dashboard:** https://stats.agentty.org  (HTTP basic auth)
-- **Live service:** `goaccess-agentty.service` (systemd, auto-restart, real-time
+- **Dashboard:** https://stats.xibe.ai  (HTTP basic auth)
+- **Live service:** `goaccess-xibe.service` (systemd, auto-restart, real-time
   WebSocket on 127.0.0.1:7890, proxied at `/ws`)
 - **Output:** `/var/lib/goaccess/html/index.html` — deliberately OUTSIDE the
   deploy webroot so `rsync --delete` never wipes it.
@@ -19,23 +19,23 @@ asset fetches, 404s, referrers, user agents, latency (`rt=`). Can't be blocked.
 
 Manage:
 ```sh
-sudo systemctl status  goaccess-agentty
-sudo systemctl restart goaccess-agentty
+sudo systemctl status  goaccess-xibe
+sudo systemctl restart goaccess-xibe
 ./goaccess.sh            # regenerate a one-shot static report
 ```
 
 Add/reset the dashboard password:
 ```sh
-sudo htpasswd /etc/nginx/agentty.htpasswd ayush
+sudo htpasswd /etc/nginx/xibe.htpasswd ayush
 ```
 
 ## Layer 2 — Umami (client-side: human behavior, events, funnels)
 
-Self-hosted Umami (Docker) on `analytics.agentty.org`. First-party tracker
+Self-hosted Umami (Docker) on `analytics.xibe.ai`. First-party tracker
 (`/script.js`) is injected in `app/layout.tsx`, so ad-blockers that target
 third-party domains leave it alone. No cookies.
 
-- **Dashboard:** https://analytics.agentty.org
+- **Dashboard:** https://analytics.xibe.ai
 - **Default login:** `admin` / `umami` — **change immediately.**
 - **Website ID:** `4dc82793-234c-474c-837f-8bc736d6b954`
 - **Backend:** container on 127.0.0.1:3001, Postgres in `umami-db` volume.
@@ -55,8 +55,8 @@ docker compose pull && docker compose up -d   # upgrade
 Add more by importing `track` and calling it in an `onClick`.
 
 ## DNS (required to go live)
-Add two records in Cloudflare for the apex `agentty.org` zone (the TLS cert is
-already a wildcard `*.agentty.org`, so no cert work is needed):
+Add two records in Cloudflare for the apex `xibe.ai` zone (the TLS cert is
+already a wildcard `*.xibe.ai`, so no cert work is needed):
 
 | Type  | Name       | Value            |
 |-------|------------|------------------|

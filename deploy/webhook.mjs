@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Minimal, zero-dependency GitHub webhook listener for agentty.org auto-deploy.
+// Minimal, zero-dependency GitHub webhook listener for xibe.ai auto-deploy.
 // Listens on 127.0.0.1:$PORT (nginx proxies /_deploy-hook to it). On a verified
-// `push` event to master of agentty-org/agentty or 1ay1/agentty.org, it kicks
+// `push` event to master of agentty-org/agentty or 1ay1/xibe.ai, it kicks
 // autodeploy.sh. HMAC-SHA256 verified against $WEBHOOK_SECRET — unsigned or
 // mismatched requests are rejected.
 //
@@ -20,10 +20,12 @@ const AUTODEPLOY =
   process.env.AUTODEPLOY ||
   "/home/ayush/projects/agentpp-site/deploy/autodeploy.sh";
 
-// agentty moved to the agentty-org organisation; GitHub reports the new name
+// xibe moved to the xibe-org organisation; GitHub reports the new name
 // in payloads. The old name stays for any hook still configured on it.
-const AGENTTY_REPOS = new Set(["agentty-org/agentty", "1ay1/agentty"]);
-const WATCHED = new Set([...AGENTTY_REPOS, "1ay1/agentty.org"]);
+// Every name the xibe repo has had: GitHub keeps the old ones as redirects,
+// but webhook payloads carry the CURRENT full_name.
+const XIBE_REPOS = new Set(["agentty-org/agentty", "1ay1/agentty", "agentty-org/xibe", "1ay1/xibe"]);
+const WATCHED = new Set([...XIBE_REPOS, "1ay1/xibe.ai", "1ay1/agentty.org"]);
 
 function log(...a) {
   console.log(`[${new Date().toISOString()}]`, ...a);
@@ -54,7 +56,7 @@ function triggerDeploy(reason) {
   }, 3000);
 }
 
-// A new agentty release also re-records the demos (deploy/recordings.sh). It
+// A new xibe release also re-records the demos (deploy/recordings.sh). It
 // takes minutes and pushes its own commit when done; start it after the
 // release assets have had a moment to land.
 const RECORDINGS = process.env.RECORDINGS || "/home/ayush/projects/agentpp-site/deploy/recordings.sh";
@@ -128,10 +130,10 @@ const server = createServer((req, res) => {
         res.writeHead(202);
         return res.end("ignored (not master)\n");
       }
-      // For the agentty repo, only redeploy when docs/website changed — a code
+      // For the xibe repo, only redeploy when docs/website changed — a code
       // push shouldn't rebuild the site. (The site refetches version/sizes on
       // the release-published path anyway.)
-      if (AGENTTY_REPOS.has(repo)) {
+      if (XIBE_REPOS.has(repo)) {
         const files = new Set(
           (payload.commits || []).flatMap((c) => [
             ...(c.added || []),
@@ -141,7 +143,7 @@ const server = createServer((req, res) => {
         );
         const touchedDocs = [...files].some((f) => f.startsWith("docs/website/"));
         if (!touchedDocs) {
-          log(`agentty push ${payload.after?.slice(0, 8)} did not touch docs/website — ignored`);
+          log(`xibe push ${payload.after?.slice(0, 8)} did not touch docs/website — ignored`);
           res.writeHead(202);
           return res.end("ignored (no docs change)\n");
         }

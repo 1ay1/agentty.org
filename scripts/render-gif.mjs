@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-// Render the home page demo to a GIF: the README's picture of agentty.
+// Render the home page demo to a GIF: the README's picture of xibe.
 //
 //   node scripts/render-gif.mjs [url] [out.gif]
-//     url  default https://agentty.org/ (any page with the home demo)
-//     out  default /var/www/agentty-media/agentty.gif (served as
-//          https://agentty.org/agentty.gif, outside git and the deploy's rsync)
+//     url  default https://xibe.ai/ (any page with the home demo)
+//     out  default /var/www/xibe-media/xibe.gif (served as
+//          https://xibe.ai/xibe.gif, outside git and the deploy's rsync)
 //
 // It films the real player on the real page, frame by frame: Playwright's
 // fake clock steps the replay 1/30 s at a time and each distinct frame is
@@ -20,13 +20,13 @@ import path from "node:path";
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright-core");
 
-const URL = process.argv[2] || "https://agentty.org/";
-const OUT = process.argv[3] || "/var/www/agentty-media/agentty.gif";
+const URL = process.argv[2] || "https://xibe.ai/";
+const OUT = process.argv[3] || "/var/www/xibe-media/xibe.gif";
 const WIDTH = 780;                 // the README shows it at 780 px
 const FPS = 30, STEP = 1000 / FPS;
 const HOLD_END_MS = 3500;          // rest on the finished session before looping
 
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "agentty-gif-"));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "xibe-gif-"));
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage({ viewport: { width: 1200, height: 900 }, deviceScaleFactor: 1, colorScheme: "dark" });

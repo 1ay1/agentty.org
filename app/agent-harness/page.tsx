@@ -3,7 +3,7 @@ import Link from "next/link";
 import { site } from "@/lib/site";
 import { stats } from "@/lib/stats";
 
-// The category page. "Agent harness" is how agentty describes itself, so this
+// The category page. "Agent harness" is how xibe describes itself, so this
 // is the canonical, quotable definition of the term — written to be the page
 // that ranks (and that AI answer engines cite) when people search for it.
 
@@ -19,7 +19,7 @@ const FAQ: [string, string][] = [
   ],
   [
     "Is an agent harness the same as a coding agent?",
-    "A coding agent is an agent harness pointed at software work: its tools read, search and edit code, run builds and tests, and use git. The harness is the part that is independent of the model. agentty is a coding agent in that sense, and it calls itself a harness because it is built to work with any model rather than one vendor's.",
+    "A coding agent is an agent harness pointed at software work: its tools read, search and edit code, run builds and tests, and use git. The harness is the part that is independent of the model. xibe is a coding agent in that sense, and it calls itself a harness because it is built to work with any model rather than one vendor's.",
   ],
   [
     "Why does the harness matter if the model does the thinking?",
@@ -27,14 +27,14 @@ const FAQ: [string, string][] = [
   ],
   [
     "Can I use my own model with an agent harness?",
-    "That is the point of a model-independent harness. agentty works with the Claude, ChatGPT, GitHub Copilot or Kimi subscription you already have, with API keys for providers like OpenAI, DeepSeek, Gemini, Grok, Groq and OpenRouter, or with a local model through Ollama.",
+    "That is the point of a model-independent harness. xibe works with the Claude, ChatGPT, GitHub Copilot or Kimi subscription you already have, with API keys for providers like OpenAI, DeepSeek, Gemini, Grok, Groq and OpenRouter, or with a local model through Ollama.",
   ],
 ];
 
 export const metadata: Metadata = {
-  title: { absolute: `${TITLE} · agentty` },
+  title: { absolute: `${TITLE} · xibe` },
   description: DESCRIPTION,
-  keywords: ["agent harness", "AI agent harness", "what is an agent harness", "LLM harness", "coding agent", "agentty"],
+  keywords: ["agent harness", "AI agent harness", "what is an agent harness", "LLM harness", "coding agent", "xibe"],
   alternates: { canonical: "/agent-harness/" },
   openGraph: { type: "article", title: TITLE, description: DESCRIPTION, url: URL },
   twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
@@ -52,7 +52,7 @@ export default function AgentHarness() {
         url: URL,
         inLanguage: "en",
         about: { "@type": "DefinedTerm", name: "agent harness", description: FAQ[0][1] },
-        publisher: { "@type": "Organization", name: "agentty", url: site.url },
+        publisher: { "@type": "Organization", name: "xibe", url: site.url },
       },
       {
         "@type": "FAQPage",
@@ -122,9 +122,9 @@ export default function AgentHarness() {
           <li><strong>Inspectable.</strong> You should be able to see every tool call, every diff, and rewind when it goes wrong.</li>
         </ul>
 
-        <h2 id="agentty">agentty: an agent harness for your terminal</h2>
+        <h2 id="xibe">xibe: an agent harness for your terminal</h2>
         <p>
-          <Link href="/">agentty</Link> is an open-source agent harness written in C++26: one {stats.sizeMB} static
+          <Link href="/">xibe</Link> is an open-source agent harness written in C++26: one {stats.sizeMB} static
           binary that starts in about {stats.coldStart}, with no Node, Python or Electron.
         </p>
         <ul>
@@ -152,7 +152,7 @@ export default function AgentHarness() {
         </div>
         <p>
           Then read the <Link href="/docs/quick-start/">quick start</Link>, or see how it compares with{" "}
-          <Link href="/compare/agentty-vs-claude-code/">Claude Code</Link>.
+          <Link href="/compare/xibe-vs-claude-code/">Claude Code</Link>.
         </p>
       </div>
     </article>

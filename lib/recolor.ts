@@ -1,6 +1,6 @@
 // recolor.ts: repaint a recording made in one colour scheme in another.
 //
-// agentty draws from its theme's named slots (primary, accent, success, text,
+// xibe draws from its theme's named slots (primary, accent, success, text,
 // muted, surface, ...), but much of what lands on screen is a BLEND of them:
 // streaming text fading in, dimmed hints, the wordmark's gradient, borders
 // mixed toward the background. Only 8 of the demo's 320 recorded colours are

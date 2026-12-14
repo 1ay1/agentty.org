@@ -24,7 +24,7 @@ export function GET() {
 
 // Every reference table row in the docs whose first cell is a key ([[Ctrl+K]]),
 // a `name` (env var, flag, setting, /command) becomes its own result, so
-// typing "^P" or "AGENTTY_DOCS_DIR" in the palette lands on the row's section
+// typing "^P" or "XIBE_DOCS_DIR" in the palette lands on the row's section
 // with what it does as the description.
 const KEY_ALIAS: [RegExp, string][] = [[/^Ctrl\+/i, "^"], [/^Alt\+/i, "M-"], [/^Shift\+/i, "S-"]];
 function referenceRows() {

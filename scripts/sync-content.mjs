@@ -1,20 +1,20 @@
 #!/usr/bin/env node
 // sync-content.mjs — pull ALL site content (blog + SEO landing pages) from the
-// agentty repo, so the agentty.org site is a pure rendering runtime with zero
+// xibe repo, so the xibe.ai site is a pure rendering runtime with zero
 // hand-authored content. This is the sibling of sync-docs.mjs (which handles
-// docs/website/*.md); together they make the agentty repo the single source of
+// docs/website/*.md); together they make the xibe repo the single source of
 // truth for everything on the site.
 //
-// Source of truth in the agentty repo:  docs/website/content/<section>/*.md
+// Source of truth in the xibe repo:  docs/website/content/<section>/*.md
 //   • blog/          → content/blog/
 //   • compare/       → content/compare/
 //   • guides/        → content/guides/
 //   • alternatives/  → content/alternatives/
 //
 // Source resolution, in order (same contract as sync-docs.mjs):
-//   1. AGENTTY_CONTENT_DIR env var (absolute path to docs/website/content)
+//   1. XIBE_CONTENT_DIR env var (absolute path to docs/website/content)
 //   2. (no implicit local checkout: see localBase)
-//   3. GitHub (raw.githubusercontent.com + contents API) at AGENTTY_DOCS_REF
+//   3. GitHub (raw.githubusercontent.com + contents API) at XIBE_DOCS_REF
 //
 // NEVER hard-fails the deploy: on any error per section it leaves the committed
 // content in place and moves on, so a network blip can't take the site down.
@@ -36,7 +36,7 @@ import { tmpdir } from "node:os";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
 
-const REF = process.env.AGENTTY_DOCS_REF || "master";
+const REF = process.env.XIBE_DOCS_REF || "master";
 const REPO = "agentty-org/agentty";
 const BASE_PATH = "docs/website/content";
 const RAW = `https://raw.githubusercontent.com/${REPO}/${REF}/${BASE_PATH}`;
@@ -51,8 +51,8 @@ function log(msg) {
 
 // ── source resolvers ─────────────────────────────────────────────────────────
 function localBase() {
-  if (process.env.AGENTTY_CONTENT_DIR && existsSync(process.env.AGENTTY_CONTENT_DIR)) {
-    return process.env.AGENTTY_CONTENT_DIR;
+  if (process.env.XIBE_CONTENT_DIR && existsSync(process.env.XIBE_CONTENT_DIR)) {
+    return process.env.XIBE_CONTENT_DIR;
   }
   // No implicit local CHECKOUT -- that is how the site built from a
   // 132-commit-stale box. But a fresh sparse CLONE is exactly what we want:
@@ -64,7 +64,7 @@ function localBase() {
   // restores every deploy. That is why published pages went stale while every
   // run logged success.
   try {
-    const dir = mkdtempSync(join(tmpdir(), "agentty-content-"));
+    const dir = mkdtempSync(join(tmpdir(), "xibe-content-"));
   // /tmp is RAM-backed here: never leave a clone behind (775 had piled up, 7.5 GB)
   process.on("exit", () => rmSync(dir, { recursive: true, force: true }));
     const run = (args, cwd) =>
@@ -99,7 +99,7 @@ function fromLocalSection(base, section) {
 
 async function fromGitHubSection(section) {
   const listRes = await fetch(`${API}/${section}?ref=${REF}`, {
-    headers: { "User-Agent": "agentty-site-sync", Accept: "application/vnd.github+json" },
+    headers: { "User-Agent": "xibe-site-sync", Accept: "application/vnd.github+json" },
   });
   if (listRes.status === 404) return null; // section doesn't exist upstream yet
   if (!listRes.ok) throw new Error(`GitHub API ${listRes.status}`);
@@ -110,7 +110,7 @@ async function fromGitHubSection(section) {
   const out = [];
   for (const name of names) {
     const r = await fetch(`${RAW}/${section}/${name}`, {
-      headers: { "User-Agent": "agentty-site-sync" },
+      headers: { "User-Agent": "xibe-site-sync" },
     });
     if (!r.ok) throw new Error(`fetch ${section}/${name} → ${r.status}`);
     out.push({ name, content: await r.text() });

@@ -13,7 +13,7 @@ type Row = [string, string, string, (string | null)?, string?];
 const STATIC: Item[] = [
   { title: "Home", href: "/", group: "Pages" },
   { title: "What is an agent harness?", href: "/agent-harness/", group: "Pages" },
-  { title: "Benchmarks: agentty vs Claude Code, Codex, Gemini CLI, opencode, jcode, Aider", href: "/benchmarks/", group: "Pages" },
+  { title: "Benchmarks: xibe vs Claude Code, Codex, Gemini CLI, opencode, jcode, Aider", href: "/benchmarks/", group: "Pages" },
   { title: "Changelog", href: "/changelog/", group: "Pages" },
   { title: "Blog", href: "/blog/", group: "Pages" },
   { title: "Guides", href: "/guides/", group: "Pages" },
@@ -24,8 +24,8 @@ const STATIC: Item[] = [
   { title: "GitHub repository", href: site.github, group: "Links", external: true },
   { title: "Latest release", href: site.releasesLatest, group: "Links", external: true },
   { title: "Discord", href: site.discord, group: "Links", external: true },
-  { title: "Theme: pick one of agentty's colour schemes", href: "#", group: "Actions", action: "agentty:open-theme", desc: "t" },
-  { title: "Keyboard shortcuts", href: "#", group: "Actions", action: "agentty:open-keys", desc: "?" },
+  { title: "Theme: pick one of xibe's colour schemes", href: "#", group: "Actions", action: "xibe:open-theme", desc: "t" },
+  { title: "Keyboard shortcuts", href: "#", group: "Actions", action: "xibe:open-keys", desc: "?" },
 ];
 const REFERENCE = new Set(["Keys", "Commands", "Environment", "Flags", "Reference"]);
 const SUGGESTED = ["/docs/quick-start/", "/docs/installation/", "/docs/providers/", "/docs/keybindings/", "/docs/sandboxing/", "/docs/cli/"];
@@ -117,10 +117,10 @@ export function CommandPalette({ startOpen = false, initialQuery = "" }: { start
     };
     const onOpen = () => setOpen(true);
     window.addEventListener("keydown", onKey);
-    window.addEventListener("agentty:open-palette", onOpen);
+    window.addEventListener("xibe:open-palette", onOpen);
     return () => {
       window.removeEventListener("keydown", onKey);
-      window.removeEventListener("agentty:open-palette", onOpen);
+      window.removeEventListener("xibe:open-palette", onOpen);
     };
   }, []);
 

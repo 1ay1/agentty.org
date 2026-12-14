@@ -3,10 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 
 /**
- * LiveTerminal — the REAL agentty binary, streamed into the browser.
+ * LiveTerminal — the REAL xibe binary, streamed into the browser.
  *
  * Connects to the live backend WebSocket (deploy/live/server.mjs), which
- * spawns agentty in a PTY pointed at a mock Ollama model. We render the raw
+ * spawns xibe in a PTY pointed at a mock Ollama model. We render the raw
  * PTY byte stream with xterm.js (self-hosted under /vendor/xterm so the static site needs no
  * bundler changes) and forward keystrokes + resizes back.
  *
@@ -148,7 +148,7 @@ export function LiveTerminal({ onUnavailable }: { onUnavailable: () => void }) {
       <div className="live-topbar">
         <div className="live-dots"><span /><span /><span /></div>
         <div className="live-title">
-          agentty — live demo
+          xibe — live demo
           <span className={`live-badge ${status}`}>
             {status === "connecting" ? "connecting…" : status === "live" ? "● LIVE · mock model" : "session ended"}
           </span>
@@ -160,12 +160,12 @@ export function LiveTerminal({ onUnavailable }: { onUnavailable: () => void }) {
         <div className="live-ended">
           <p>{endMsg || "The demo session ended."}</p>
           <button onClick={() => location.reload()}>↻ Start a new session</button>
-          <p className="live-fine">This ran the real agentty binary against a mock model. Install it for the real thing:</p>
-          <code>curl -fsSL https://agentty.org/install.sh | sh</code>
+          <p className="live-fine">This ran the real xibe binary against a mock model. Install it for the real thing:</p>
+          <code>curl -fsSL https://xibe.ai/install.sh | sh</code>
         </div>
       )}
       <div className="live-hint">
-        Real agentty TUI · mock model · sandboxed throwaway workspace ·{" "}
+        Real xibe TUI · mock model · sandboxed throwaway workspace ·{" "}
         <kbd>^C</kbd> quit · <kbd>^K</kbd> palette · type to chat
       </div>
     </div>

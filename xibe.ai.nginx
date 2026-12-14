@@ -1,7 +1,7 @@
 # Rich log format for analytics: adds request time, referer, host on top of
 # the standard combined fields. GoAccess parses this via the matching
 # log-format string in its config (see analytics/goaccess.conf).
-log_format agentty_detailed '$remote_addr - $remote_user [$time_local] '
+log_format xibe_detailed '$remote_addr - $remote_user [$time_local] '
                             '"$request" $status $body_bytes_sent '
                             '"$http_referer" "$http_user_agent" '
                             'rt=$request_time host=$host';
@@ -10,20 +10,20 @@ log_format agentty_detailed '$remote_addr - $remote_user [$time_local] '
 # each page as 80-column ANSI text from /t/<path>/index.ansi instead of HTML.
 # Browsers never match. Cloudflare doesn't cache extensionless pages, so the
 # edge never mixes the two (keep it that way: no "cache everything" rule).
-map $http_user_agent $agentty_term {
+map $http_user_agent $xibe_term {
     default                                                              0;
     "~*^(curl|wget|httpie|xh|fetch|aria2|libfetch|lynx|w3m|links)\b"     1;
 }
 
 # the request path without its query string, for falling back to the HTML page
-map $request_uri $agentty_req_path {
+map $request_uri $xibe_req_path {
     "~^(?<p>[^?]*)"  $p;
 }
 
 server {
     listen 80;
     listen [::]:80;
-    server_name agentty.org www.agentty.org;
+    server_name xibe.ai www.xibe.ai;
 
     location /.well-known/acme-challenge/ {
         root /var/www/certbot;
@@ -37,27 +37,27 @@ server {
     listen 443 ssl;
     listen [::]:443 ssl;
     http2 on;
-    server_name agentty.org www.agentty.org;
+    server_name xibe.ai www.xibe.ai;
 
-    ssl_certificate /etc/letsencrypt/live/agentty.org/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/agentty.org/privkey.pem;
+    ssl_certificate /etc/letsencrypt/live/xibe.ai/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/xibe.ai/privkey.pem;
 
     ssl_session_timeout 1d;
-    ssl_session_cache shared:AgenttyOrgSSL:10m;
+    ssl_session_cache shared:XibeOrgSSL:10m;
     ssl_session_tickets off;
     ssl_protocols TLSv1.2 TLSv1.3;
     ssl_ciphers ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384;
     ssl_prefer_server_ciphers off;
 
-    if ($host = www.agentty.org) {
-        return 301 https://agentty.org$request_uri;
+    if ($host = www.xibe.ai) {
+        return 301 https://xibe.ai$request_uri;
     }
 
-    root /var/www/agentty.org;
+    root /var/www/xibe.ai;
     index index.html;
 
     # Dedicated detailed log for this site only (consumed by GoAccess).
-    access_log /var/log/nginx/agentty.access.log agentty_detailed;
+    access_log /var/log/nginx/xibe.access.log xibe_detailed;
 
     add_header X-Frame-Options "SAMEORIGIN" always;
     add_header X-Content-Type-Options "nosniff" always;
@@ -83,8 +83,8 @@ server {
     set $csp "${csp}img-src 'self' data:; ";
     set $csp "${csp}font-src 'self' data:; ";
     set $csp "${csp}style-src 'self' 'unsafe-inline'; ";
-    set $csp "${csp}script-src 'self' 'unsafe-inline' https://analytics.agentty.org; ";
-    set $csp "${csp}connect-src 'self' https://analytics.agentty.org; ";
+    set $csp "${csp}script-src 'self' 'unsafe-inline' https://analytics.xibe.ai; ";
+    set $csp "${csp}connect-src 'self' https://analytics.xibe.ai; ";
     set $csp "${csp}upgrade-insecure-requests;";
     add_header Content-Security-Policy $csp always;
     # Trusted Types in report-only — satisfies the DOM-XSS audit without risking
@@ -113,10 +113,10 @@ server {
     # .html internally, but the *request* URI has no extension, so a
     # `~ \.html$` location would never match them.
     location / {
-        # curl agentty.org/docs/sandboxing → /t/docs/sandboxing/index.ansi.
+        # curl xibe.ai/docs/sandboxing → /t/docs/sandboxing/index.ansi.
         # Only extensionless page paths: /install.sh, /robots.txt, /md/*.md
         # and friends are untouched.
-        if ($agentty_term) {
+        if ($xibe_term) {
             rewrite ^/?$ /t/index.ansi last;
             rewrite ^/((?:[^./]+/)*[^./]+)/?$ /t/$1/index.ansi last;
         }
@@ -137,8 +137,8 @@ server {
         add_header Content-Security-Policy-Report-Only "require-trusted-types-for 'script'; trusted-types 'allow-duplicates'" always;
     }
 
-    # agentty.org/paste: one self-contained page (synced from agentty, the
-    # same bytes `agentty paste page` prints) with its own, stricter CSP in a
+    # xibe.ai/paste: one self-contained page (synced from xibe, the
+    # same bytes `xibe paste page` prints) with its own, stricter CSP in a
     # <meta> tag (connect-src 'none', one hashed script). The site's header
     # CSP is replaced here only so the page can preview what you paste
     # (blob: images); the page's own CSP still applies on top.
@@ -155,19 +155,25 @@ server {
         add_header Content-Security-Policy "default-src 'none'; connect-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob:; base-uri 'none'; form-action 'none'; frame-ancestors 'self'" always;
     }
 
-    # The README's picture of agentty: the home demo filmed by
+    # The README's picture of xibe: the home demo filmed by
     # deploy/recordings.sh. Lives outside the site build (and git), so the
     # deploy's rsync --delete never removes it and it never bloats the repo.
-    location = /agentty.gif {
-        root /var/www/agentty-media;
+    location = /xibe.gif {
+        root /var/www/xibe-media;
         add_header Cache-Control "public, max-age=3600" always;
         add_header X-Content-Type-Options "nosniff" always;
         add_header Access-Control-Allow-Origin "*" always;
     }
 
+    # URLs from before the rename (xibe was agentty): agentty.org/* already
+    # redirects here path-for-path; these map the paths that changed too.
+    location = /agentty.gif { return 301 /xibe.gif; }
+    location ~ ^/compare/agentty-vs-(.*)$ { return 301 /compare/xibe-vs-$1; }
+    location ~ ^/t/compare/agentty-vs-(.*)$ { return 301 /t/compare/xibe-vs-$1; }
+
     # The one-line installer advertised on the site & social cards.
     # Serve the raw shell script with a sane content-type and no caching
-    # so `curl -fsSL https://agentty.org/install.sh | sh` always gets latest.
+    # so `curl -fsSL https://xibe.ai/install.sh | sh` always gets latest.
     location = /install.sh {
         default_type text/x-shellscript;
         add_header Cache-Control "no-cache" always;
@@ -178,25 +184,25 @@ server {
     }
 
     # The terminal edition's pages (see the map above). A path with no terminal
-    # edition (agentty.org/paste, the dev terminal…) gets the normal page; a
+    # edition (xibe.ai/paste, the dev terminal…) gets the normal page; a
     # path with neither gets the terminal 404.
     location /t/ {
         default_type "text/plain";
         charset utf-8;
-        try_files $uri @agentty_html;
+        try_files $uri @xibe_html;
         error_page 404 /t/404/index.ansi;
         add_header Cache-Control "no-cache" always;
         add_header Vary "User-Agent" always;
         add_header X-Content-Type-Options "nosniff" always;
     }
 
-    location @agentty_html {
-        root /var/www/agentty.org;
-        try_files $agentty_req_path $agentty_req_path/index.html $agentty_req_path.html =404;
+    location @xibe_html {
+        root /var/www/xibe.ai;
+        try_files $xibe_req_path $xibe_req_path/index.html $xibe_req_path.html =404;
         error_page 404 /t/404/index.ansi;
     }
 
-    # curl -fsSL https://agentty.org/bench | sh — measure the agents on your machine.
+    # curl -fsSL https://xibe.ai/bench | sh — measure the agents on your machine.
     location = /bench {
         default_type "text/plain; charset=utf-8";
         add_header Cache-Control "no-cache" always;
@@ -219,7 +225,7 @@ server {
     # by convention even though we advertise an SVG icon. Serve the SVG there
     # (correct content-type) instead of returning a 404.
     location = /favicon.ico {
-        alias /var/www/agentty.org/favicon.svg;
+        alias /var/www/xibe.ai/favicon.svg;
         types { } default_type image/svg+xml;
         add_header Cache-Control "public, max-age=86400" always;
     }
@@ -230,7 +236,7 @@ server {
     }
 
     # GitHub webhook endpoint for the auto-deploy service. Proxies to the local
-    # listener (deploy/webhook.mjs, systemd: agentty-deploy-hook). The listener
+    # listener (deploy/webhook.mjs, systemd: xibe-deploy-hook). The listener
     # verifies GitHub's HMAC-SHA256 signature, so this path is safe to expose;
     # only a correctly-signed push/release from the watched repos triggers a
     # deploy. Everything else is rejected (401) or ignored (202).
@@ -248,13 +254,13 @@ server {
 }
 
 # ---------------------------------------------------------------------------
-# stats.agentty.org — GoAccess real-time HTML dashboard.
+# stats.xibe.ai — GoAccess real-time HTML dashboard.
 # Static report + live WebSocket feed. Protected by HTTP basic auth.
 # ---------------------------------------------------------------------------
 server {
     listen 80;
     listen [::]:80;
-    server_name stats.agentty.org;
+    server_name stats.xibe.ai;
     location /.well-known/acme-challenge/ { root /var/www/certbot; }
     location / { return 301 https://$host$request_uri; }
 }
@@ -263,19 +269,19 @@ server {
     listen 443 ssl;
     listen [::]:443 ssl;
     http2 on;
-    server_name stats.agentty.org;
+    server_name stats.xibe.ai;
 
-    ssl_certificate /etc/letsencrypt/live/agentty.org/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/agentty.org/privkey.pem;
+    ssl_certificate /etc/letsencrypt/live/xibe.ai/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/xibe.ai/privkey.pem;
     ssl_protocols TLSv1.2 TLSv1.3;
 
     root /var/lib/goaccess/html;
     index index.html;
 
     # Lock the dashboard behind basic auth — generate the file with:
-    #   sudo htpasswd -c /etc/nginx/agentty.htpasswd ayush
-    auth_basic           "agentty.org analytics";
-    auth_basic_user_file /etc/nginx/agentty.htpasswd;
+    #   sudo htpasswd -c /etc/nginx/xibe.htpasswd ayush
+    auth_basic           "xibe.ai analytics";
+    auth_basic_user_file /etc/nginx/xibe.htpasswd;
 
     location / {
         try_files $uri $uri/ /index.html;
@@ -298,13 +304,13 @@ server {
 }
 
 # ---------------------------------------------------------------------------
-# analytics.agentty.org — self-hosted Umami (client-side product analytics).
+# analytics.xibe.ai — self-hosted Umami (client-side product analytics).
 # Reverse-proxies the Umami container on 127.0.0.1:3001.
 # ---------------------------------------------------------------------------
 server {
     listen 80;
     listen [::]:80;
-    server_name analytics.agentty.org;
+    server_name analytics.xibe.ai;
     location /.well-known/acme-challenge/ { root /var/www/certbot; }
     location / { return 301 https://$host$request_uri; }
 }
@@ -313,10 +319,10 @@ server {
     listen 443 ssl;
     listen [::]:443 ssl;
     http2 on;
-    server_name analytics.agentty.org;
+    server_name analytics.xibe.ai;
 
-    ssl_certificate /etc/letsencrypt/live/agentty.org/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/agentty.org/privkey.pem;
+    ssl_certificate /etc/letsencrypt/live/xibe.ai/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/xibe.ai/privkey.pem;
     ssl_protocols TLSv1.2 TLSv1.3;
 
     # Umami serves its own dashboard UI + the /script.js tracker + /api ingest.

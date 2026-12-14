@@ -1,12 +1,12 @@
-// server.mjs — the live agentty backend.
+// server.mjs — the live xibe backend.
 //
 // 1. Boots a mock Ollama server on a random localhost port.
-// 2. Exposes a WebSocket. On connect it spawns the REAL agentty binary in a
+// 2. Exposes a WebSocket. On connect it spawns the REAL xibe binary in a
 //    PTY, in a throwaway sandbox workdir, pointed at the mock model via
-//    AGENTTY_OLLAMA_HOST. PTY output → browser; browser keystrokes → PTY.
+//    XIBE_OLLAMA_HOST. PTY output → browser; browser keystrokes → PTY.
 //
 // The browser renders the stream with xterm.js, so visitors drive the actual
-// agentty TUI — real composer, real streaming, real tool timeline — against a
+// xibe TUI — real composer, real streaming, real tool timeline — against a
 // free mock model. No cloud, no key, no repo access.
 
 import { WebSocketServer } from "ws";
@@ -18,7 +18,7 @@ import path from "node:path";
 import http from "node:http";
 
 const PORT = Number(process.env.LIVE_PORT || 8790);
-const AGENTTY_BIN = process.env.AGENTTY_BIN || "agentty";
+const XIBE_BIN = process.env.XIBE_BIN || "xibe";
 const MAX_SESSIONS = Number(process.env.LIVE_MAX_SESSIONS || 12);
 const MAX_PER_IP = Number(process.env.LIVE_MAX_PER_IP || 2);
 const SESSION_MS = Number(process.env.LIVE_SESSION_MS || 10 * 60 * 1000); // 10 min
@@ -32,7 +32,7 @@ const OLLAMA_HOST = `localhost:${mockPort}`;
 console.log(`[live] mock ollama on ${OLLAMA_HOST}`);
 // …and on a unix socket, which is the only thing the sandboxed sessions can
 // reach (bridge.mjs forwards their loopback :11434 to it).
-const SOCK_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "agentty-live-mock-"));
+const SOCK_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "xibe-live-mock-"));
 const MOCK_SOCK = path.join(SOCK_DIR, "mock.sock");
 const mockUnix = createMockOllama();
 await new Promise((r) => mockUnix.listen(MOCK_SOCK, r));
@@ -51,7 +51,7 @@ const httpServer = http.createServer((req, res) => {
 // Every session runs inside bubblewrap: the whole filesystem read-only, /home
 // and /tmp replaced by empty tmpfs (so nothing of the host user's — keys,
 // credentials, other sessions — is visible), its own pid/ipc/uts namespaces,
-// and only its throwaway workdir writable. agentty can run commands (Ctrl+G
+// and only its throwaway workdir writable. xibe can run commands (Ctrl+G
 // runs a reply's code block; MCP servers and hooks are config), so the
 // process is treated as hostile. LIVE_SANDBOX=0 turns this off for local dev.
 const BWRAP = process.env.LIVE_SANDBOX === "0" ? null : ["/usr/bin/bwrap", "/bin/bwrap"].find((p) => fs.existsSync(p)) ?? null;
@@ -59,7 +59,7 @@ if (!BWRAP && process.env.LIVE_SANDBOX !== "0") {
   console.error("[live] bubblewrap not found; refusing to start without a sandbox (LIVE_SANDBOX=0 to override)");
   process.exit(1);
 }
-const BIN_REAL = fs.realpathSync(AGENTTY_BIN.includes("/") ? AGENTTY_BIN : path.join("/usr/bin", AGENTTY_BIN));
+const BIN_REAL = fs.realpathSync(XIBE_BIN.includes("/") ? XIBE_BIN : path.join("/usr/bin", XIBE_BIN));
 const NODE = process.execPath;
 function sandboxed(work, args) {
   if (!BWRAP) return { file: BIN_REAL, args, ollama: OLLAMA_HOST, cwd: work, home: work };
@@ -67,43 +67,43 @@ function sandboxed(work, args) {
     "--ro-bind", "/", "/",
     "--tmpfs", "/home", "--tmpfs", "/tmp", "--tmpfs", "/root", "--tmpfs", "/opt",
     "--dev", "/dev", "--proc", "/proc",
-    "--ro-bind", BIN_REAL, "/opt/agentty/agentty",
-    "--ro-bind", BRIDGE, "/opt/agentty/bridge.mjs",
-    "--ro-bind", MOCK_SOCK, "/opt/agentty/mock.sock",
+    "--ro-bind", BIN_REAL, "/opt/xibe/xibe",
+    "--ro-bind", BRIDGE, "/opt/xibe/bridge.mjs",
+    "--ro-bind", MOCK_SOCK, "/opt/xibe/mock.sock",
     "--bind", work, "/home/demo",
     "--chdir", "/home/demo",
     "--setenv", "HOME", "/home/demo",
     "--unshare-net", "--unshare-pid", "--unshare-ipc", "--unshare-uts", "--unshare-cgroup-try",
     "--die-with-parent",
-    "--", NODE, "/opt/agentty/bridge.mjs", "/opt/agentty/mock.sock", "/opt/agentty/agentty", ...args,
+    "--", NODE, "/opt/xibe/bridge.mjs", "/opt/xibe/mock.sock", "/opt/xibe/xibe", ...args,
   ] };
 }
 
 const wss = new WebSocketServer({ server: httpServer, path: "/live/ws" });
 const sessions = new Set();
 
-// One sandboxed agentty for one browser. `io` is the transport:
+// One sandboxed xibe for one browser. `io` is the transport:
 // send(bytes) and close(reason).
 // Returns the session ({ write, resize, end }) or a string saying why not.
 export function startSession(ip, cols, rows, io) {
   const mine = [...sessions].filter((s) => s.ip === ip).length;
   if (sessions.size >= MAX_SESSIONS || mine >= MAX_PER_IP) return "Live demo is at capacity — try again in a minute.";
 
-  // throwaway sandbox workdir so agentty's filesystem tools have somewhere
+  // throwaway sandbox workdir so xibe's filesystem tools have somewhere
   // harmless to point at.
-  const work = fs.mkdtempSync(path.join(os.tmpdir(), "agentty-live-"));
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), "xibe-live-"));
   seedWorkspace(work);
 
-  const run = sandboxed(work, ["--provider", "ollama", "-m", "agentty-demo:latest"]);
+  const run = sandboxed(work, ["--provider", "ollama", "-m", "xibe-demo:latest"]);
   // a clean environment: nothing of the service's own (keys, tokens, paths)
   const env = {
     PATH: "/usr/local/bin:/usr/bin:/bin",
     LANG: process.env.LANG || "C.UTF-8",
     HOME: run.home,                     // isolate creds/threads to the workdir
-    AGENTTY_OLLAMA_HOST: run.ollama,    // point the real binary at the mock
+    XIBE_OLLAMA_HOST: run.ollama,    // point the real binary at the mock
     TERM: "xterm-256color",
     COLORTERM: "truecolor",
-    AGENTTY_PROFILE: "ask",
+    XIBE_PROFILE: "ask",
   };
 
   let pty;
@@ -117,7 +117,7 @@ export function startSession(ip, cols, rows, io) {
     });
   } catch (e) {
     cleanupDir(work);
-    return "Could not start agentty: " + e.message;
+    return "Could not start xibe: " + e.message;
   }
 
   const sess = { pty, work, ip, lastActivity: Date.now() };
@@ -135,7 +135,7 @@ export function startSession(ip, cols, rows, io) {
     else if (!flushT) flushT = setTimeout(flush, 12);
   });
 
-  pty.onExit(() => end("agentty exited"));
+  pty.onExit(() => end("xibe exited"));
 
   const hardTimer = setTimeout(() => end("session time limit reached"), SESSION_MS);
   const idleTimer = setInterval(() => {
@@ -162,7 +162,7 @@ export function startSession(ip, cols, rows, io) {
 
 wss.on("connection", (ws, req) => {
   const ip = String(req.headers["x-real-ip"] || req.socket.remoteAddress || "");
-  // the browser sends its terminal size up front (?cols=&rows=), so agentty
+  // the browser sends its terminal size up front (?cols=&rows=), so xibe
   // starts at that size and its first frame is final: no resize, no redraw
   const q = new URL(req.url || "/", "http://x").searchParams;
   const clamp = (v, lo, hi, d) => (Number.isFinite(+v) && +v > 0 ? Math.min(hi, Math.max(lo, +v | 0)) : d);
@@ -206,20 +206,20 @@ httpServer.listen(PORT, "127.0.0.1", () => {
 // ---- helpers -------------------------------------------------------------
 function seedWorkspace(dir) {
   try {
-    // agentty's own settings for the demo: its defaults (full motion), unless
+    // xibe's own settings for the demo: its defaults (full motion), unless
     // LIVE_MOTION says otherwise (0 full, 1 reduced, 2 off). Output is
     // frame-batched and the replay pauses underneath, so full motion costs a
     // phone ~4 long tasks in 6 s (measured, 4x CPU throttle).
     const motion = Number(process.env.LIVE_MOTION ?? 0);
-    fs.mkdirSync(path.join(dir, ".agentty"), { recursive: true, mode: 0o700 });
-    fs.writeFileSync(path.join(dir, ".agentty", "settings.json"), JSON.stringify({ ui: { motion } }) + "\n");
+    fs.mkdirSync(path.join(dir, ".xibe"), { recursive: true, mode: 0o700 });
+    fs.writeFileSync(path.join(dir, ".xibe", "settings.json"), JSON.stringify({ ui: { motion } }) + "\n");
   } catch {}
   try {
     fs.writeFileSync(path.join(dir, "README.md"),
-      "# demo workspace\n\nThis is a throwaway sandbox for the agentty live demo.\n" +
+      "# demo workspace\n\nThis is a throwaway sandbox for the xibe live demo.\n" +
       "Nothing here is real — the model is a mock and the directory is deleted when you leave.\n");
     fs.writeFileSync(path.join(dir, "hello.py"),
-      "def greet(name):\n    return f\"hello, {name}!\"\n\n\nprint(greet(\"agentty\"))\n");
+      "def greet(name):\n    return f\"hello, {name}!\"\n\n\nprint(greet(\"xibe\"))\n");
   } catch {}
 }
 

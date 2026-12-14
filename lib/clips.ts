@@ -1,5 +1,5 @@
 // The docs clips (scripts/demo-clips.mjs): short recordings of the real
-// agentty, pre-rendered to public/clips/<id>[-light].json. The docs show one
+// xibe, pre-rendered to public/clips/<id>[-light].json. The docs show one
 // when you hover a key that has a clip in that section ([[Ctrl+K]]) or a link
 // written as [the command palette](clip:command-palette). Only clips that are
 // recorded (both themes on disk) are offered.

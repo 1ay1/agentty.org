@@ -34,10 +34,10 @@ export function CommandPaletteLazy() {
     };
     // Arm on the first ⌘K, or on the first user interaction with the trigger.
     window.addEventListener("keydown", onKey);
-    window.addEventListener("agentty:open-palette", arm as EventListener);
+    window.addEventListener("xibe:open-palette", arm as EventListener);
     return () => {
       window.removeEventListener("keydown", onKey);
-      window.removeEventListener("agentty:open-palette", arm as EventListener);
+      window.removeEventListener("xibe:open-palette", arm as EventListener);
     };
   }, [armed]);
 

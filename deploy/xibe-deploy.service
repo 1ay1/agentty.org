@@ -1,5 +1,5 @@
 [Unit]
-Description=agentty.org autodeploy (backstop reconcile — pulls latest and rebuilds)
+Description=xibe.ai autodeploy (backstop reconcile — pulls latest and rebuilds)
 
 [Service]
 Type=oneshot

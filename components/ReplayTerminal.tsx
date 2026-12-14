@@ -7,7 +7,7 @@ import { makeRecolor } from "@/lib/recolor";
 import { activeScheme, SLOTS } from "@/lib/scheme";
 import base from "@/lib/demo-base-slots.generated.json";
 
-// the recording was made in agentty's Flexoki; with another scheme in force,
+// the recording was made in xibe's Flexoki; with another scheme in force,
 // every recorded colour is rebuilt from that scheme's slots (lib/recolor.ts)
 const baseSlots = base as { slots: string[]; dark: string[]; light: string[] };
 function schemeMap(t: DemoTheme): ((c: string) => string) | null {
@@ -18,7 +18,7 @@ function schemeMap(t: DemoTheme): ((c: string) => string) | null {
 }
 
 /**
- * ReplayTerminal — plays a REAL recorded agentty session as plain DOM.
+ * ReplayTerminal — plays a REAL recorded xibe session as plain DOM.
  *
  * Everything expensive happened at build time (scripts/build-demo-screen.mjs):
  * the PTY bytes were parsed by xterm.js, resampled to 30fps, cleaned of
@@ -40,7 +40,7 @@ function schemeMap(t: DemoTheme): ((c: string) => string) | null {
  *   - plays once, then stays on the finished session (a "replay" button
  *     appears); pauses off-screen / in background tabs; reduced-motion: the
  *     finished session, painted once
- *   - follows the site theme: the session was recorded in agentty's Flexoki
+ *   - follows the site theme: the session was recorded in xibe's Flexoki
  *     Dark and Flexoki Light themes (frame for frame the same run); switching
  *     the site theme swaps recordings and repaints at the same moment
  */
@@ -84,7 +84,7 @@ export function ReplayTerminal({
     const rowH = () => rh || (rh = rowEls[0]?.getBoundingClientRect().height || 16);   // fractional: rounding drifts 300 rows apart
     const onResize = () => { rh = 0; };
     window.addEventListener("resize", onResize, { passive: true });
-    // phones draw the recording at 15 fps: agentty's own spinners step at
+    // phones draw the recording at 15 fps: xibe's own spinners step at
     // ~11 fps, so nothing visible is lost, and half the frames is half the
     // style/layout/paint work on the device that can least afford it
     const minGap = matchMedia("(max-width: 720px)").matches ? 1000 / 15 : 0;
@@ -163,7 +163,7 @@ export function ReplayTerminal({
         else stale.set(y, segs);
       }
       pendingRows.length = 0;
-      // agentty draws its conversation from where the cursor was, under the
+      // xibe draws its conversation from where the cursor was, under the
       // cleared welcome screen, so the buffer starts with blank rows. While
       // everything fits on one screen they're the real terminal's top; once
       // the session scrolls, scrolling back up would only find that gap, so
@@ -230,7 +230,7 @@ export function ReplayTerminal({
       while (i < data.frames.length && due[i] <= tick) queue(data.frames[i++]);
       if (pendingRows.length) flush();
       if (i >= data.frames.length) return finish();   // play once, stay on the result
-      // sleep until the next recorded frame is due (agentty waiting on the
+      // sleep until the next recorded frame is due (xibe waiting on the
       // model is seconds of nothing), then wake on a vsync to draw it
       const wait = ((due[i] - tick) * 1000) / data.fps;
       if (wait > 24) { sleeper = window.setTimeout(() => { sleeper = 0; raf = requestAnimationFrame(loop); }, wait - 12); raf = -1; }
@@ -410,7 +410,7 @@ export function ReplayTerminal({
     };
     paintColours();
     const onScheme = () => paintColours();
-    window.addEventListener("agentty:scheme-change", onScheme);
+    window.addEventListener("xibe:scheme-change", onScheme);
 
     // the site theme toggle: before the player loads, CSS already shows the
     // matching opening frame; after, swap recordings
@@ -427,7 +427,7 @@ export function ReplayTerminal({
       if (sleeper) clearTimeout(sleeper);
       io.disconnect();
       mo.disconnect();
-      window.removeEventListener("agentty:scheme-change", onScheme);
+      window.removeEventListener("xibe:scheme-change", onScheme);
       canvas?.destroy();
       grid.removeEventListener("pointerdown", onGrab, { capture: true } as EventListenerOptions);
       document.removeEventListener("keydown", onKeys, true);
@@ -455,7 +455,7 @@ export function ReplayTerminal({
         <button type="button" className="replay-again" hidden>replay ↻</button>
       </div>
       <p className="sr-only">
-        Recorded agentty session: it reasons about the failing test, plans the work and maps the repo, runs the failing tests and
+        Recorded xibe session: it reasons about the failing test, plans the work and maps the repo, runs the failing tests and
         reads the git history, searches the code by meaning, by text, by file pattern and by symbol,
         queries the config, reads, outlines and filters the source, sends a subagent to find every
         caller, edits resolve() to use the token cache, patches the cache and writes a regression

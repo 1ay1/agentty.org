@@ -10,9 +10,9 @@
  "method": "fresh empty HOME per tool, no login, no network needed; runs interleaved round-robin across tools so background load is shared equally",
  "tools": [
   {
-   "id": "agentty",
-   "name": "agentty",
-   "version": "agentty 0.9.51",
+   "id": "xibe",
+   "name": "xibe",
+   "version": "xibe 0.9.51",
    "startupMs": {
     "median": 2.6,
     "p10": 2.3,

@@ -12,13 +12,13 @@ export function Breadcrumb({ title }: { title: string }) {
   );
 }
 
-export function EditThisPage({ path, repo = "agentty.org" }: { path: string; repo?: string }) {
-  // docs pages live in the agentty repo (repo="agentty"); everything else in the
-  // site repo ("agentty.org"). Both edit on the master branch.
+export function EditThisPage({ path, repo = "xibe.ai" }: { path: string; repo?: string }) {
+  // docs pages live in the xibe repo (repo="xibe"); everything else in the
+  // site repo ("xibe.ai"). Both edit on the master branch.
   const base =
-    repo === "agentty"
+    repo === "xibe"
       ? "https://github.com/agentty-org/agentty"
-      : "https://github.com/1ay1/agentty.org";
+      : "https://github.com/1ay1/xibe.ai";
   return (
     <div className="edit-page">
       <a

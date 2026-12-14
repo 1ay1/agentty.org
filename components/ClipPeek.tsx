@@ -5,7 +5,7 @@ import { GLYPH_CSS, styleRule, type Screen } from "@/lib/replay";
 
 /**
  * ClipPeek — hover (or focus, or tap) anything marked data-clip in the docs
- * and a small window plays that clip: a short recording of the real agentty
+ * and a small window plays that clip: a short recording of the real xibe
  * doing what the text describes (scripts/demo-clips.mjs). Clips load only
  * when asked for, follow the site theme, loop while you look, and stop the
  * moment you leave. One delegated listener; nothing runs until you hover.
@@ -51,7 +51,7 @@ export function ClipPeek() {
     pop.setAttribute("role", "tooltip");
     pop.hidden = true;
     pop.innerHTML =
-      `<div class="clip-peek-head"><span class="clip-peek-mark">▌</span> agentty <span class="clip-peek-title"></span></div>` +
+      `<div class="clip-peek-head"><span class="clip-peek-mark">▌</span> xibe <span class="clip-peek-title"></span></div>` +
       `<div class="replay clip-peek-term"><div class="replay-screen"><div class="replay-grid"></div></div></div>`;
     document.body.append(pop);
     const grid = pop.querySelector<HTMLDivElement>(".replay-grid")!;

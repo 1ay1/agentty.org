@@ -1,5 +1,5 @@
 [Unit]
-Description=GoAccess real-time analytics dashboard for agentty.org
+Description=GoAccess real-time analytics dashboard for xibe.ai
 After=network.target nginx.service
 
 [Service]

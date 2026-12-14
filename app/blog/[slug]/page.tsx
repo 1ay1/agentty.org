@@ -23,7 +23,7 @@ export async function generateMetadata({
   return {
     title: seoTitle(post.title),
     description: seoDescription(post.excerpt),
-    keywords: [...post.tags, "agentty", "agent harness", "terminal coding agent", "claude code alternative"],
+    keywords: [...post.tags, "xibe", "agent harness", "terminal coding agent", "claude code alternative"],
     authors: [{ name: post.author, url: site.github }],
     alternates: { canonical: `/blog/${slug}` },
     openGraph: {
@@ -36,13 +36,13 @@ export async function generateMetadata({
       section: post.tags[0] ?? "Engineering",
       tags: post.tags,
       url,
-      siteName: "agentty",
+      siteName: "xibe",
     },
     twitter: {
       card: "summary_large_image",
       title: post.title,
       description: post.excerpt,
-      creator: "@agentty",
+      creator: "@xibe",
     },
   };
 }
@@ -80,7 +80,7 @@ export default async function BlogPost({
         author: { "@type": "Person", name: post.author, url: site.github },
         publisher: {
           "@type": "Organization",
-          name: "agentty",
+          name: "xibe",
           url: site.url,
           logo: { "@type": "ImageObject", url: `${site.url}/favicon.svg` },
         },

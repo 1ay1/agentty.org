@@ -5,7 +5,7 @@ import { slash } from "@/lib/url";
 export const dynamic = "force-static";
 
 // llms-full.txt: every docs page as Markdown in one file, in reading order —
-// what AI assistants and answer engines ingest to answer questions about agentty.
+// what AI assistants and answer engines ingest to answer questions about xibe.
 export function GET() {
   const docs = new Map(getAllDocs().map((d) => [slash(d.href), d]));
   let out = `# ${site.name} documentation\n\n> ${site.url}/docs/ — every page below, in order. Each page also lives at ${site.url}/md/<page>.md\n\n`;

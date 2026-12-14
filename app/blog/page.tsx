@@ -4,10 +4,10 @@ import { getAllPosts, formatDate } from "@/lib/blog";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: { absolute: "Blog · agentty — notes from building an agent harness" },
+  title: { absolute: "Blog · xibe — notes from building an agent harness" },
   description: `Release notes, performance deep dives, and design notes from the ${site.name} project — the native C++26 claude-code alternative.`,
   keywords: [
-    "agentty blog",
+    "xibe blog",
     "agent harness",
     "terminal coding agent",
     "claude code alternative",
@@ -20,10 +20,10 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: "website",
-    title: "agentty blog",
+    title: "xibe blog",
     description: `Release notes, performance deep dives, and design notes from the ${site.name} project.`,
     url: `${site.url}/blog/`,
-    siteName: "agentty",
+    siteName: "xibe",
   },
 };
 
@@ -36,11 +36,11 @@ export default function BlogIndex() {
       {
         "@type": "Blog",
         "@id": `${site.url}/blog/#blog`,
-        name: "agentty blog",
+        name: "xibe blog",
         description: `Release notes, performance deep dives, and design notes from the ${site.name} project.`,
         url: `${site.url}/blog/`,
         inLanguage: "en",
-        publisher: { "@type": "Organization", name: "agentty", url: site.url },
+        publisher: { "@type": "Organization", name: "xibe", url: site.url },
       },
       {
         "@type": "ItemList",

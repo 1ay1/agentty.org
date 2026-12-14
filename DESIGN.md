@@ -1,6 +1,6 @@
 # Design
 
-agentty.org should look like the program: something a terminal could draw,
+xibe.ai should look like the program: something a terminal could draw,
 or text a man page could hold. If an element needs an illustration, an icon
 or an animation to work, it doesn't belong.
 
@@ -35,9 +35,9 @@ or an animation to work, it doesn't belong.
 
 - One monospace face. Two weights.
 - Flat colours: ink in three shades (`--text`, `--text-dim`, `--text-faint`),
-  one accent, and a few colours that mean something, the way agentty colours
+  one accent, and a few colours that mean something, the way xibe colours
   its own output. Never decoration:
-  - **magenta** (the accent), spent rarely: agentty, the `$` prompt, its own
+  - **magenta** (the accent), spent rarely: xibe, the `$` prompt, its own
     bar, the nav's `>`, the selected item, and link underlines (the text
     turns magenta only on hover)
   - **cyan**: structure and places. Section headings (`##`), paths, files,
@@ -45,7 +45,7 @@ or an animation to work, it doesn't belong.
   - **green**: commands you'd type (a program with arguments), and tips
   - **yellow**: environment variables, flags and settings, and warnings
   - **blue**: names from code: `resolve()`, `std::move`, `no_new_privs`,
-    `TIOCSTI`, agentty's tool names (`read`, `grep`), protocol methods
+    `TIOCSTI`, xibe's tool names (`read`, `grep`), protocol methods
   - **orange**: values: modes and states (`none`, `partial`, `ask`), numbers,
     strings, `true` / `false`, model names
   Inline code is classified at build time (lib/markdown.ts `codeKind`);
@@ -66,8 +66,8 @@ or an animation to work, it doesn't belong.
 ## Motion
 
 - Motion only where it carries information: the wordmark (a faithful port
-  of agentty's welcome screen), the replayed demo (the program itself), the
-  header's `▌` (agentty's cursor). The benchmark bars are static. No smooth
+  of xibe's welcome screen), the replayed demo (the program itself), the
+  header's `▌` (xibe's cursor). The benchmark bars are static. No smooth
   scroll, no scroll effects. Hover changes colour or underline only.
 - Page changes are instant and still: the new page replaces the old in one
   frame, the nav and docs sidebar never move, and the sidebar scrolls only
@@ -90,17 +90,17 @@ or an animation to work, it doesn't belong.
 - A mode line along the bottom (desktop): the file you're reading, the
   section, the scheme, `Top / 42% / Bot`. Key messages show there, like
   vim's message line.
-- One colour control, `theme` in the header (`t`): agentty's own dark and
+- One colour control, `theme` in the header (`t`): xibe's own dark and
   light first, then all 615 schemes from maya's `schemes.hpp`
   (scripts/gen-themes.mjs → public/themes.json), mapped onto the site's
-  tokens by the same slots agentty uses. Picking one previews it live. The
+  tokens by the same slots xibe uses. Picking one previews it live. The
   recorded demos repaint in it too (lib/recolor.ts): each recorded colour is
   projected, in OKLab, onto the blend of two Flexoki slots it came from, and
   that blend is rebuilt from the new scheme's slots, so fades, gradients and
   dimmed text survive the change.
 - The header reports the page's own weight (`187 KB · 0 cookies`), measured
-  by the browser: the site measures itself the way it measures agentty.
-- Printed, a page reads like a man page: `AGENTTY(1)` running header, CAPS
+  by the browser: the site measures itself the way it measures xibe.
+- Printed, a page reads like a man page: `XIBE(1)` running header, CAPS
   section names, indented body, no navigation.
 - Notes go in the margin: `[^id]` in markdown, `[^id]: text` on its own line.
   On a wide blog page they sit in a column beside the line that cites them;
@@ -111,20 +111,20 @@ or an animation to work, it doesn't belong.
 
 ## The terminal edition
 
-`curl agentty.org/<any page>` returns that page rendered for an 80-column
+`curl xibe.ai/<any page>` returns that page rendered for an 80-column
 terminal (lib/term.ts, lib/term-pages.ts → out/t/**/index.ansi; nginx routes
-command-line clients there, deploy/agentty-term.nginx). Same rules as the
+command-line clients there, deploy/xibe-term.nginx). Same rules as the
 web: text edge at column 4, `##` / `-` / `$` hung into the margin, one
 accent, faint for the quiet parts. Colours are the terminal's own 16, so it
 follows the reader's theme. Links are OSC 8. Nothing is wider than 80
 columns unless the source line itself is (then it's placed, never mangled).
 
-`curl -fsSL agentty.org/bench | sh` (public/bench) measures the agents on
+`curl -fsSL xibe.ai/bench | sh` (public/bench) measures the agents on
 the reader's own machine and draws the same bars.
 
 ## Docs that can't lie
 
-A ```` ```run ```` block holds one `agentty …` command. At build,
+A ```` ```run ```` block holds one `xibe …` command. At build,
 scripts/capture-output.mjs runs it against the real binary and the docs show
 the real output, labelled `output from v0.9.51, captured at build`.
 
@@ -132,13 +132,13 @@ the real output, labelled `output from v0.9.51, captured at build`.
 
 Hover (or tap, or focus) a key like `Ctrl+K`, or a phrase with a dotted
 magenta underline, and a small window plays a few seconds of the real
-agentty doing it. Clips are recorded from the binary in a PTY with a scripted
+xibe doing it. Clips are recorded from the binary in a PTY with a scripted
 model, in both themes, load only when asked for, and re-record themselves
-when agentty changes (RECORDINGS.md). In markdown: any `[[key]]` with a clip
+when xibe changes (RECORDINGS.md). In markdown: any `[[key]]` with a clip
 lights up by itself; `[text](clip:<id>)` marks a phrase. Raw markdown and the
 terminal edition show plain text.
 
 ## Not this
 
 No fake `ls -la` listings, typing animations, ASCII-art borders or other
-terminal costume. A touch belongs only if agentty itself would do it.
+terminal costume. A touch belongs only if xibe itself would do it.

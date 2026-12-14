@@ -1,0 +1,59 @@
+# agentty.org — the site's name before the rename. Everything moved to xibe.ai,
+# path for path: https://agentty.org/<p> → https://xibe.ai/<p>, and the same
+# for the www/dev/stats/analytics hosts. `curl -fsSL agentty.org/install.sh | sh`
+# keeps working because -L follows the 301.
+#
+# deploy.sh installs this as /etc/nginx/sites-available/agentty.org (replacing
+# the old site vhost) and drops the old dev.agentty.org vhost, which this
+# file now covers.
+
+map $host $agentty_org_target {
+    default                   xibe.ai;
+    dev.agentty.org           dev.xibe.ai;
+    stats.agentty.org         stats.xibe.ai;
+    analytics.agentty.org     analytics.xibe.ai;
+}
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name agentty.org www.agentty.org dev.agentty.org stats.agentty.org analytics.agentty.org;
+
+    location /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+    location / {
+        return 301 https://$agentty_org_target$request_uri;
+    }
+}
+
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name agentty.org www.agentty.org dev.agentty.org stats.agentty.org analytics.agentty.org;
+
+    ssl_certificate /etc/letsencrypt/live/agentty.org/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/agentty.org/privkey.pem;
+    ssl_session_timeout 1d;
+    ssl_session_cache shared:AgenttyOrgRedirectSSL:1m;
+    ssl_session_tickets off;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_prefer_server_ciphers off;
+
+    # Webhooks configured before the rename still point here, and GitHub
+    # doesn't follow redirects: keep proxying them to the deploy listener.
+    location = /_deploy-hook {
+        proxy_pass http://127.0.0.1:9099/;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Hub-Signature-256 $http_x_hub_signature_256;
+        proxy_set_header X-GitHub-Event $http_x_github_event;
+        proxy_read_timeout 30s;
+    }
+
+    location / {
+        return 301 https://$agentty_org_target$request_uri;
+    }
+}

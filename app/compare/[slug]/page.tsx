@@ -22,7 +22,7 @@ export async function generateMetadata({
     title: seoTitle(page.title),
     description: seoDescription(page.description),
     keywords: [
-      `agentty vs ${page.competitor}`,
+      `xibe vs ${page.competitor}`,
       `${page.competitor} alternative`,
       "agent harness",
       "terminal coding agent",
@@ -35,7 +35,7 @@ export async function generateMetadata({
       description: page.description,
       type: "article",
       url: `${site.url}${page.href}/`,
-      siteName: "agentty",
+      siteName: "xibe",
       images: [`${site.url}/opengraph-image`],
     },
     twitter: {
@@ -62,10 +62,10 @@ export default async function ComparePage({
     headline: page.title,
     description: page.description,
     dateModified: page.updated,
-    author: { "@type": "Organization", name: "agentty" },
+    author: { "@type": "Organization", name: "xibe" },
     mainEntityOfPage: `${site.url}${page.href}/`,
     about: [
-      { "@type": "SoftwareApplication", name: "agentty", applicationCategory: "DeveloperApplication" },
+      { "@type": "SoftwareApplication", name: "xibe", applicationCategory: "DeveloperApplication" },
       { "@type": "SoftwareApplication", name: page.competitor, applicationCategory: "DeveloperApplication" },
     ],
   };
@@ -73,7 +73,7 @@ export default async function ComparePage({
   return (
     <div className="page">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <p className="kicker">agentty vs {page.competitor}</p>
+      <p className="kicker">xibe vs {page.competitor}</p>
       <h1>{page.title}</h1>
       {page.verdict && (
         <p className="lead">

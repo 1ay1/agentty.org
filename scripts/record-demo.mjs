@@ -1,4 +1,4 @@
-// record-demo.mjs — drive the REAL agentty binary through a genuine coding task
+// record-demo.mjs — drive the REAL xibe binary through a genuine coding task
 // against a scripted OpenAI-compatible mock model (posing as local Ollama on
 // :11434), and capture the PTY byte stream with timing (demo/session.json),
 // then pre-render it to lib/demo-screen.json (scripts/build-demo-screen.mjs),
@@ -6,9 +6,9 @@
 //
 //   node scripts/record-demo.mjs [out.json]      (needs bwrap + python3)
 //   DEMO_THEME="Flexoki Light" node scripts/record-demo.mjs
-//     records the same session in agentty's light theme → demo/session-light.json
+//     records the same session in xibe's light theme → demo/session-light.json
 //     and lib/demo-screen-light.json (the site shows whichever matches its theme)
-//   AGENTTY_BIN=/path/to/agentty overrides the binary.
+//   XIBE_BIN=/path/to/xibe overrides the binary.
 //
 // Output: { cols, rows, frames: [[delay_ms, utf8_text], ...] }
 import http from "node:http";
@@ -29,31 +29,31 @@ if (CLIP_ID && !CLIP) throw new Error(`no clip "${CLIP_ID}" in scripts/demo-clip
 const sfx = LIGHT ? "-light" : "";
 const OUT = process.argv[2] || path.join(ROOT, CLIP ? `demo/clips/${CLIP_ID}${sfx}.json` : `demo/session${sfx}.json`);
 const SCREEN = process.argv[3] || path.join(ROOT, CLIP ? `public/clips/${CLIP_ID}${sfx}.json` : `lib/demo-screen${sfx}.json`);
-// The binary: AGENTTY_BIN, else the LATEST GitHub release (so the demo always
+// The binary: XIBE_BIN, else the LATEST GitHub release (so the demo always
 // shows the current UI), downloaded once into the temp dir.
 async function latestRelease() {
   // the releases/latest page redirects to /tag/vX.Y.Z — no API, no rate limit
   const r = await fetch("https://github.com/agentty-org/agentty/releases/latest", { redirect: "manual" });
   const tag = (r.headers.get("location") || "").split("/tag/")[1];
   if (!tag) throw new Error(`can't resolve the latest release (HTTP ${r.status})`);
-  const dest = path.join(os.tmpdir(), `agentty-${tag}`);
+  const dest = path.join(os.tmpdir(), `xibe-${tag}`);
   if (!fs.existsSync(dest)) {
-    const bin = await fetch(`https://github.com/agentty-org/agentty/releases/download/${tag}/agentty-linux-x86_64`);
+    const bin = await fetch(`https://github.com/agentty-org/agentty/releases/download/${tag}/xibe-linux-x86_64`);
     if (!bin.ok) throw new Error(`download ${bin.status}`);
     fs.writeFileSync(dest, Buffer.from(await bin.arrayBuffer()), { mode: 0o755 });
   }
-  console.log(`using agentty ${tag} from GitHub releases`);
+  console.log(`using xibe ${tag} from GitHub releases`);
   return dest;
 }
-const AGENTTY_BIN = process.env.AGENTTY_BIN || await latestRelease();
+const XIBE_BIN = process.env.XIBE_BIN || await latestRelease();
 const MODEL = "qwen3-coder:30b";
-// 34 rows: agentty's full first-run welcome (wordmark, tagline, chips, starters,
+// 34 rows: xibe's full first-run welcome (wordmark, tagline, chips, starters,
 // theme note, hints) needs it; between 28 and 32 rows its top runs off screen
 const COLS = CLIP?.cols ?? 96, ROWS = CLIP?.rows ?? 34;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// ── a tiny, real Python project for agentty to work on ──────────────────────────
-const SCRATCH = fs.mkdtempSync(path.join(os.tmpdir(), "agentty-demo-"));
+// ── a tiny, real Python project for xibe to work on ──────────────────────────
+const SCRATCH = fs.mkdtempSync(path.join(os.tmpdir(), "xibe-demo-"));
 const HOME = path.join(SCRATCH, "home");
 const work = path.join(HOME, "app");
 fs.mkdirSync(work, { recursive: true });
@@ -126,20 +126,20 @@ for (const [msg, paths] of history) { git("add", ...paths); git("commit", "-q", 
 git("add", "-A");
 git("commit", "-q", "-m", "tests: resolve() hits the network once per user");
 
-// agentty's own settings (what the Appearance → Scheme picker writes): the
-// demo renders in the Flexoki Dark theme; everything else is agentty's default.
+// xibe's own settings (what the Appearance → Scheme picker writes): the
+// demo renders in the Flexoki Dark theme; everything else is xibe's default.
 const THEME = process.env.DEMO_THEME || "Flexoki Dark";
-// the terminal's own default colours for that scheme: agentty asks for them
+// the terminal's own default colours for that scheme: xibe asks for them
 // (OSC 10/11) and the replay paints its background/foreground with them
 const TERM_COLORS = /light/i.test(THEME) ? { fg: "#100f0f", bg: "#fffcf0" } : { fg: "#cecdc3", bg: "#100f0f" };
-fs.mkdirSync(path.join(HOME, ".agentty"), { recursive: true });
+fs.mkdirSync(path.join(HOME, ".xibe"), { recursive: true });
 // a clip may set more of the Appearance (shape, thinking animation…) via `ui`
-fs.writeFileSync(path.join(HOME, ".agentty/settings.json"), JSON.stringify({ ui: { theme: THEME, ...(CLIP?.ui ?? {}) } }, null, 2));
+fs.writeFileSync(path.join(HOME, ".xibe/settings.json"), JSON.stringify({ ui: { theme: THEME, ...(CLIP?.ui ?? {}) } }, null, 2));
 
 // ── the scripted model ──────────────────────────────────────────────────────────────────────
 // One step per model turn (counted by assistant messages since the prompt):
 // optional prose, then a batch of tool calls (several = a parallel batch,
-// which agentty runs concurrently) or the final answer.
+// which xibe runs concurrently) or the final answer.
 const TODOS = (done) => ({ display_description: "Plan", todos: [
   "Reproduce the failing test", "Find the token cache", "Make resolve() cache-first",
   "Add a regression test", "Review the change",
@@ -223,7 +223,7 @@ const send = (res, o) => res.write(`data: ${JSON.stringify(o)}\n\n`);
 // stream text in small word-ish pieces at a natural pace
 // The mock model behaves like a real fast model: a short think before the
 // first token, then a steady stream (~80 tok/s, ~4 chars per token). That is
-// the only pacing; agentty itself and every tool run at real speed.
+// the only pacing; xibe itself and every tool run at real speed.
 const MODEL_TTFT_MS = Number(process.env.DEMO_TTFT_MS ?? 700);
 const MODEL_CHARS_PER_S = Number(process.env.DEMO_CHARS_PER_S ?? 320);
 const charDelay = (n) => sleep((n * 1000) / MODEL_CHARS_PER_S);
@@ -277,7 +277,7 @@ async function respond(res, messages) {
 
 const srv = http.createServer((req, res) => {
   const url = req.url || "/";
-  if (url.startsWith("/api/")) {           // not native Ollama → agentty uses /v1
+  if (url.startsWith("/api/")) {           // not native Ollama → xibe uses /v1
     res.writeHead(404); return res.end();
   }
   if (req.method === "GET" && url.includes("models")) {
@@ -289,7 +289,7 @@ const srv = http.createServer((req, res) => {
     req.on("data", (c) => (body += c));
     req.on("end", async () => {
       const b = JSON.parse(body);
-      // DEMO_DUMP_TOOLS=file: write the tool schemas agentty offers the model
+      // DEMO_DUMP_TOOLS=file: write the tool schemas xibe offers the model
       if (process.env.DEMO_DUMP_TOOLS && b.tools?.length) fs.writeFileSync(process.env.DEMO_DUMP_TOOLS, JSON.stringify(b.tools, null, 1));
       res.writeHead(200, { "content-type": "text/event-stream" });
       if (!b.tools || !b.tools.length) {          // side request: thread title
@@ -317,7 +317,7 @@ const frames = [];
 const MARKS = {};
 const t0 = Date.now();
 let last = t0;
-const env = { ...process.env, HOME: "/home/dev", USER: "dev", TERM: "xterm-256color", COLORTERM: "truecolor", AGENTTY_PROFILE: "write",
+const env = { ...process.env, HOME: "/home/dev", USER: "dev", TERM: "xterm-256color", COLORTERM: "truecolor", XIBE_PROFILE: "write",
 };
 for (const k of ["NO_COLOR", "PAGER", "GIT_TERMINAL_PROMPT", "CI"]) delete env[k];
 // present the project at a neutral /home/dev/app so no host paths leak into the recording
@@ -325,9 +325,9 @@ const pty = ptySpawn("bwrap", [
   "--dev-bind", "/", "/",
   "--tmpfs", "/home",
   "--bind", HOME, "/home/dev",
-  "--ro-bind", AGENTTY_BIN, "/home/dev/.local/bin/agentty",
+  "--ro-bind", XIBE_BIN, "/home/dev/.local/bin/xibe",
   "--chdir", "/home/dev/app",
-  "/home/dev/.local/bin/agentty", "--provider", "ollama", "-m", MODEL,
+  "/home/dev/.local/bin/xibe", "--provider", "ollama", "-m", MODEL,
 ], {
   name: "xterm-256color", cols: COLS, rows: ROWS, cwd: work, env,
 });
@@ -361,7 +361,7 @@ if (CLIP) {
   }
 } else {
   const prompt = "test_handler is failing — make resolve() use the token cache and add a test";
-  // one keystroke per 30fps tick: agentty redraws on every key, so a steady
+  // one keystroke per 30fps tick: xibe redraws on every key, so a steady
   // cadence gives the replay an even frame rate while typing
   for (const ch of prompt) { pty.write(ch); await sleep(1000 / 30); }
   await sleep(1000 / 30);

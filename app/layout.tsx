@@ -31,16 +31,16 @@ export const viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: "agentty — the agent harness for your terminal",
-    template: "%s · agentty",
+    default: "xibe — the agent harness for your terminal",
+    template: "%s · xibe",
   },
   description: seoDescription(site.description),
-  applicationName: "agentty",
+  applicationName: "xibe",
   generator: "Next.js",
   referrer: "strict-origin-when-cross-origin",
   category: "technology",
   keywords: [
-    "agentty",
+    "xibe",
     "claude code",
     "claude code alternative",
     "claude cli",
@@ -63,25 +63,25 @@ export const metadata: Metadata = {
     "open source claude code",
     "no node ai cli",
   ],
-  authors: [{ name: "agentty contributors", url: site.github }],
-  creator: "agentty contributors",
-  publisher: "agentty",
+  authors: [{ name: "xibe contributors", url: site.github }],
+  creator: "xibe contributors",
+  publisher: "xibe",
   alternates: {
     canonical: "/",
   },
   openGraph: {
     type: "website",
     url: site.url,
-    title: "agentty — the agent harness for your terminal",
+    title: "xibe — the agent harness for your terminal",
     description: seoDescription(site.description),
-    siteName: "agentty",
+    siteName: "xibe",
     locale: "en_US",
   },
   twitter: {
     card: "summary_large_image",
-    title: "agentty — the agent harness for your terminal",
+    title: "xibe — the agent harness for your terminal",
     description: seoDescription(site.description),
-    creator: "@agentty",
+    creator: "@xibe",
   },
   robots: {
     index: true,
@@ -112,8 +112,8 @@ const jsonLd = {
     {
       "@type": "SoftwareApplication",
       "@id": `${site.url}/#software`,
-      name: "agentty",
-      alternateName: ["agent++", "agentty cli"],
+      name: "xibe",
+      alternateName: ["agent++", "xibe cli"],
       applicationCategory: "DeveloperApplication",
       applicationSubCategory: "AI Agent Harness",
       operatingSystem: "Linux, macOS, Windows",
@@ -136,7 +136,7 @@ const jsonLd = {
       "@type": "WebSite",
       "@id": `${site.url}/#website`,
       url: site.url,
-      name: "agentty",
+      name: "xibe",
       description: site.tagline,
       publisher: { "@id": `${site.url}/#org` },
       potentialAction: {
@@ -151,7 +151,7 @@ const jsonLd = {
     {
       "@type": "Organization",
       "@id": `${site.url}/#org`,
-      name: "agentty",
+      name: "xibe",
       url: site.url,
       logo: `${site.url}/favicon.svg`,
       sameAs: [site.github],
@@ -181,7 +181,7 @@ export default function RootLayout({
             cookies, served from our own subdomain so ad-blockers that target
             third-party trackers leave it alone. */}
         <Script
-          src="https://analytics.agentty.org/script.js"
+          src="https://analytics.xibe.ai/script.js"
           data-website-id="4dc82793-234c-474c-837f-8bc736d6b954"
           strategy="afterInteractive"
           defer

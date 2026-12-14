@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
-# Generate / live-update the GoAccess HTML dashboard for agentty.org.
+# Generate / live-update the GoAccess HTML dashboard for xibe.ai.
 #
 # Two modes:
 #   ./goaccess.sh            -> one-shot static report (good for cron)
 #   ./goaccess.sh --live     -> real-time daemonised report with WebSocket
 #
 # Output is written to /var/lib/goaccess/html/index.html and served at
-# https://stats.agentty.org (see the stats vhost in agentty.org.nginx).
+# https://stats.xibe.ai (see the stats vhost in xibe.ai.nginx).
 # Kept OUTSIDE the deploy webroot so `rsync --delete` never wipes it.
 set -euo pipefail
 
 CONF="$(dirname "$(readlink -f "$0")")/goaccess.conf"
-LOG="/var/log/nginx/agentty.access.log"
+LOG="/var/log/nginx/xibe.access.log"
 OUT_DIR="/var/lib/goaccess/html"
 OUT="$OUT_DIR/index.html"
 
@@ -29,7 +29,7 @@ if [[ "${1:-}" == "--live" ]]; then
     --config-file="$CONF" \
     --output="$OUT" \
     --real-time-html \
-    --ws-url=wss://stats.agentty.org/ws \
+    --ws-url=wss://stats.xibe.ai/ws \
     --addr=127.0.0.1 --port=7890
 else
   echo "==> Building static report from ${#LOGS[@]} log file(s)"

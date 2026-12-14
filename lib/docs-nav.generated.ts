@@ -14,7 +14,7 @@ export const docsNav: NavSection[] = [
       { title: "Providers & Models", href: "/docs/providers" },
       { title: "Authentication", href: "/docs/authentication" },
       { title: "Coming from Codex or Claude Code", href: "/docs/switching" },
-      { title: "agentty vs Claude Code", href: "/docs/vs-claude-code" },
+      { title: "xibe vs Claude Code", href: "/docs/vs-claude-code" },
     ],
   },
   {

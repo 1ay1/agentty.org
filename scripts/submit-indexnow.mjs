@@ -17,7 +17,7 @@ import { fileURLToPath } from "node:url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
-const HOST = "agentty.org";
+const HOST = "xibe.ai";
 const KEY = "fbfe38311ab915b0e806bc8d4d02409e";   // rotated: the old key was refused (403) on every submission
 const KEY_LOCATION = `https://${HOST}/${KEY}.txt`;
 

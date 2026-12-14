@@ -1,21 +1,21 @@
-# agentty.org — the terminal edition. NOT applied automatically: add these to
+# xibe.ai — the terminal edition. NOT applied automatically: add these to
 # the live config by hand (see deploy/README.md).
 #
-#   curl agentty.org                  → out/t/index.ansi
-#   curl agentty.org/docs/sandboxing  → out/t/docs/sandboxing/index.ansi
-#   curl agentty.org/bench | sh       → the bench script, as text
+#   curl xibe.ai                  → out/t/index.ansi
+#   curl xibe.ai/docs/sandboxing  → out/t/docs/sandboxing/index.ansi
+#   curl xibe.ai/bench | sh       → the bench script, as text
 #
 # Browsers are unaffected: only command-line HTTP clients match. Cloudflare
 # doesn't cache extensionless HTML by default, so the edge never mixes the
-# two; keep it that way (no "cache everything" rule on agentty.org/*).
+# two; keep it that way (no "cache everything" rule on xibe.ai/*).
 
-# ── http {} context (e.g. /etc/nginx/conf.d/agentty-term.conf) ─────────────
-map $http_user_agent $agentty_term {
+# ── http {} context (e.g. /etc/nginx/conf.d/xibe-term.conf) ─────────────
+map $http_user_agent $xibe_term {
     default                                                   0;
     "~*^(curl|wget|httpie|xh|fetch|aria2|libfetch|lynx|w3m|links)\b"  1;
 }
 
-# ── inside the agentty.org `server { listen 443 ... }` block ──────────────
+# ── inside the xibe.ai `server { listen 443 ... }` block ──────────────
 # (place before `location / {`)
 
     # one cache entry per audience, so a CDN never serves ANSI to a browser
@@ -34,7 +34,7 @@ map $http_user_agent $agentty_term {
 
 # ── and as the first lines inside the existing `location / {` ────────────
 
-        if ($agentty_term) {
+        if ($xibe_term) {
             rewrite ^/?$ /t/index.ansi last;
             rewrite ^/(.*?)/?$ /t/$1/index.ansi last;
         }
@@ -44,6 +44,6 @@ map $http_user_agent $agentty_term {
 # ── named location, next to the others ─────────────────────────────────
 
     location @term404 {
-        if ($agentty_term) { rewrite ^ /t/404/index.ansi break; }
+        if ($xibe_term) { rewrite ^ /t/404/index.ansi break; }
         try_files /404.html =404;
     }
