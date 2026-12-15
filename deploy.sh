@@ -22,7 +22,8 @@ rm -rf "$PROJECT/.next" "$PROJECT/out" "$PROJECT/node_modules/.cache" 2>/dev/nul
 echo "==> Syncing docs from the xibe repo (docs/website/*.md)"
 # Pulls the docs source of truth out of xibe-ai/xibe into content/docs/ and
 # regenerates the frontmatter-derived sidebar (lib/docs-nav.generated.ts).
-# Prefers a sibling ../agentty checkout, else fetches from GitHub. Never fails
+# Fetches from GitHub (or an explicitly named checkout; never an implicit
+# sibling, which goes stale). Never fails
 # the deploy — falls back to the committed content/docs on any error.
 node scripts/sync-docs.mjs || echo "   (docs sync skipped; using committed content/docs)"
 

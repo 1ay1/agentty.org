@@ -17,7 +17,7 @@ map $host $agentty_org_target {
 server {
     listen 80;
     listen [::]:80;
-    server_name agentty.org www.agentty.org dev.agentty.org stats.agentty.org analytics.agentty.org;
+    server_name agentty.org www.agentty.org dev.agentty.org stats.agentty.org analytics.agentty.org preview.agentty.org;
 
     location /.well-known/acme-challenge/ {
         root /var/www/certbot;
@@ -31,7 +31,7 @@ server {
     listen 443 ssl;
     listen [::]:443 ssl;
     http2 on;
-    server_name agentty.org www.agentty.org dev.agentty.org stats.agentty.org analytics.agentty.org;
+    server_name agentty.org www.agentty.org dev.agentty.org stats.agentty.org analytics.agentty.org preview.agentty.org;
 
     ssl_certificate /etc/letsencrypt/live/agentty.org/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/agentty.org/privkey.pem;
