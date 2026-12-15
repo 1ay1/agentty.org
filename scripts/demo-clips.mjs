@@ -267,10 +267,11 @@ const THINK_TURN = [{
   think: "Three lookups should cost one network call, so resolve() can't be caching. TokenCache exists in auth/token_cache.py with lookup and store, and nothing calls it. The test counts remote.CALLS, so the fix has to stop the second and third fetch_remote calls, not just make them cheaper. Options: memoise resolve() with functools.lru_cache, or route it through TokenCache. lru_cache would cache per process and ignore the existing class, and the README says TokenCache is where tokens live, so use that. The smallest fix is to check the cache first and fall back to fetch_remote on a miss, then store the result. Nothing else calls fetch_remote, so a cache in resolve() covers every path. Entries never expire, which matches the docstring, so no TTL handling is needed here. A regression test should resolve one user three times and assert remote.CALLS moved by exactly one.",
   final: "`resolve()` never touches `TokenCache`; checking it first makes repeat lookups free." }];
 const ASK = (q, cps = 40) => [{ wait: 300 }, ...say(q, cps)];
-// Ctrl+K → Settings → Appearance: the 11th row of Settings (arrows, not the
-// filter box: it isn't focused the instant the list opens)
+// Ctrl+K → Settings → Enter: Appearance is the first row. Settings lists its
+// panes alphabetically, so it stays first; counting arrows down to it broke
+// every time a row was added (the clip recorded the Subagents pane instead).
 const OPEN_APPEARANCE = [{ key: C("k") }, { wait: 900 }, { type: "settings", cps: 9 }, { wait: 600 }, { key: KEY.enter }, { wait: 1200 },
-  ...Array.from({ length: 10 }, () => [{ key: KEY.down }, { wait: 120 }]).flat(), { wait: 500 }, { key: KEY.enter }];
+  { key: KEY.enter }];
 const set = (title, ui, steps, keys, expect, extra = {}) => ({ title, on: [], ...SIZE, ui, steps, keys, expect, ...extra });
 
 Object.assign(CLIPS, {
