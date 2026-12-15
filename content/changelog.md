@@ -1,8 +1,229 @@
 # Changelog
 
-All notable changes to agentty. Versions follow [SemVer](https://semver.org/).
+All notable changes to xibe (called agentty up to 0.9.77). Versions follow [SemVer](https://semver.org/).
 
 ## [Unreleased]
+
+## [0.9.80] - 2026-12-15
+
+### Fixed
+- **Upgrading from agentty no longer signs you out.** 0.9.79 couldn't open
+  the credentials agentty had saved: the at-rest encryption key is derived
+  from the product name, and the rename changed it. So it said "not
+  signed in", and saved API keys and web-search and embeddings keys read
+  as missing. Files saved by agentty open again and are re-saved under
+  xibe the next time they change. Web-search and embeddings keys kept in
+  the system keyring under the old name are found again too. If 0.9.79
+  made you sign in again, nothing is lost: your new sign-in is kept.
+- The installer's PATH hint printed a literal `\$PATH`.
+
+## [0.9.79] - 2026-12-14
+
+### Changed
+- **agentty is now xibe.** The binary, the project and the website
+  (xibe.ai) are renamed; nothing you have set up needs to change.
+  - **Your data moves itself.** The first run that finds `~/.agentty` and
+    no `~/.xibe` renames it to `~/.xibe` (one rename: threads, memory,
+    credentials and settings are untouched) and leaves `~/.agentty` as a
+    link, so an older build on the same machine keeps working. If the
+    rename isn't possible, `~/.agentty` is simply used where it is.
+  - **Old environment variables still work.** `$AGENTTY_X` is read as
+    `$XIBE_X` when `$XIBE_X` isn't set; docs and `xibe config` now show the
+    `XIBE_` names.
+  - **Project folders still work.** A repo's `.agentty/` (skills, agents,
+    commands, hooks, `mcp.json`, memory, knowledge) is read, behind
+    `.xibe/` when both exist. New files are written to `.xibe/`.
+  - **The `agentty` command still works.** The installer, the Arch, deb and
+    rpm packages leave `agentty` as an alias for `xibe`. Releases keep
+    publishing `agentty-<os>-<arch>` next to `xibe-<os>-<arch>`, so a build
+    from before the rename can still update itself.
+  - **Saved settings and keys carry over.** `"agentty"` as a prompt profile
+    or identity is read as `"xibe"`; macOS Keychain and Windows Credential
+    Manager entries saved under the old name are still found.
+  - **Packages follow along.** Homebrew renames `agentty` to `xibe` (an
+    upgrade migrates it); Scoop's `agentty` manifest and the AUR's
+    `agentty-bin`/`agentty-git` keep tracking xibe; all of them install an
+    `agentty` command too. On Windows, `irm https://xibe.ai/install.ps1 | iex`
+    upgrades an earlier `%LOCALAPPDATA%\agentty` install in place.
+  - **The project moved to [github.com/xibe-ai](https://github.com/xibe-ai)**
+    (`xibe-ai/xibe`, and its libraries beside it); agentty.org moved to
+    xibe.ai. Old links redirect.
+  - `xibe airgap --remote-agentty PATH` still works (now `--remote-xibe`).
+  - 0.9.78 was tagged but never shipped; this is the first xibe release.
+
+### Fixed
+- **The welcome screen spells XIBE.** The wordmark had no letters for X, I
+  and B, so it drew only the chevron and the E.
+- **A thread's last messages can't be lost after a failed save.** A save
+  that came after a failed one was thrown away and left for the next save
+  to heal, so when it was the last one (just before quitting) its messages
+  never reached disk. Its messages are now appended. Opening a thread to
+  read it also no longer rewrites the thread's index file, which raced the
+  background save.
+
+## [0.9.77] - 2026-12-14
+
+### Added
+- **The skill catalog cap is a setting.** `Settings → Skills` sets how many
+  skills the model is shown (default 64, clamped to 8–4096); `0` means
+  unlimited, which runs the walk to its 4096 ceiling — a bigger library is
+  reported as truncated, not as complete. `AGENTTY_MAX_SKILLS` still wins
+  over the setting, and a malformed value falls through to it rather than
+  to the default. The pane names the cap in force and where it came from
+  (`from AGENTTY_MAX_SKILLS`, `from settings`, `default`), and the Settings
+  hub has a Skills door.
+
+### Changed
+- **One Auto-compact setting.** Settings → General had two rows, an on/off
+  switch and *Compact at* (auto / 300k / 400k / 600k / near the window), and
+  the token steps did nothing on any window under about 210k. They are now
+  one row: **off · auto · 50% · 65% · 80% · 95%**. *auto* is the default and
+  still caps the live context at 200k. A percentage is a share of the room
+  the conversation has, after the reply's reserve and about 15k for the
+  system prompt and tools, so it means the same on a 32k local model as on
+  a 1M one, and no step can fall under the fixed part and compact every
+  turn. The row names the size it fires at for the model in use (auto: 200k
+  on a 1M model, 172k on a 200k one, was 180k). Existing settings carry
+  over: off stays off, near the window becomes 95%, and a token step becomes
+  auto.
+
+### Fixed
+- **Auto-compaction works on small local windows.** It kept 20k tokens free
+  for the reply on every window, so on 20k or less it never fired, and a 32k
+  window compacted at 12k. The room kept free is now a tenth of the window,
+  up to 20k: a 32k window compacts at about 29k.
+- **A cancelled turn can't leak into the next one.** Every stream is
+  stamped when it starts and late events from an older one are dropped, so
+  text or tool calls still arriving after Esc no longer land in the turn
+  you send next.
+- **URLs and numbers parse the same way everywhere.** One URL parser
+  (IPv6 brackets, zone ids, ports 1–65535, userinfo refused) replaces six
+  hand-rolled ones in auth, MCP, Copilot and the updater, and settings,
+  providers and environment values parse numbers without locale surprises
+  or exceptions; a bad value falls back to the default.
+- **Settings are saved as exact typed values**, and out-of-range numbers
+  a model supplies are clamped before use.
+- **MCP list-refresh failures are logged** instead of silently dropped.
+
+## [0.9.76] - 2026-12-13
+
+### Fixed
+- **Long sessions stop re-billing their whole history.** agentty rewrote old
+  tool results on most requests (fading a result once it aged, collapsing a
+  read a later read covered, marking a read stale after an edit). A provider
+  caches a prompt's prefix, so each rewrite re-wrote everything after it as a
+  cache write, which costs about 20 times a cache read. On a real two-week
+  history that was 64% of all usage. Sent history is now append-only: old
+  results fade and collapse only in batches, once the bytes reclaimed pay
+  for the one rewrite. Replaying the last 60 requests of three real threads,
+  every request reuses the whole previous prompt (was 34-46 of 60), and the
+  prompt cost of those requests fell 20%, 37% and 46%. See
+  `docs/design/prompt-cache.md`; `scripts/usage_audit.py` shows where your
+  own usage goes.
+- **Long threads stay under 200k tokens.** Every request re-reads the whole
+  live context, so riding a 1M window to 950k before compacting was the
+  expensive choice (about three times the per-request cost of compacting at
+  200k), and a cache miss re-bills the whole thing. Auto-compaction now caps
+  the live context at 200k; a compaction leaves about 32k, and it only runs
+  when a turn ends, so a long task is never cut off. Settings → Compact at
+  offers 300k, 400k, 600k, or near the window as before, and the row shows
+  where it fires for the model in use (a 128k model compacts at 108k).
+- **Switching to a smaller model compacts right away.** Moving a 300k thread
+  from a 1M model to a 200k one used to send the next request with its
+  oldest turns dropped to fit, and only compact once that turn ended. Now the
+  thread is summarised as soon as the switch (or, across providers, the new
+  model list) says the window shrank under it.
+- **`remember` no longer re-bills the conversation.** Learned memory and the
+  instruction files sit in the system prompt, which providers cache before
+  the messages, so one `remember` (or recall reordering the memory block)
+  rewrote the whole thread at the cache-write rate: 4 of the last 7 full
+  re-caches, 530k–870k tokens each. The prompt's files and memory are now
+  read once per thread and refreshed at each compaction; `/compact` applies
+  an AGENTS.md edit right away.
+- **Local HTTP MCP servers built on the Python SDK connect (#151).** An
+  `mcp-proxy` endpoint such as `http://localhost:9001/servers/qemu/mcp`
+  never loaded its tools: the server answers errors with `"id":"server-error"`,
+  which agentty dropped because it matched no request, so the handshake
+  waited out its deadline. It also kept the session id the server attached
+  to that error, so the fallback handshake got a 404. Failed requests are now
+  answered under their own id, a session id is only taken from a success,
+  and the Plugins pane shows the server's actual error instead of "failed to
+  start".
+- **Settings → Sandbox paths reach the file tools (#152).** Folders under
+  *Also readable* were readable with `cat` but refused by `read`; *Also
+  writable* was the same for `edit`. `read`, `grep`, `glob`, `list_dir`,
+  `edit` and `write` now reach them, and *Masked* paths plus the built-in
+  credential masks (`~/.ssh`, `~/.aws`, …) stay hidden from them too.
+- **Edits stop being sent to the model twice.** When an edit matches
+  exactly, its diff's changed lines are the text the model just wrote, so
+  the copy sent back folds them into one line, keeping the context, line
+  numbers and match report (7% of tool-output bytes on a real history).
+  Fuzzy matches keep the full diff, and the edit card still shows it all.
+
+### Added
+- **A model for every kind of subagent.** Settings → Subagents lists each
+  agent type with the model it runs on; Enter picks one, `d` goes back to
+  automatic, and "every subagent" sets a default. Agent files take
+  `model:` (or `inherit`) and `effort:`, as in Claude Code, and the `task`
+  tool takes a `model` when you ask for one. An unavailable model is an
+  error, never a silent swap.
+- **Subagents can be continued.** Every report starts with `outcome:
+  complete` or `partial (why)`, a `session_id` and its model; `task` with
+  that `session_id` continues the same subagent with everything it already
+  did, so a partial run is finished instead of started over (as Zed's
+  spawn_agent does).
+
+### Fixed
+- **Subagents see whole tool results.** They got an 8 KiB head and tail of
+  every read, grep or command, so a reviewer rarely saw the middle of a
+  file. They now get the same budget as the main conversation; the prompt
+  cache keeps that cheap.
+- **Subagents think like the turn that started them.** Reasoning was
+  hard-wired off for every subagent; without a configured effort they now
+  use the parent turn's.
+- **Room to finish.** Read-only subagents get 64 turns (was 32; real
+  reviews kept stopping at 29-31) and every subagent 30 minutes (was 15).
+
+## [0.9.75] - 2026-12-12
+
+### Changed
+- **Esc hands queued prompts back to the composer.** 0.9.74 sent the next
+  queued prompt right after a cancel; but a queued prompt was written before
+  the cancel, so now nothing is sent: review it and press Enter.
+- **Global hooks keep running in projects that have hooks (#149).** Both
+  `~/.agentty/hooks.json` and `.agentty/hooks.json` run, global first, each
+  gated on its own approval. A project can opt out with
+  `"global_hooks": false`; `agentty hooks list|approve` covers both files.
+
+### Fixed
+- **Smart Mode no longer breaks the prompt cache.** The system prompt's
+  `<smart-mode>` block is the same on every turn; each turn's size rides on
+  its own message as a `<turn-size>` note, so a change in turn size no
+  longer re-bills the whole cached prefix.
+- **Retrieved context is deduplicated per thread.** A passage is skipped
+  only while a block on this thread's wire carries it: new threads start
+  clean, and a compacted-away passage can come back. Blocks stay in place on
+  later requests instead of being removed, which also kept the cache intact.
+- **Tools loaded before a compaction stay loaded.**
+- **The retrieval gate reads past "please" / "can you"** and counts
+  CJK questions as words.
+- **Docs search ranks the same on every machine.** Files were indexed in
+  the filesystem's walk order, which differs between systems; they are now
+  indexed in sorted order.
+
+## [0.9.74] - 2026-12-10
+
+### Added
+- **`AGENTTY_LOG=...,rotate=off` keeps the whole log.** The file normally
+  rotates at 32 MB and keeps one older copy, so a long capture lost all but
+  its last ~64 MB. With `rotate=off` it is never rotated.
+
+### Fixed
+- **The Prefill pane's total counts the retrieval notice.** Threads with
+  proactive retrieval on send it on every request, but the total left it
+  out, so it read about 60 tokens low.
+- **Queued prompts run immediately after a turn is cancelled.** The next
+  queued prompt no longer waits for a later successful turn to finish.
 
 ## [0.9.73] - 2026-12-06
 
@@ -1692,7 +1913,7 @@ compile with clang 22); this release ships the same changes.
 
 ### Changed
 - The repo and its libraries moved to
-  [agentty-org](https://github.com/xibe-ai). Old links redirect;
+  [agentty-org](https://github.com/agentty-org). Old links redirect;
   self-update, install.sh and the packages use the new path.
 
 ## [0.9.28] - 2026-10-19

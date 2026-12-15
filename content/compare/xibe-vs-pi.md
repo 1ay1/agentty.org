@@ -1,14 +1,14 @@
 ---
-title: "agentty vs Pi: two minimal agent harnesses, measured (2026)"
-description: "agentty (C++26) vs Pi (TypeScript), measured on one machine: launch time, idle memory and disk, plus extensibility, sandboxing, providers and editors, and when to pick each."
+title: "xibe vs Pi: two minimal agent harnesses, measured (2026)"
+description: "xibe (C++26) vs Pi (TypeScript), measured on one machine: launch time, idle memory and disk, plus extensibility, sandboxing, providers and editors, and when to pick each."
 competitor: "Pi"
-verdict: "Both are minimal, MIT-licensed harnesses that work with many providers. Pi is built to be reshaped: extensions, packages and an SDK, and it can rewrite itself on request. agentty is ready to type in {{bench.agentty.ready}} instead of {{bench.pi.ready}}, idles at {{bench.agentty.rss}} instead of {{bench.pi.rss}}, and sandboxes every command by default."
+verdict: "Both are minimal, MIT-licensed harnesses that work with many providers. Pi is built to be reshaped: extensions, packages and an SDK, and it can rewrite itself on request. xibe is ready to type in {{bench.xibe.ready}} instead of {{bench.pi.ready}}, idles at {{bench.xibe.rss}} instead of {{bench.pi.rss}}, and sandboxes every command by default."
 updated: "2026-11-13"
 ---
 
-# agentty vs Pi
+# xibe vs Pi
 
-[Pi](https://pi.dev/) and agentty both call themselves agent harnesses and both keep their core small. Pi is written in TypeScript, runs on Node.js, and is designed to be extended: you change the harness itself with extensions, skills and packages, or ask Pi to write them. agentty is written in C++26 and ships as one binary with sandboxing, retrieval and subagents built in.
+[Pi](https://pi.dev/) and xibe both call themselves agent harnesses and both keep their core small. Pi is written in TypeScript, runs on Node.js, and is designed to be extended: you change the harness itself with extensions, skills and packages, or ask Pi to write them. xibe is written in C++26 and ships as one binary with sandboxing, retrieval and subagents built in.
 
 ## Measured
 
@@ -20,12 +20,12 @@ Pi also publishes a standalone binary on its GitHub releases. On the same machin
 
 ## At a glance
 
-| | agentty | Pi |
+| | xibe | Pi |
 |---|---|---|
 | Built with | C++26, one static binary | TypeScript on Node.js 22.19+ |
-| Ready to type | {{bench.agentty.ready}} | {{bench.pi.ready}} |
-| Memory while idle | {{bench.agentty.rss}} | {{bench.pi.rss}} |
-| On disk | {{bench.agentty.disk}} | {{bench.pi.disk}} |
+| Ready to type | {{bench.xibe.ready}} | {{bench.pi.ready}} |
+| Memory while idle | {{bench.xibe.rss}} | {{bench.pi.rss}} |
+| On disk | {{bench.xibe.disk}} | {{bench.pi.disk}} |
 | Sign in with a plan | Claude Pro/Max, ChatGPT, GitHub Copilot, Kimi | Claude Pro/Max, ChatGPT Plus/Pro, GitHub Copilot |
 | Models | Claude, GPT, Gemini, DeepSeek, Grok, Mistral, Groq, OpenRouter, local Ollama, any OpenAI-compatible endpoint | 15+ providers, hundreds of models |
 | Shell commands | Sandboxed by default, enforced by the OS | Run with your account's permissions, no approval step; sandbox it yourself (containers, Docker Sandboxes) |
@@ -40,7 +40,7 @@ Pi also publishes a standalone binary on its GitHub releases. On the same machin
 - **Packages.** Share and install extensions, skills and themes as Pi packages over npm or git.
 - **Embedding.** A TypeScript SDK and an RPC mode make it easy to build Pi into other programs.
 
-## Where agentty is ahead
+## Where xibe is ahead
 
 - **Speed and footprint.** {{bench.pi.readyX}} faster to a usable prompt, {{bench.pi.rssX}} less memory while idle, {{bench.pi.diskX}} smaller on disk, with no Node.js to install.
 - **Sandboxed by default.** Every shell command runs behind an OS-enforced wall, and `~/.ssh`, `~/.aws` and `.env` are masked. Pi's own docs say it runs commands with your permissions and leaves the boundary to you.
@@ -50,10 +50,10 @@ Pi also publishes a standalone binary on its GitHub releases. On the same machin
 ## Which should you choose?
 
 - **Pi** if you want a harness to build on: you'd rather write the features you need, or install a package for them, than take someone else's defaults.
-- **agentty** if you want a fast, light agent that is safe out of the box and already does subagents, planning and retrieval.
+- **xibe** if you want a fast, light agent that is safe out of the box and already does subagents, planning and retrieval.
 
 ## Install in one line
 
 ```
-curl -fsSL https://agentty.org/install.sh | sh
+curl -fsSL https://xibe.ai/install.sh | sh
 ```

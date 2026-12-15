@@ -1,14 +1,14 @@
 ---
-title: "agentty vs Gemini CLI: an honest comparison (2026)"
-description: "agentty vs Google's Gemini CLI, measured: launch time, idle memory and disk on one machine, plus models, free tier, sandboxing and editors, and when to pick each."
+title: "xibe vs Gemini CLI: an honest comparison (2026)"
+description: "xibe vs Google's Gemini CLI, measured: launch time, idle memory and disk on one machine, plus models, free tier, sandboxing and editors, and when to pick each."
 competitor: "Gemini CLI"
-verdict: "Gemini CLI is Google's open-source agent with a generous free tier and huge context windows. agentty also runs Gemini, plus Claude, GPT, Copilot, Kimi and local models, and is ready to type in {{bench.agentty.ready}} instead of {{bench.gemini.ready}}, idling at {{bench.agentty.rss}} instead of {{bench.gemini.rss}}."
+verdict: "Gemini CLI is Google's open-source agent with a generous free tier and huge context windows. xibe also runs Gemini, plus Claude, GPT, Copilot, Kimi and local models, and is ready to type in {{bench.xibe.ready}} instead of {{bench.gemini.ready}}, idling at {{bench.xibe.rss}} instead of {{bench.gemini.rss}}."
 updated: "2026-11-09"
 ---
 
-# agentty vs Gemini CLI
+# xibe vs Gemini CLI
 
-Both are open-source terminal coding agents. Gemini CLI is Google's agent, written in TypeScript and running on Node.js. agentty is a C++26 agent harness shipped as one static binary that works with any provider, Gemini included.
+Both are open-source terminal coding agents. Gemini CLI is Google's agent, written in TypeScript and running on Node.js. xibe is a C++26 agent harness shipped as one static binary that works with any provider, Gemini included.
 
 ## Measured
 
@@ -18,12 +18,12 @@ Both installed the official way on the same machine, fresh home directory, no lo
 
 ## At a glance
 
-| | agentty | Gemini CLI |
+| | xibe | Gemini CLI |
 |---|---|---|
 | Built with | C++26, one static binary | TypeScript on Node.js |
-| Ready to type | {{bench.agentty.ready}} | {{bench.gemini.ready}} |
-| Memory while idle | {{bench.agentty.rss}} | {{bench.gemini.rss}} |
-| On disk | {{bench.agentty.disk}} | {{bench.gemini.disk}} |
+| Ready to type | {{bench.xibe.ready}} | {{bench.gemini.ready}} |
+| Memory while idle | {{bench.xibe.rss}} | {{bench.gemini.rss}} |
+| On disk | {{bench.xibe.disk}} | {{bench.gemini.disk}} |
 | Models | Gemini, Claude, GPT, Copilot, Kimi, DeepSeek, Grok, Mistral, Groq, OpenRouter, local Ollama | Gemini; local Gemma |
 | Sign in with a plan | Claude Pro/Max, ChatGPT, GitHub Copilot, Kimi | Google account |
 | Shell sandbox | On by default, enforced by the OS | Optional (`--sandbox`) |
@@ -36,7 +36,7 @@ Both installed the official way on the same machine, fresh home directory, no lo
 - **Context window.** Gemini models take very large inputs, handy for reading big codebases in one go.
 - **Google integrations.** Search grounding and Google's own tooling built in.
 
-## Where agentty is ahead
+## Where xibe is ahead
 
 - **Speed and footprint.** {{bench.gemini.readyX}} faster to a usable prompt, {{bench.gemini.rssX}} less memory while idle, with no Node.js to install.
 - **Any model.** Use Gemini with an API key, and switch to Claude, GPT or a local model mid-thread.
@@ -46,10 +46,10 @@ Both installed the official way on the same machine, fresh home directory, no lo
 ## Which should you choose?
 
 - **Gemini CLI** if you want Google's free tier and only use Gemini.
-- **agentty** if you want a fast, light agent that can use Gemini and everything else.
+- **xibe** if you want a fast, light agent that can use Gemini and everything else.
 
 ## Install in one line
 
 ```
-curl -fsSL https://agentty.org/install.sh | sh
+curl -fsSL https://xibe.ai/install.sh | sh
 ```
