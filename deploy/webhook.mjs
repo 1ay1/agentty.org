@@ -27,6 +27,14 @@ const AUTODEPLOY =
 const XIBE_REPOS = new Set(["xibe-ai/xibe", "xibe-ai/xibe", "xibe-ai/xibe"]);
 const WATCHED = new Set([...XIBE_REPOS, "xibe-ai/xibe.ai", "xibe-ai/xibe.ai"]);
 
+// zero (1ay1/zero) deploys zero.xibe.ai with its own script, which lives in its
+// repo (deploy/) and runs from its own checkout. Pushes to main and release
+// events (the nav shows the latest tag) trigger it.
+const ZERO_REPO = "1ay1/zero";
+const ZERO_AUTODEPLOY =
+  process.env.ZERO_AUTODEPLOY ||
+  "/home/ayush/.cache/zero-site/repo/deploy/autodeploy.sh";
+
 function log(...a) {
   console.log(`[${new Date().toISOString()}]`, ...a);
 }
@@ -37,16 +45,16 @@ if (!SECRET) {
 }
 
 // Debounce: coalesce a burst of near-simultaneous pushes into one deploy.
-let pending = null;
-function triggerDeploy(reason) {
-  if (pending) {
+const pendingBy = new Map();
+function triggerDeploy(reason, script = AUTODEPLOY) {
+  if (pendingBy.has(script)) {
     log(`deploy already queued — ${reason} folded in`);
     return;
   }
-  pending = setTimeout(() => {
-    pending = null;
-    log(`launching autodeploy (${reason})`);
-    const child = spawn("bash", [AUTODEPLOY], {
+  const t = setTimeout(() => {
+    pendingBy.delete(script);
+    log(`launching ${script} (${reason})`);
+    const child = spawn("bash", [script], {
       env: { ...process.env, FORCE: "1" },
       detached: true,
       stdio: "ignore",
@@ -54,6 +62,7 @@ function triggerDeploy(reason) {
     child.on("error", (e) => log("autodeploy spawn error:", e.message));
     child.unref();
   }, 3000);
+  pendingBy.set(script, t);
 }
 
 // A new xibe release also re-records the demos (deploy/recordings.sh). It
@@ -115,6 +124,21 @@ const server = createServer((req, res) => {
       log("ping from", payload.repository?.full_name);
       res.writeHead(200);
       return res.end("pong\n");
+    }
+
+    if (payload.repository?.full_name === ZERO_REPO) {
+      const ok = event === "release"
+        ? !payload.release?.draft
+        : event === "push" && (payload.ref === "refs/heads/main" || String(payload.ref).startsWith("refs/tags/"));
+      if (!ok) {
+        log(`ignored ${event} ${payload.ref ?? payload.action ?? ""} on ${ZERO_REPO}`);
+        res.writeHead(202);
+        return res.end("ignored\n");
+      }
+      log(`accepted ${event} on ${ZERO_REPO} → zero.xibe.ai deploy`);
+      triggerDeploy(`${event} ${ZERO_REPO}`, ZERO_AUTODEPLOY);
+      res.writeHead(202);
+      return res.end("deploy queued\n");
     }
 
     if (event === "push") {
