@@ -59,6 +59,16 @@ if [ "$(cat "$GIF.src" 2>/dev/null)" != "$demo_sha" ]; then
   echo "[$(ts)] recordings: filming the home demo into $GIF" | tee -a "$LOG"
   if node scripts/render-gif.mjs https://xibe.ai/ "$GIF" >>"$LOG" 2>&1; then
     echo "$demo_sha" > "$GIF.src"
+    # GitHub shows README images through its camo proxy, which keeps the old
+    # GIF for hours (our max-age). Purge camo's copy so the repo page shows
+    # the new film now. Best effort: a miss only means the old GIF lingers.
+    for u in $(curl -fsSL --max-time 20 https://github.com/xibe-ai/xibe 2>/dev/null \
+               | grep -o 'https://camo.githubusercontent.com/[^"]*' | sort -u); do
+      if curl -fsSI --max-time 10 "$u" 2>/dev/null | grep -qi '^content-type: image/gif'; then
+        curl -fsS -X PURGE --max-time 15 -o /dev/null "$u" \
+          && echo "[$(ts)] recordings: purged GitHub's cached GIF" | tee -a "$LOG"
+      fi
+    done
   else
     echo "[$(ts)] recordings: GIF render failed (kept the previous one)" | tee -a "$LOG"
   fi
