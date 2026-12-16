@@ -180,6 +180,7 @@ function home(): string {
   return page("/", [
     L(),
     ...logo,
+    L(dim("pronounced X-I-B-E")),
     L(),
     L(bold("An agent harness for your terminal.")),
     L(dim(`Ready to type in ${Math.round(us.readyMs.median)} ms, ${Math.round(us.idleRssMB)} MB idle. One small binary, any model.`)),
