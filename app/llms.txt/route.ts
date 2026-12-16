@@ -7,7 +7,7 @@ export const dynamic = "force-static";
 // entry pointing at the page's raw markdown.
 export function GET() {
   const docs = new Map(getAllDocs().map((d) => [d.href, d]));
-  let out = `# ${site.name}\n\n> A fast agent harness for your terminal (a coding agent around any model), written in C++26: one small static binary, any model.\n\n`;
+  let out = `# ${site.name}\n\n> ${site.name} (pronounced X-I-B-E) is a fast agent harness for your terminal (a coding agent around any model), written in C++26: one small static binary, any model.\n\n`;
   out += `## About\n\n- [What is an agent harness?](${site.url}/agent-harness/): the definition of the category xibe belongs to\n\n`;
   for (const sec of docsNav) {
     out += `## ${sec.title}\n\n`;

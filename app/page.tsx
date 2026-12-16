@@ -14,6 +14,7 @@ export default function Home() {
     <div className="home">
       <header className="home-head">
         <div className="home-logo"><XibeLogo /></div>
+        <p className="home-say">pronounced X-I-B-E</p>
         <h1>An <Link href="/agent-harness/">agent harness</Link> for your terminal.</h1>
         <p>
           <span className="nobr">Ready to type in {Math.round(us.readyMs.median)} ms, {Math.round(us.idleRssMB)} MB idle.</span>{" "}
