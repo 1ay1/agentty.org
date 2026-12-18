@@ -35,6 +35,17 @@ const ZERO_AUTODEPLOY =
   process.env.ZERO_AUTODEPLOY ||
   "/home/ayush/.cache/zero-site/repo/deploy/autodeploy.sh";
 
+// hand.xibe.ai (xibe-ai/hand.xibe.ai) shows what the hand repo (1ay1/hand)
+// holds: its benchmarks, release notes, schemes, screenshots and releases.
+// A push to the site, a hand push that touches any of those, a hand tag or a
+// hand release redeploys it, with its own script from its own checkout.
+const HAND_SITE_REPO = "xibe-ai/hand.xibe.ai";
+const HAND_REPO = "1ay1/hand";
+const HAND_SHOWN = ["docs/", "CMakeLists.txt", "include/hand/config/schemes_gen.hpp", "res/linux/hand.png"];
+const HAND_AUTODEPLOY =
+  process.env.HAND_AUTODEPLOY ||
+  "/home/ayush/.cache/hand-site/repo/deploy/autodeploy.sh";
+
 function log(...a) {
   console.log(`[${new Date().toISOString()}]`, ...a);
 }
@@ -137,6 +148,29 @@ const server = createServer((req, res) => {
       }
       log(`accepted ${event} on ${ZERO_REPO} → zero.xibe.ai deploy`);
       triggerDeploy(`${event} ${ZERO_REPO}`, ZERO_AUTODEPLOY);
+      res.writeHead(202);
+      return res.end("deploy queued\n");
+    }
+
+    const repoName = payload.repository?.full_name;
+    if (repoName === HAND_SITE_REPO || repoName === HAND_REPO) {
+      let ok = false;
+      if (event === "release") ok = !payload.release?.draft;
+      else if (event === "push" && String(payload.ref).startsWith("refs/tags/")) ok = repoName === HAND_REPO;
+      else if (event === "push" && payload.ref === "refs/heads/main") {
+        if (repoName === HAND_SITE_REPO) ok = true;
+        else {
+          const files = (payload.commits || []).flatMap((c) => [...(c.added || []), ...(c.modified || []), ...(c.removed || [])]);
+          ok = files.some((f) => HAND_SHOWN.some((p) => f === p || f.startsWith(p)));
+        }
+      }
+      if (!ok) {
+        log(`ignored ${event} ${payload.ref ?? payload.action ?? ""} on ${repoName} (nothing hand.xibe.ai shows)`);
+        res.writeHead(202);
+        return res.end("ignored\n");
+      }
+      log(`accepted ${event} on ${repoName} → hand.xibe.ai deploy`);
+      triggerDeploy(`${event} ${repoName}`, HAND_AUTODEPLOY);
       res.writeHead(202);
       return res.end("deploy queued\n");
     }

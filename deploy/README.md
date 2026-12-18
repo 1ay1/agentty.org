@@ -42,7 +42,7 @@ redeploy → the version badge updates itself.
 
 | File | Role |
 |------|------|
-| `webhook.mjs` | Zero-dep HTTP listener on `127.0.0.1:9099`; HMAC-verifies GitHub, triggers deploy. Watches `xibe-ai/xibe` (docs/website only) + `xibe-ai/xibe.ai`. |
+| `webhook.mjs` | Zero-dep HTTP listener on `127.0.0.1:9099`; HMAC-verifies GitHub, triggers deploy. Watches `xibe-ai/xibe` (docs/website only) + `xibe-ai/xibe.ai`; also routes `1ay1/zero` to zero.xibe.ai's own deploy, and `xibe-ai/hand.xibe.ai` + `1ay1/hand` (docs, schemes, tags, releases) to hand.xibe.ai's. |
 | `autodeploy.sh` | Headless deploy driver: `git reset --hard origin/master` → `deploy.sh`. `flock` prevents overlap; coalesces bursts. |
 | `xibe-deploy-hook.service` | systemd unit for the webhook listener (always on). |
 | `xibe-deploy.service` + `.timer` | 30-min backstop that runs `autodeploy.sh`. |
